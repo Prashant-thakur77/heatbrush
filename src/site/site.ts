@@ -34,7 +34,9 @@ const sounds = $$<HTMLButtonElement>(".sound"), tellSound = () => { for (const b
 for (const b of sounds) b.addEventListener("click", () => { turn(!isOn()); tellSound(); });
 addEventListener("click", (e) => { if ((e.target as Element).closest?.("a, button")) clack(0.35, 1.5); });
 one(".menu-shut").addEventListener("click", () => menu.close());
-menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menu.close(); });
+menu.addEventListener("click", (e) => { const a = (e.target as Element).closest("a"); if (a && a.pathname === location.pathname) menu.close(); });
+// The next page slides over the open menu. It is closed again for anyone who comes back.
+addEventListener("pagehide", () => { if (menu.open) menu.close(); });
 
 // A finger that scrolls past a slider must not change it. The old value comes back when the touch turns into a scroll.
 let kept: { el: HTMLInputElement; value: string; x: number; y: number } | undefined;

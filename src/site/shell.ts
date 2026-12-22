@@ -33,8 +33,9 @@ export const head = (here: string) => `<link rel="icon" href="./icon.svg" type="
 <link rel="preload" href="./fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="${TINT[here] ?? "#0c3a40"}">
-<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
+<style>:root { --tint: ${TINT[here] ?? "#0c3a40"}; } @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<script>addEventListener("pagereveal", (e) => { const n = window.navigation && navigation.activation; if (e.viewTransition && n && n.from && n.navigationType === "traverse" && n.entry.index < n.from.index) e.viewTransition.types.add("back"); });</script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}},{"not":{"href_matches":"/"}},{"not":{"href_matches":"/burn*"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"or":[{"href_matches":"/"},{"href_matches":"/burn*"}]},"eagerness":"moderate"}]}</script>
 <meta property="og:type" content="website"><meta property="og:image" content="${SITE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="HeatBrush"><meta name="twitter:card" content="summary_large_image">`;
 
 const bars = "<i></i><i></i><i></i><i></i>";
@@ -45,7 +46,7 @@ export const header = (here: string) => `<a class="skip" href="#main">Skip to th
 ${link(here, "burn", "Burn a picture", "btn small")}
 <button type="button" class="menu-open" aria-haspopup="dialog" aria-label="Open the menu"><i></i><i></i><i></i></button></header>
 <dialog class="menu" aria-label="Menu"><div class="menu-top"><a class="brand" href="./" aria-label="HeatBrush, home">${mark}${word}</a><button type="button" class="sound" aria-pressed="false" aria-label="Sound" title="Sound">${bars}</button><button type="button" class="menu-shut btn ghost small">Close</button></div>
-<nav aria-label="All pages">${PAGES.map((p) => `<a href="./${p.file}" style="--paint:var(${p.paint});--on:var(${p.on})"${here === p.file ? ' aria-current="page"' : ""}><span>${p.name}</span></a>`).join("")}</nav></dialog>`;
+<nav aria-label="All pages">${PAGES.map((p, i) => `<a href="./${p.file}" style="--i:${i};--paint:var(${p.paint});--on:var(${p.on})"${here === p.file ? ' aria-current="page"' : ""}><span>${p.name}</span></a>`).join("")}</nav></dialog>`;
 
 export const footer = (here: string) => `<footer class="foot on-paint on-fire">
 <div class="foot-top"><p class="foot-line"><span>Three heads print. </span><span>The fourth one draws.</span></p>
