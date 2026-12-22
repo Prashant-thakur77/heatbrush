@@ -1,5 +1,9 @@
 import "./site.css";
 import { calm } from "../app/dom";
+import { burnTheSet, COINS, onCoin, owned } from "./coins";
+import { hold } from "./scroll";
+import { clack, hiss, isOn, turn } from "./sound";
+import { startYard } from "./yard";
 import { drawnTone, fit, paintRows, run, startArt, type Tone } from "./rows";
 
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
@@ -9,19 +13,26 @@ const one = <T extends Element = HTMLElement>(s: string) => document.querySelect
 try { if (!sessionStorage.getItem("heatbrush-hello")) { sessionStorage.setItem("heatbrush-hello", "1"); const h = document.documentElement; h.classList.add("hello"); setTimeout(() => h.classList.remove("hello"), 1600); } } catch { /* storage is off: the still mark is fine */ }
 
 // Header: leaves on the way down, comes back on the way up, turns light over dark parts.
-const top = one(".top"), dark = $$(".on-deep");
+const top = one(".top"), dark = $$(".on-deep"), grounds = $$("main .ch, main > section, .foot").map((el) => ({ el, bg: getComputedStyle(el).backgroundColor }));
+let under = "";
 let was = scrollY;
 const header = () => {
   const y = scrollY;
   if (Math.abs(y - was) > 6 || y < 80) { top.classList.toggle("away", y > was && y > 160 && !top.contains(document.activeElement)); was = y; }
   top.classList.toggle("solid", y > 40);
+  const g = grounds.find(({ el }) => { const r = el.getBoundingClientRect(); return r.top < 34 && r.bottom > 34; })?.bg ?? ""; if (g !== under) { under = g; top.style.setProperty("--under", g || "var(--ground)"); }
   top.classList.toggle("dark", dark.some((d) => { const r = d.getBoundingClientRect(); return r.top < 34 && r.bottom > 34; }));
 };
 addEventListener("scroll", header, { passive: true }); addEventListener("load", header); header();
 top.addEventListener("focusin", () => top.classList.remove("away"));
 
 const menu = one<HTMLDialogElement>(".menu");
-one(".menu-open").addEventListener("click", () => menu.showModal());
+one(".menu-open").addEventListener("click", () => { menu.showModal(); hold(true); });
+menu.addEventListener("close", () => hold(false));
+
+const sounds = $$<HTMLButtonElement>(".sound"), tellSound = () => { for (const b of sounds) b.setAttribute("aria-pressed", String(isOn())); }; tellSound();
+for (const b of sounds) b.addEventListener("click", () => { turn(!isOn()); tellSound(); });
+addEventListener("click", (e) => { if ((e.target as Element).closest?.("a, button")) clack(0.35, 1.5); });
 one(".menu-shut").addEventListener("click", () => menu.close());
 menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menu.close(); });
 
@@ -32,37 +43,45 @@ if (!calm()) {
 }
 startArt();
 
-// Footer: 300° in rows, then the H. Press the rows and they burn darker.
-const box = one(".foot-rows"), canvas = box.querySelector("canvas")!, css = getComputedStyle(document.documentElement);
-const ROWS = innerWidth < 700 ? 24 : 34, COLS = innerWidth < 700 ? 180 : 420;
-let number: Tone, logo: Tone, mix = 0, shown = false, stop = () => {}, press: { x: number; y: number; k: number } | undefined, timer = 0, part = 1;
-const paint = () => {
-  if (!number) return;
-  const data = number.data.map((v, i) => v + (logo.data[i] - v) * smooth(mix * 1.6 - 0.6 * ((i % COLS) / COLS)));
-  const p = press, ratio = canvas.width / canvas.height;
-  paintRows(canvas, { rows: ROWS, cols: COLS, data }, { colour: css.getPropertyValue("--burn").trim(), hot: css.getPropertyValue("--hot").trim(), least: 0.07, part, extra: p && ((r, x) => p.k * Math.exp(-(((x / COLS - p.x) * ratio) ** 2 + (r / ROWS - p.y) ** 2) * 60)) });
+// Headlines heat up under the pointer and cool down again.
+if (!document.body.classList.contains("tool")) {
+  for (const h of $$("main h1:not(.hide), main h2, .foot-line")) {
+    const walk = (n: Node): void => { for (const k of [...n.childNodes]) if (k.nodeType === 3) { const f = document.createDocumentFragment(); for (const ch of k.textContent!) if (ch.trim()) { const i = document.createElement("span"); i.className = "l"; i.textContent = ch; f.append(i); } else f.append(ch); k.replaceWith(f); } else walk(k); };
+    h.setAttribute("aria-label", h.textContent!.trim()); if (h.tagName === "P") h.setAttribute("role", "text"); walk(h);
+    const heat = (l: Element) => { l.classList.add("lit"); setTimeout(() => l.classList.remove("lit"), 90); };
+    h.addEventListener("pointermove", (e) => { const l = (e.target as Element).closest(".l"); if (l) heat(l); });
+    h.addEventListener("pointerdown", () => { [...h.querySelectorAll(".l")].forEach((l, i) => setTimeout(() => heat(l), i * 22)); });
+  }
+}
+
+// Footer: a board you can burn. Where the pointer stays longer, the rows get thicker.
+const box = one(".foot-rows"), canvas = box.querySelector("canvas")!, css = getComputedStyle(document.documentElement), colour = css.getPropertyValue("--burn").trim(), hot = css.getPropertyValue("--hot").trim();
+const ROWS = innerWidth < 700 ? 20 : 34, COLS = innerWidth < 700 ? 220 : 520;
+let word: Tone | undefined, extra = new Float32Array(ROWS * COLS), stop = () => {}, part = 1, spot: { x: number; y: number; vx: number } | undefined, raf = 0;
+const lines = (text: string): Tone => { const aspect = canvas.width / canvas.height; return drawnTone(ROWS, COLS, aspect, (g, w, h) => { g.fillStyle = "#000"; g.font = "880 100px Archivo"; const m = g.measureText(text), tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min((w * 0.95) / m.width, (h * 0.82) / tall); g.translate(w / 2, h / 2); g.scale(k, k); g.textAlign = "center"; g.fillText(text, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); }); };
+const paint = () => { if (word) paintRows(canvas, { rows: ROWS, cols: COLS, data: word.data.map((v, i) => Math.min(1, v + extra[i])) }, { colour, hot, least: 0.07, part }); };
+const draw = async (text: string) => { stop(); await document.fonts.load("880 90px Archivo"); word = lines(text); extra.fill(0); hiss(0.5, 0.6); stop = run(1700, (t) => { part = t; paint(); }, () => hiss(0)); };
+const linger = () => {
+  raf = 0; if (!spot || !word) return; const ratio = canvas.width / canvas.height, slow = 1 / (1 + Math.abs(spot.vx) * 30);
+  const r0 = Math.max(0, Math.floor((spot.y - 0.2) * ROWS)), r1 = Math.min(ROWS, Math.ceil((spot.y + 0.2) * ROWS)), c0 = Math.max(0, Math.floor((spot.x - 0.2 / ratio) * COLS)), c1 = Math.min(COLS, Math.ceil((spot.x + 0.2 / ratio) * COLS));
+  for (let r = r0; r < r1; r++) for (let x = c0; x < c1; x++) { const d = (((x / COLS - spot.x) * ratio) ** 2 + ((r + 0.5) / ROWS - spot.y) ** 2) * 170; if (d < 4) { const i = r * COLS + x; extra[i] = Math.min(1, extra[i] + 0.085 * slow * Math.exp(-d)); } }
+  spot.vx *= 0.8; hiss(0.8, 1 - slow); paint(); raf = requestAnimationFrame(linger);
 };
-const smooth = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-const morph = (to: number) => { stop(); const from = mix; stop = run(1300, (t) => { mix = from + (to - from) * t; paint(); }); };
-const again = () => { clearInterval(timer); if (!calm()) timer = window.setInterval(() => morph(mix > 0.5 ? 0 : 1), 8000); };
-new IntersectionObserver(async ([e]) => {
-  if (!e.isIntersecting) { clearInterval(timer); return; }
-  again();
-  if (shown) return;
-  shown = true;
-  await document.fonts.load("880 90px Archivo");
-  fit(canvas);
-  const aspect = canvas.width / canvas.height;
-  number = drawnTone(ROWS, COLS, aspect, (g, w, h) => { g.fillStyle = "#000"; g.font = "880 104px Archivo"; g.textAlign = "center"; g.fillText("300°", w / 2, h * 0.875); });
-  logo = drawnTone(ROWS, COLS, aspect, (g, w) => { g.fillStyle = "#000"; const x = w / 2 - 46; g.fillRect(x, 10, 26, 80); g.fillRect(x + 54, 10, 26, 80); g.fillRect(x, 42, 106, 16); });
-  run(1900, (t) => { part = t; paint(); });
-}, { threshold: 0.25 }).observe(box);
-box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(); press = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, k: 0.75 }; requestAnimationFrame(paint); });
-box.addEventListener("pointerleave", () => { const p = press; if (p) run(500, (t) => { p.k = 0.75 * (1 - t); paint(); if (t === 1) press = undefined; }); });
-one("#press").addEventListener("click", () => { stop(); mix = mix > 0.5 ? 0 : 1; run(1900, (t) => { part = t; paint(); }); again(); });
-let width = innerWidth;
-addEventListener("resize", () => { if (innerWidth === width || !shown) return; width = innerWidth; fit(canvas); paint(); });
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); fit(canvas); void draw("HeatBrush"); }, { threshold: 0.2 }).observe(box);
+box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; spot = { x, y: (e.clientY - r.top) / r.height, vx: Math.max(Math.abs(x - (spot?.x ?? x)), spot?.vx ?? 0) }; if (!raf) raf = requestAnimationFrame(linger); });
+for (const n of ["pointerleave", "pointercancel", "pointerup"]) box.addEventListener(n, () => { spot = undefined; hiss(0); });
+one("#board-form").addEventListener("submit", (e) => { e.preventDefault(); void draw(one<HTMLInputElement>("#board-word").value.trim() || "HeatBrush"); });
+let width = innerWidth; addEventListener("resize", () => { if (innerWidth === width || !word) return; width = innerWidth; fit(canvas); paint(); });
+
+// Coins: what you found on the way.
+const say = one("#yard-say"), hint = one<HTMLButtonElement>("#hint-coin"), left = () => COINS.filter((c) => !owned().has(c.key));
+const yard = startYard(one<HTMLCanvasElement>("#yard"), (coin, found) => { say.innerHTML = found ? `<strong>${coin.name}.</strong> ${coin.got}` : `<strong>A blank coin.</strong> ${coin.hint} <a href="${coin.page}">Take me there</a>`; });
+one("#shake").addEventListener("click", yard.shake);
+const tally = () => { const n = left().length; hint.textContent = n ? (n === COINS.length ? "How do I win coins?" : `Find the other ${n === 1 ? "one" : n}`) : "Burn all eight on one plate"; }; tally(); onCoin(tally);
+hint.addEventListener("click", () => { const c = left()[0]; if (!c) { void burnTheSet(); return; } say.innerHTML = `<strong>${owned().size} of ${COINS.length} coins found.</strong> ${c.hint} <a href="${c.page}">Take me there</a>`; });
 
 // The portrait: 7670 mm in 62.7 minutes.
-const drawn = one("#drawn");
+const drawn = document.getElementById("drawn")!;
 setInterval(() => { const mm = (performance.now() / 1000) * (7670 / (62.7 * 60)); drawn.textContent = mm < 1000 ? `${Math.round(mm)} mm` : `${(mm / 1000).toFixed(2)} m`; }, 1000);
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) addEventListener("load", () => { void navigator.serviceWorker.register("/sw.js").catch(() => { /* works without it */ }); });

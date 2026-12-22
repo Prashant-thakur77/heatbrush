@@ -3,13 +3,15 @@
 export const SITE = "https://heatbrush.prashantthakur.dev";
 export const REPO = "https://github.com/Prashant-thakur77/heatbrush";
 
+/** Each page has its own paint. */
 export const PAGES = [
-  { file: "burn.html", name: "Burn a picture", value: "8 samples" },
-  { file: "how.html", name: "How it works", value: "5 steps" },
-  { file: "proof.html", name: "Proof", value: "34 of 34" },
-  { file: "guide.html", name: "Guide", value: "300 °C" },
-  { file: "questions.html", name: "Questions", value: "14" },
-  { file: "testers.html", name: "Own a U1?", value: "10 min" },
+  { file: "burn", name: "Burn a picture", value: "8 samples", paint: "--petrol", on: "--pale" },
+  { file: "play", name: "Play", value: "3 toys", paint: "--pink", on: "--ink" },
+  { file: "how", name: "How it works", value: "5 steps", paint: "--yellow", on: "--ink" },
+  { file: "proof", name: "Proof", value: "34 of 34", paint: "--green", on: "--pale" },
+  { file: "guide", name: "Guide", value: "300 °C", paint: "--blue", on: "--pale" },
+  { file: "questions", name: "Questions", value: "14", paint: "--fire", on: "--ink" },
+  { file: "testers", name: "Own a U1?", value: "10 min", paint: "--wood", on: "--burn-ink" },
 ] as const;
 
 const rows = (() => {
@@ -25,24 +27,31 @@ export const word = `<span class="word">${[..."HeatBrush"].map((c, i) => `<span 
 
 const link = (here: string, file: string, text: string, cls = "") => `<a href="./${file}"${cls && ` class="${cls}"`}${here === file ? ' aria-current="page"' : ""}>${text}</a>`;
 
-export const head = `<link rel="icon" href="./icon.svg" type="image/svg+xml">
+const TINT: Record<string, string> = { burn: "#fff0dc", play: "#ff93a9", how: "#ffb52e", proof: "#0b5f4c", guide: "#2350d8", questions: "#ff6236", testers: "#c2a77d" };
+export const head = (here: string) => `<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#e4ebf1">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="${TINT[here] ?? "#0c3a40"}">
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
 <meta property="og:type" content="website"><meta property="og:image" content="${SITE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="HeatBrush"><meta name="twitter:card" content="summary_large_image">`;
 
-export const header = (here: string) => `<a class="skip" href="#main">Skip to the page</a>
-<header class="top"><a class="brand" href="./index.html" aria-label="HeatBrush, home">${mark}${word}</a>
-<nav aria-label="Pages">${PAGES.slice(1, 5).map((p) => link(here, p.file, p.name)).join("")}</nav>
-${link(here, "burn.html", "Burn a picture", "btn small")}
+const bars = "<i></i><i></i><i></i><i></i>";
+export const header = (here: string) => `<a class="skip" href="#main">Skip to the page</a><i class="nib" aria-hidden="true"></i>
+<header class="top"><a class="brand" href="./" aria-label="HeatBrush, home">${mark}${word}</a>
+<nav aria-label="Pages">${PAGES.slice(1, 6).map((p) => link(here, p.file, p.name)).join("")}</nav>
+<button type="button" class="sound" aria-pressed="false" aria-label="Sound" title="Sound">${bars}</button>
+${link(here, "burn", "Burn a picture", "btn small")}
 <button type="button" class="menu-open" aria-haspopup="dialog" aria-label="Open the menu"><i></i><i></i><i></i></button></header>
-<dialog class="menu" aria-label="Menu"><div class="menu-top"><a class="brand" href="./index.html" aria-label="HeatBrush, home">${mark}${word}</a><button type="button" class="menu-shut btn ghost small">Close</button></div>
-<nav aria-label="All pages">${PAGES.map((p) => `<a href="./${p.file}"${here === p.file ? ' aria-current="page"' : ""}><span>${p.name}</span></a>`).join("")}</nav></dialog>`;
+<dialog class="menu" aria-label="Menu"><div class="menu-top"><a class="brand" href="./" aria-label="HeatBrush, home">${mark}${word}</a><button type="button" class="sound" aria-pressed="false" aria-label="Sound" title="Sound">${bars}</button><button type="button" class="menu-shut btn ghost small">Close</button></div>
+<nav aria-label="All pages">${PAGES.map((p) => `<a href="./${p.file}" style="--paint:var(${p.paint});--on:var(${p.on})"${here === p.file ? ' aria-current="page"' : ""}><span>${p.name}</span></a>`).join("")}</nav></dialog>`;
 
-export const footer = (here: string) => `<footer class="foot">
-<p class="foot-line">Three heads print. The fourth one draws.</p>
+export const footer = (here: string) => `<footer class="foot on-paint on-fire">
+<div class="foot-top"><p class="foot-line">Three heads print. The fourth one draws.</p>
+<form class="words" id="board-form"><label for="board-word">Give it something to draw. Then move over the wood: where you linger, it burns.</label><div><input id="board-word" type="text" maxlength="12" autocomplete="off" placeholder="Your word"><button type="submit" class="btn">Draw it</button></div></form></div>
+<canvas class="yard" id="yard" aria-hidden="true"></canvas>
 <div class="foot-rows"><canvas aria-hidden="true"></canvas></div>
-<div class="foot-live"><p>Since you opened this page, the brush would have drawn <strong id="drawn">0 mm</strong> of the portrait.</p><button type="button" class="btn ghost small" id="press">Run it again</button></div>
-<nav aria-label="Footer"><ul>${PAGES.map((p) => `<li>${link(here, p.file, `<span>${p.name}</span><i></i><b>${p.value}</b>`)}</li>`).join("")}</ul></nav>
-<div class="foot-end"><p><strong>Not printed yet.</strong> Every wood picture on this site is a preview drawn from a print file.</p><p><a href="${REPO}">Source code</a></p></div>
+<div class="foot-live"><p id="yard-say" role="status">Since you opened this page, the brush would have drawn <strong id="drawn">0 mm</strong> of the portrait.</p><div><button type="button" class="btn ghost small" id="shake">Shake the coins</button><button type="button" class="btn small" id="hint-coin">Where are the others?</button></div></div>
+<nav aria-label="Footer"><ul>${PAGES.map((p) => `<li style="--paint:var(${p.paint})">${link(here, p.file, `<span>${p.name}</span><i></i><b>${p.value}</b>`)}</li>`).join("")}</ul></nav>
+<div class="foot-end"><p><strong>Not printed yet.</strong> Every wood picture on this site is a preview.</p><p><a href="${REPO}">Source code</a></p></div>
 </footer>`;
