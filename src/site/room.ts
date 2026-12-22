@@ -83,7 +83,7 @@ function planks(): CanvasTexture {
 export interface World { top: string; low: string; glow: string; /** Middle of the glow, 0-1 across and down, and its size */ at: [number, number]; r: number; rows: string; /** 0-1: a low sun with a hard edge */ sun?: number; key: string; keyed: number; air: string; aired: number; fire?: number }
 const raw = (c: Color, s: string) => c.setStyle(s, LinearSRGBColorSpace);
 
-/** Draws the air behind everything, with rows of strokes in it. The next world is burned in over this one, row by row. */
+/** Draws the air behind everything, with rows of strokes in it. The next world rises over this one as a wave of rows that thicken and join. */
 export class Field {
   readonly mesh: Mesh; private m: ShaderMaterial; private phase = 0; private names: [World?, World?] = [];
   constructor() {
@@ -100,14 +100,15 @@ vec3 air(vec2 uv,vec3 top,vec3 low,vec3 glow,vec4 at){vec2 d=(uv-vec2(at.x,1.-at
 vec3 c=mix(low,top,smoothstep(.0,1.,uv.y+(uv.x-.5)*.18));c=mix(c,glow,exp(-q*q*1.6)*(at.w>.0?.62:.9));if(at.w>0.)c=mix(c,mix(glow,vec3(1.,.95,.78),.65),smoothstep(.27,.262,q)*at.w);
 vec2 e=uv-.5;return c*(1.-dot(e,e)*.55);}
 void main(){vec2 p=gl_FragCoord.xy,uv=p/size;
-float R=size.y/11.,row=floor(p.y/R),way=mod(row,2.),along=way>.5?1.-uv.x:uv.x,front=k*1.75-h(vec2(row,3.))*.5-.1,ahead=front-along,m=smoothstep(-.004,.004,ahead)*step(.0001,k);if(k>.999)m=1.;
+float wave=(n(vec2(uv.x*1.5+phase*.5,k*1.3))-.5)*.3+sin(uv.x*3.4+k*2.6)*.05,front=mix(-.42,1.42,k),s0=clamp((front+wave-uv.y)/.42+.5,0.,1.),lit=s0*s0*(3.-2.*s0);
+float R=size.y/34.,tri=abs(fract((uv.y-wave*.45)*34.)-.5)*2.,soft=clamp(5./R,.08,.4),m=smoothstep(tri-soft,tri+soft,lit*(1.+2.*soft)-soft);if(k<.0001)m=0.;if(k>.999)m=1.;
 vec3 a=air(uv,topA,lowA,glowA,atA),b=air(uv,topB,lowB,glowB,atB),c=mix(a,b,m),t=mix(rowA,rowB,m);
 vec2 d=(p-tip.xy)/size.y;float near=exp(-dot(d,d)*9.)*tip.z;
 if(amp>.01){vec2 w=p;w.y+=(n(vec2(p.x/size.y*1.6-phase*.35,p.y/size.y*2.))-.5)*gap*3.2-near*gap*2.2*sign(d.y)*(1.-exp(-abs(d.y)*18.));
 float r=floor(w.y/gap),y=abs(fract(w.y/gap)-.5)*2.,dir=mod(r,2.)*2.-1.,s=n(vec2(w.x/size.y*2.6+dir*phase+r*7.7,r*.43)),wide=.03+.5*s*s+near*.35;
 c=mix(c,mix(t,vec3(1.,.55,.26),clamp(near*1.4,0.,1.)),smoothstep(wide+3./gap,wide-1./gap,y)*(.06+.34*s*s+near*.5)*amp);}
 c+=vec3(1.,.36,.12)*near*.22;
-float live=step(.001,k)*step(k,.999);c+=live*(vec3(1.,.42,.12)*exp(-abs(ahead)*46.)*.9+vec3(1.,.85,.5)*exp(-abs(ahead)*220.))*step(ahead,.5);
+float live=smoothstep(0.,.06,k)*smoothstep(1.,.94,k),mid=4.*lit*(1.-lit);c+=live*mid*(vec3(1.,.4,.1)*.16+vec3(1.,.62,.26)*.5*exp(-abs(tri-lit)*7.));
 c+=(h(p+fract(phase))-.5)*.018;gl_FragColor=vec4(c,1.);}`,
     });
     this.mesh = new Mesh(g, this.m); this.mesh.frustumCulled = false; this.mesh.renderOrder = -10;

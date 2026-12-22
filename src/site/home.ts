@@ -174,6 +174,7 @@ const closeUp = (() => {
     pose: () => pose("part", { lean: 80 - 12 * smooth(p * 1.4 - 0.3), turn: calm() ? -24 : mix(-46, 30, p), size: mix(1.12, 1.3, smooth(p * 1.3 - 0.3)), at: [0.6, 0.5], grown: 0, field: 1, aim: [0, mix(21, 17, smooth(p)), 0] }, { lean: 80, turn: mix(-46, 30, p), size: 1.05, grown: 0, field: 1, aim: [0, 21, 0] }), drift: () => (calm() ? 0 : 0.08),
     enter: () => { said = -1; },
     frame: (_, __, k) => {
+      document.getElementById("calls")!.classList.toggle("there", calm() || k > 0.012);
       p = calm() ? 0.5 : k; if (!stage || stage instanceof FlatStage) { document.getElementById("calls")!.classList.add("plain"); return false; }
       const n = Math.min(3, Math.floor(p * 4.2)); if (n !== said) { said = n; calls.forEach((c, i) => c.classList.toggle("lit", i === n)); }
       // The words stand in even rows. A line runs from each part of the head to its words.
@@ -323,6 +324,15 @@ function rooms(): void {
 // Tab into a chapter and the page goes there.
 for (const c of chapters) if (c.pin) c.pin.addEventListener("focusin", (e) => { if (!c.el.classList.contains("on") && (e.target as HTMLElement).matches(":focus-visible")) scrollTo({ top: c.el.offsetTop + 2, behavior: "instant" }); });
 
+/** Every pose is approached softly. A long jump, such as a link to another chapter, starts from the new place. */
+let still: Pose | undefined, unsettled = false;
+function settle(to: Pose, dt: number): Pose {
+  if (!still || calm() || dt > 250) { unsettled = false; return (still = { ...to }); }
+  const k = 1 - Math.exp(-dt / 95), was = still, g = (a: number, b: number) => (Math.abs(b - a) < 0.0004 ? b : mix(a, b, k));
+  still = { ...to, at: [g(was.at[0], to.at[0]), g(was.at[1], to.at[1])], size: Math.exp(g(Math.log(was.size), Math.log(to.size))), lean: g(was.lean, to.lean), turn: g(was.turn, to.turn), dock: g(was.dock, to.dock), room: g(was.room, to.room), field: g(was.field, to.field), aim: [g(was.aim[0], to.aim[0]), g(was.aim[1], to.aim[1]), g(was.aim[2], to.aim[2])] };
+  unsettled = Math.abs(still.at[0] - to.at[0]) + Math.abs(still.at[1] - to.at[1]) + Math.abs(still.size - to.size) > 0.004; return still;
+}
+
 function frame(now: number): void {
   requestAnimationFrame(frame);
   if (!stage || document.hidden) return;
@@ -335,11 +345,12 @@ function frame(now: number): void {
   if (near !== current) { current = near; near.enter(); sig = ""; }
   const changed = near.frame(now, Math.min(dt, 60), near === a ? part : 0);
   let p: Pose; let drift = near.drift?.() ?? 0;
-  if (a && b) { const A = a.pose(), B = b.pose(), k = calm() ? Math.round(u) : smooth(u); p = { at: [mix(A.at[0], B.at[0], k), mix(A.at[1], B.at[1], k)], size: mix(A.size, B.size, k), lean: mix(A.lean, B.lean, k), turn: mix(A.turn, B.turn, k), dock: mix(A.dock, B.dock, k), grown: near.pose().grown, room: Math.min(1, mix(A.room, B.room, k)), ridge: mix(A.ridge, B.ridge, k), field: mix(A.field, B.field, k), aim: [mix(A.aim[0], B.aim[0], k), mix(A.aim[1], B.aim[1], k), mix(A.aim[2], B.aim[2], k)], flip: calm() || A.ridge || B.ridge || !A.grown || !B.grown || A.room > 0.5 ? 0 : u < 0.5 ? k * 180 : (k - 1) * 180 }; }
+  if (a && b) { const A = a.pose(), B = b.pose(), k = calm() ? Math.round(u) : smooth(u); p = { at: [mix(A.at[0], B.at[0], k), mix(A.at[1], B.at[1], k)], size: mix(A.size, B.size, k), lean: mix(A.lean, B.lean, k), turn: mix(A.turn, B.turn, k), dock: mix(A.dock, B.dock, k), grown: near.pose().grown, slip: calm() || !A.grown === !B.grown ? 0 : A.grown ? smooth(u * 2) : smooth(2 - u * 2), room: Math.min(1, mix(A.room, B.room, k)), ridge: mix(A.ridge, B.ridge, k), field: mix(A.field, B.field, k), aim: [mix(A.aim[0], B.aim[0], k), mix(A.aim[1], B.aim[1], k), mix(A.aim[2], B.aim[2], k)], flip: calm() || A.ridge || B.ridge || !A.grown || !B.grown || A.room > 0.5 ? 0 : u < 0.5 ? k * 180 : (k - 1) * 180 }; }
   else p = a ? shift(a.pose(), -u * 1.25) : shift(b!.pose(), (1 - u) * 1.25);
   // The scene leans a little towards the pointer.
   tilt.x = mix(tilt.x, tilt.to.x, 1 - Math.exp(-dt / 260)); tilt.y = mix(tilt.y, tilt.to.y, 1 - Math.exp(-dt / 260));
   if (!at) { p.turn += tilt.x * 5; p.lean = Math.max(2, p.lean + tilt.y * 3); }
+  p = settle(p, dt);
   const h = near.head(), away = a && b ? smooth(Math.abs(1 - 2 * u) * 1.6 - 0.6) : 1, s = JSON.stringify([p, h, away, u], (_, v) => (typeof v === "number" ? Math.round(v * 2000) / 2000 : v));
   // Sending the picture to the graphics card is the slow part, so it goes every other frame.
   if (changed) stale = true;
@@ -355,7 +366,7 @@ function frame(now: number): void {
 const pad = $("pad"); let at: { x: number; y: number } | undefined, wasAt = at, lastAt = 0;
 function pads(on: Act | undefined): void {
   if (!on || !stage) { if (!at) { pad.hidden = true; sizeKey = ""; } return; }
-  if (arriving()) sizeKey = "";
+  if (arriving() || unsettled) sizeKey = "";
   if (pad.hidden || sizeKey !== `${innerWidth}${innerHeight}`) { sizeKey = `${innerWidth}${innerHeight}`; const c = stage.corners(), m = 14; c.left -= m; c.top -= m; c.right += m; c.bottom += m; pad.hidden = false; Object.assign(pad.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.right - c.left}px`, height: `${c.bottom - c.top}px` }); }
 }
 const airOf = (x: Act) => WORLDS[Object.keys(ACTS).find((k) => ACTS[k] === x)!];

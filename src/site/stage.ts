@@ -5,7 +5,7 @@ export type { World };
 /** Everything is in millimetres. The plate is 70 × 70 × 3, its top face at height 0, x to the right, z towards you. */
 export const PLATE = 70, THICK = 3;
 
-export interface Pose {
+export interface Pose { /** 0-1: how far the plate has slid out of the picture */ slip?: number;
   /** Middle of the plate on screen, 0-1 across and down */
   at: [number, number];
   /** Plate width on screen as a part of the smaller screen side */
@@ -141,7 +141,7 @@ export class Stage {
     c.updateProjectionMatrix();
     this.plate.scale.y = Math.max(0.02, p.grown); this.plate.position.y = -THICK * (1 - Math.max(0.02, p.grown)); this.plate.visible = p.grown > 0.03 && p.ridge < 0.4;
     this.room?.set(p.room); this.ground.visible = p.room < 0.5 && p.ridge < 0.4 && p.grown > 0.03;
-    const f = (p.flip * Math.PI) / 180; this.plate.rotation.x = f; this.plate.position.y += Math.abs(Math.sin(f)) * PLATE * 0.55;
+    const f = (p.flip * Math.PI) / 180; this.plate.rotation.x = f; this.plate.position.y += Math.abs(Math.sin(f)) * PLATE * 0.55; this.plate.position.z = (p.slip ?? 0) * PLATE * 2.6;
     for (let i = 0; i < 4; i++) this.heads[i].visible = p.dock > 0.01 || i === this.active;
   }
 
