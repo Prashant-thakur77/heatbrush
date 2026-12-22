@@ -79,7 +79,13 @@ function drawEmpty(): void {
   if (!plate) return;
   board = new Board(canvas, plate.mask, profile.curve, plate.grain);
   play = undefined;
-  board.paint();
+  board.paint(); copy();
+}
+
+/** On phones a small plate stays in the bottom bar while the settings are on screen. */
+function copy(): void {
+  const b = $("mini"); if (b.hidden) return; const c = b.querySelector("canvas")!, g = c.getContext("2d")!;
+  g.clearRect(0, 0, c.width, c.height); g.drawImage(canvas, 0, 0, c.width, c.height);
 }
 
 function draw(): void {
@@ -94,6 +100,7 @@ function draw(): void {
     $("clock").textContent = part < 1 ? `${minutes(part * play.seconds)} of ${minutes(play.seconds)}, moving at ${at.speed.toFixed(1)} mm/s` : `Finished after ${minutes(play.seconds)} of brushing`;
   }
   $("timeline").classList.toggle("off", view === "wanted");
+  copy();
   seek.setAttribute("aria-valuetext", $("clock").textContent ?? "");
 }
 
@@ -144,8 +151,10 @@ export function setPicture(p: Picture, name: string, mode: "photo" | "line" | "d
     const size = $<HTMLInputElement>("size");
     size.value = size.max;
     label(size);
-    for (const id of ["even", "sharpen", "oval"]) $<HTMLInputElement>(id).checked = false;
-  } else if (drawing) for (const id of ["even", "sharpen", "oval"]) $<HTMLInputElement>(id).checked = true;
+    for (const id of ["even", "sharpen"]) $<HTMLInputElement>(id).checked = false;
+  } else if (drawing) for (const id of ["even", "sharpen"]) $<HTMLInputElement>(id).checked = true;
+  // Only the portrait starts as an oval. It would cut the ends off a name and the corners off a view.
+  $<HTMLInputElement>("oval").checked = name === SAMPLES[0][1];
   drawing = mode === "drawing";
   // The home page shows times at full size, so its link opens at full size.
   if (full) { full = false; set("size", Math.min(60, (60 * p.width) / p.height)); $<HTMLInputElement>("oval").checked = false; }
@@ -218,10 +227,12 @@ export function startBurn(): void {
     c.toBlob(async (b) => { if (b) save(new Uint8Array(await b.arrayBuffer()), `${pictureName}-preview.png`, "image/png"); });
   });
   $("forget").addEventListener("click", () => profile.set());
+  new IntersectionObserver(([e]) => { $("mini").hidden = e.isIntersecting; copy(); }, { threshold: 0.35 }).observe(canvas);
+  $("mini").addEventListener("click", () => canvas.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }));
   $("quick").addEventListener("click", () => {
     set("size", picture ? QUICK.size * Math.min(1, picture.width / picture.height) : QUICK.size);
     set("slowest", QUICK.slowest);
-    $<HTMLInputElement>("oval").checked = true;
+    if (!drawing && !$<HTMLInputElement>("line").checked) $<HTMLInputElement>("oval").checked = true;
     replan(0);
   });
   const useTrim = () => set("trim", profile.saved?.trim ?? 0);

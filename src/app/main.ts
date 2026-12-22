@@ -17,3 +17,4 @@ addEventListener("hashchange", () => { open(); scrollTo(0, 0); });
 open();
 startBurn();
 startTestPlate();
+if (location.hash) addEventListener("load", () => scrollTo(0, 0), { once: true });

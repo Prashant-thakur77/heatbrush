@@ -5,7 +5,7 @@ import { setPicture } from "./burn";
 import type { PlateInfo } from "./worker";
 
 /** Seconds on the printer for each second here. */
-const FASTER = 10;
+const FASTER = 25;
 
 export function startHand(open: (tab: string) => void): () => void {
   const canvas = $<HTMLCanvasElement>("hand-board");

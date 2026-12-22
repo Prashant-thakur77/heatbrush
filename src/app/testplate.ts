@@ -10,7 +10,7 @@ import practice from "../../samples/practice/test-plate-photo.jpg?url";
 const PRACTICE: Point[] = [{ x: 130, y: 150 }, { x: 1080, y: 110 }, { x: 1110, y: 560 }, { x: 100, y: 590 }];
 const NAMES = ["top left", "top right", "bottom right", "bottom left"];
 const VERDICTS = {
-  shades: "Your wood gives real shades. Photos will work.",
+  shades: "The shades in this photo step down clearly, so photographs should work.",
   "two-tone": "Your wood gives light and dark, but few steps between. Use line art and text.",
   none: "This spool hardly changes colour. Try a hotter brush, or another wood filament.",
 };

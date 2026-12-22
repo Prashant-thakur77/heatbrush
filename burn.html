@@ -90,12 +90,12 @@
         </details>
         <p class="note"><strong>Not printed yet.</strong> The file runs through the U1's own firmware code in a simulator, but no real printer has burned a plate so far. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide">guide</a> has every step.</p>
       </section>
-      <div class="bar"><dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl><div><p id="status" class="status" role="status"></p><button type="button" id="download" class="btn" disabled>Download the print file</button></div></div>
+      <div class="bar"><button type="button" class="mini" id="mini" hidden aria-label="Back to the plate"><canvas width="168" height="168"></canvas></button><dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl><div><p id="status" class="status" role="status"></p><button type="button" id="download" class="btn" disabled>Download the print file</button></div></div>
     </div>
   </div>
 </section>
 <section id="hand" aria-labelledby="hand-title" hidden>
-  <div class="by-hand"><div class="intro"><h1 id="hand-title">Be the nozzle</h1><p class="lead">Press on the wood and drag. Slow down for dark, speed up for light. This uses the same heat maths as the planner, ten times faster than the printer.</p>
+  <div class="by-hand"><div class="intro"><h1 id="hand-title">Be the nozzle</h1><p class="lead">Press on the wood and drag. Slow down for dark, speed up for light. This uses the same heat maths as the planner, twenty-five times faster than the printer.</p>
     <p class="clock"><strong id="hand-speed">0.0 mm/s</strong> <span id="hand-clock" role="status"></span></p>
     <div class="row"><button type="button" id="hand-use" class="btn">Make a print file from this</button><button type="button" id="hand-clear" class="soft">Clear the wood</button></div>
     <p class="note">On a keyboard, space puts the nozzle down or lifts it, and the arrow keys move it.</p></div>
