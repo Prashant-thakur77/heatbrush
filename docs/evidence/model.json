@@ -1,0 +1,38 @@
+{
+  "what": "What the published data predicts for a U1 head at 300 C with rows 0.4 mm apart. A prediction, not a measurement.",
+  "heatRateAt300ComparedWith340": 0.39,
+  "overlapGain": 2.55,
+  "together": 0.99,
+  "predictedDeltaE": {
+    "1 mm/s": 63.1,
+    "1.5 mm/s": 41,
+    "2 mm/s": 27.8,
+    "3 mm/s": 14.8,
+    "5 mm/s": 6.6,
+    "10 mm/s": 1.8,
+    "40 mm/s": 0
+  },
+  "darkestPublishedColourDeltaE": 45.2,
+  "testPlateBrushMinutes": 8.9,
+  "fit": {
+    "activationOverR": 8338,
+    "activationEnergyKJPerMol": 69.3,
+    "largestResidualLn": 0.06,
+    "slowdownFrom340To300": 2.58,
+    "slowdownFrom325To300": 1.84,
+    "rangeCheck": {
+      "195": {
+        "predicted": 0,
+        "reported": 9.97
+      },
+      "250": {
+        "predicted": 22,
+        "reported": 24.42
+      },
+      "300": {
+        "predicted": 42,
+        "reported": 47.72
+      }
+    }
+  }
+}

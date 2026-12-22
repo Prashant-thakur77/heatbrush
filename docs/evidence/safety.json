@@ -1,0 +1,81 @@
+{
+  "goodFilesPassed": "8 of 8",
+  "brokenFilesRefused": "15 of 15",
+  "brokenFiles": [
+    {
+      "file": "a sliced line was changed",
+      "refused": true,
+      "reason": "Lines of the sliced file were changed, removed or moved."
+    },
+    {
+      "file": "the brush step is in twice",
+      "refused": true,
+      "reason": "The file has a broken or repeated brush step."
+    },
+    {
+      "file": "the brush pushes filament",
+      "refused": true,
+      "reason": "A brush move pushes or pulls filament."
+    },
+    {
+      "file": "the brush is set to 320 °C",
+      "refused": true,
+      "reason": "Head 4 is set to 320 °C."
+    },
+    {
+      "file": "the brush does not wait for heat",
+      "refused": true,
+      "reason": "The brush touches the wood before it has been told to reach its temperature."
+    },
+    {
+      "file": "a stroke runs off the plate",
+      "refused": true,
+      "reason": "The brush leaves the top face near X40 Y106.376."
+    },
+    {
+      "file": "a stroke digs 0.3 mm in",
+      "refused": true,
+      "reason": "A move goes to 2.75 mm. The top face is at 3.05 mm."
+    },
+    {
+      "file": "the brush skims the surface on its way in",
+      "refused": true,
+      "reason": "A long travel move runs too close to the surface."
+    },
+    {
+      "file": "the print head crosses the picture too low",
+      "refused": true,
+      "reason": "The print head crosses the finished face too low."
+    },
+    {
+      "file": "the brush waits on the wood",
+      "refused": true,
+      "reason": "“M109 S300 T3 A0” runs while the brush is touching the wood."
+    },
+    {
+      "file": "a stroke runs at 0.3 mm/s",
+      "refused": true,
+      "reason": "A brush move runs at 0.30 mm/s."
+    },
+    {
+      "file": "a move goes past the bed",
+      "refused": true,
+      "reason": "X290 Y140 Z8.05 is outside the machine's reach."
+    },
+    {
+      "file": "the print head comes back cold",
+      "refused": true,
+      "reason": "The print head is not hot again. The end of the print would stop with an error."
+    },
+    {
+      "file": "the brush head is left on",
+      "refused": true,
+      "reason": "The brush head is still heating after the brush step."
+    },
+    {
+      "file": "an unknown command slips in",
+      "refused": true,
+      "reason": "“SAVE_CONFIG” is not on the list of commands the brush step may use."
+    }
+  ]
+}

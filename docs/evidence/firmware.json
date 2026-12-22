@@ -1,0 +1,154 @@
+{
+  "what": "Files run through Snapmaker's u1-klipper source in batch mode. Brush numbers come from the decoded motor steps.",
+  "runs": [
+    {
+      "version": "2.2.0",
+      "file": "pearl.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 4612.469,
+      "filamentMotorSteps": {
+        "head 1": 2624277,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "810.6 s: head 1",
+        "811.8 s: head 4",
+        "4593.0 s: head 4",
+        "4594.2 s: head 1",
+        "4607.0 s: head 1"
+      ],
+      "brush": {
+        "heightMm": 3.05,
+        "contactMoves": 16728,
+        "lengthMm": 7670,
+        "largestPathErrorMm": 0.011,
+        "meanPathErrorMm": 0.0052,
+        "largestUnvisitedGapMm": 0.183,
+        "secondsInContact": 3775.2,
+        "secondsWritten": 3759.7,
+        "slowestSpeedMmPerS": 1.49,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.1.0",
+      "file": "pearl.gcode",
+      "firmwareCommit": "7ac453b5 Release firmware version 2.1.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 4612.469,
+      "filamentMotorSteps": {
+        "head 1": 2624277,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "810.6 s: head 1",
+        "811.8 s: head 4",
+        "4593.0 s: head 4",
+        "4594.2 s: head 1",
+        "4607.0 s: head 1"
+      ],
+      "brush": {
+        "heightMm": 3.05,
+        "contactMoves": 16728,
+        "lengthMm": 7670,
+        "largestPathErrorMm": 0.011,
+        "meanPathErrorMm": 0.0052,
+        "largestUnvisitedGapMm": 0.183,
+        "secondsInContact": 3775.2,
+        "secondsWritten": 3759.7,
+        "slowestSpeedMmPerS": 1.49,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.2.0",
+      "file": "test-plate.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 1078.355,
+      "filamentMotorSteps": {
+        "head 1": 1418798,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "509.2 s: head 1",
+        "510.5 s: head 4",
+        "1059.5 s: head 4",
+        "1060.7 s: head 1",
+        "1072.9 s: head 1"
+      ],
+      "brush": {
+        "heightMm": 3.05,
+        "contactMoves": 301,
+        "lengthMm": 1316,
+        "largestPathErrorMm": 0.027,
+        "meanPathErrorMm": 0.005,
+        "largestUnvisitedGapMm": 0.199,
+        "secondsInContact": 535.9,
+        "secondsWritten": 532,
+        "slowestSpeedMmPerS": 1,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.2.0",
+      "file": "too-hot.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": false,
+      "reason": "extruder3: Requested temperature (320.0) out of range (0.0:300.0)",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ]
+    },
+    {
+      "version": "2.2.0",
+      "file": "off-bed.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": false,
+      "reason": "Move out of range on X axis: 290.000 140.000 8.050 [0.000]",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ]
+    }
+  ]
+}

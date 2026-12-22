@@ -93,6 +93,7 @@ export function checkFile(text: string, original?: string): SafetyReport {
         else if ((h < topZ + 0.5 || nh < topZ + 0.5) && flat < 0.3) fail("still", "The brush comes straight down or up on one spot.", i);
         else if (flat > 3 && Math.min(h, nh) < topZ + 0.5) fail("clear", "A long travel move runs too close to the surface.", i);
       }
+      if (head !== BRUSH_HEAD && flat > 0.01 && Math.min(h, nh) < topZ + 0.5) fail("clear", "The print head crosses the finished face too low.", i);
       if (atWipe && h < topZ + 2) fail("clear", "The head leaves the wipe station too low.", i);
       x = nx; y = ny; h = nh; atWipe = false;
       continue;

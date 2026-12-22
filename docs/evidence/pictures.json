@@ -1,0 +1,90 @@
+{
+  "what": "Colour error (RMS Delta E) between the wanted picture and the one predicted from the written file. Simulated with the published heat data, not printed.",
+  "baseline": "Plain mapping: each point gets the speed a large flat patch of its shade would need.",
+  "betterOn": "8 of 8",
+  "averageDrop": "22%",
+  "smallestDrop": "11%",
+  "largestDrop": "33%",
+  "pictures": [
+    {
+      "picture": "dog",
+      "widthMm": 40,
+      "plainError": 2.43,
+      "correctedError": 1.63,
+      "lowerBy": "33%",
+      "brushMinutes": 48.3,
+      "metres": 6.1,
+      "safe": true
+    },
+    {
+      "picture": "earth",
+      "widthMm": 60,
+      "plainError": 2.65,
+      "correctedError": 1.94,
+      "lowerBy": "27%",
+      "brushMinutes": 90.2,
+      "metres": 9.1,
+      "safe": true
+    },
+    {
+      "picture": "hare",
+      "widthMm": 54.3,
+      "plainError": 3.12,
+      "correctedError": 2.53,
+      "lowerBy": "19%",
+      "brushMinutes": 37.7,
+      "metres": 8.3,
+      "safe": true
+    },
+    {
+      "picture": "lincoln",
+      "widthMm": 46.6,
+      "plainError": 3.29,
+      "correctedError": 2.55,
+      "lowerBy": "22%",
+      "brushMinutes": 45.7,
+      "metres": 7.1,
+      "safe": true
+    },
+    {
+      "picture": "mona",
+      "widthMm": 40.3,
+      "plainError": 3.32,
+      "correctedError": 2.57,
+      "lowerBy": "23%",
+      "brushMinutes": 47.8,
+      "metres": 6.2,
+      "safe": true
+    },
+    {
+      "picture": "pearl",
+      "widthMm": 50.7,
+      "plainError": 3.38,
+      "correctedError": 2.62,
+      "lowerBy": "22%",
+      "brushMinutes": 62.7,
+      "metres": 7.7,
+      "safe": true
+    },
+    {
+      "picture": "vangogh",
+      "widthMm": 47.5,
+      "plainError": 5.85,
+      "correctedError": 4.94,
+      "lowerBy": "16%",
+      "brushMinutes": 55.7,
+      "metres": 7.2,
+      "safe": true
+    },
+    {
+      "picture": "wave",
+      "widthMm": 60,
+      "plainError": 7.13,
+      "correctedError": 6.33,
+      "lowerBy": "11%",
+      "brushMinutes": 26.6,
+      "metres": 6.1,
+      "safe": true
+    }
+  ]
+}
