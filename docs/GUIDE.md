@@ -22,7 +22,9 @@ HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", th
 3. Let it cool. Then run **Multi-toolhead Offset Calibration** on the U1's screen, under Settings and Device Calibration. The exact menu depends on your firmware.
 4. Make sure the print itself uses head 1, 2 or 3.
 
-**What can go wrong.** PLA softens long before it melts, and the brush is far hotter. It may turn shiny, sink a little or curl at the edges. The nozzle can also pick up soft plastic and drag it. Nobody has printed this yet, so expect surprises on the first plate.
+A nozzle grows by a few hundredths of a millimetre when it gets hotter. If the first burn leaves a groove on your calibrated head, raise the brush height a little. The test plate shows by how much.
+
+**What can go wrong.** PLA softens long before it melts, and the brush is far hotter. It may turn shiny, sink a little, get rough, show small holes or curl at the edges. The nozzle can also pick up soft plastic and drag it. Nobody has printed this yet, so expect surprises on the first plate.
 
 ## Burn a picture
 
@@ -33,7 +35,14 @@ HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", th
 5. **Add the sliced file.** The preview is drawn from the finished file, so it shows the strokes the printer will make.
 6. **Download and print.** The printer makes the plate first. Then it swaps to head 4 once, burns the picture and swaps back.
 
-**Do not press Pause while the brush is working.** The U1 will not continue with a head that has no filament. If you must stop, cancel the print. The plate is already finished by then, so you only lose the rest of the picture.
+### While the brush is working
+
+- **Do not press Pause.** The U1 will not continue with a head that has no filament. If you must stop, cancel the print. The plate is already finished by then, so you only lose the rest of the picture.
+- **Leave the print speed at 100%.** A slower brush burns deeper. If the speed is changed by accident, the file puts it back within a minute.
+- **To leave out one part,** cancel it on the screen before the U1 swaps to head 4. Once brushing has started, cancelling a single part no longer stops the brush on it.
+- **After a power cut, do not choose to continue.** The U1 would try to pick up printing with the empty head, close to the plate. Cancel, and start again with a new plate.
+- **The time left** on the screen counts down the brushing, and the progress stays at 99%.
+- **Detection for a wrapped print head** is off by default in firmware 2.2.0. If you turned it on, turn it off for this print. It watches for filament moving, and here none does.
 
 **Short on time?** Press **Make it quicker**. The picture gets smaller and lighter and takes less than half an hour. Dark areas take the most time, so light pictures are quicker too.
 

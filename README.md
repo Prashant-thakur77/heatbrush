@@ -58,7 +58,7 @@ Shine works like ironing, with two differences: it polishes only the shapes you 
 
 1. **Find the top.** HeatBrush reads a file sliced in Snapmaker Orca and maps the highest flat face from the printed lines.
 2. **Pick the shades.** Your photo is turned into shades of burned wood.
-3. **Plan the heat.** Wood darkens with the heat it has had. The brush is hotter than the print and moves at a set speed, so speed decides the shade. The hot tip is wider than the space between rows, so each stroke also warms its neighbours. HeatBrush solves for all speeds together to allow for that.
+3. **Plan the heat.** Wood darkens with the heat it has had. The brush is hotter than the print and moves at a set speed, so speed decides the shade. The hot tip is wider than the space between rows, so each stroke should also warm its neighbours. HeatBrush solves for all speeds together to allow for that.
 4. **Add one step.** The brush step goes in just before the end of the print. Every line from your slicer stays as it was.
 5. **Check it.** A separate reader goes through the finished file and refuses it if anything looks unsafe.
 
@@ -68,7 +68,7 @@ Shine works like ironing, with two differences: it polishes only the shapes you 
 |---|---|
 | Four heads that park themselves | One spare head becomes the brush: cleaned, empty and never used for printing |
 | Fast, exact head changes | One swap out and one back for the whole picture, or for a whole bed of plates |
-| Heads that reach 300 °C | Hot enough, on paper, to match the shades measured at a hotter setting in the lab data |
+| Heads that reach 300 °C | Hot enough, on paper, to match lab shades made at 340 °C, if the heat of neighbouring rows adds up |
 | Snapmaker's wipe station | The brush heats up and is wiped there, away from your print |
 | Published firmware source | Every file can be tested on the real firmware code first |
 | Wood PLA profiles in Snapmaker Orca | The plate slices with stock settings |
@@ -79,11 +79,14 @@ All of this comes from computer checks, not prints.
 
 | Question | Result |
 |---|---|
-| Is the planning better than a simple speed table? | Closer to the wanted shades on 8 of 8 pictures. 22% less error on average, 11% to 33% |
-| Does the U1 firmware accept the file? | Yes, versions 2.1.0 and 2.2.0 |
-| Does it move where it should? | 16728 strokes, at most 0.011 mm from the plan |
+| Is the planning better than a simple speed table? | Closer to the wanted shades on 8 of 8 pictures. 22% less error on average, 11% to 33%. This is scored with the planner's own heat model, so it tests the maths and not the wood |
+| Does the U1 firmware accept the file? | Yes. The portrait on versions 2.1.0 and 2.2.0, the ready files on 2.2.0. The start of the file and the unloading at the end are replaced with a stand-in, because they need real sensors |
+| Does it move where it should, when it should? | 16728 moves in the written order, at most 0.011 mm from the plan. The brush touches the plate for 3775.2 seconds, and the file asks for 3759.7 |
 | Does the brush head push filament? | 0 motor steps |
-| Does the safety check work? | Passes 8 of 8 good burn files and 9 of 9 ready files. Refuses 34 of 34 broken burn files and 34 of 34 broken shine files |
+| What if someone halves the print speed on the screen? | The file puts it back to 100% within a minute. Without that, the brush would stay on the plate twice as long |
+| What if someone cancels one of three parts? | Before brushing starts, that part is left alone. If all are cancelled, the brush never comes down |
+| Does it handle other people's parts and settings? | 50 of 50 went as expected in Snapmaker Orca 2.4.2, and 50 of 50 in 2.4.3. It brushed 42 and turned down 8 with a reason |
+| Does the safety check work? | Passes 8 of 8 good burn files and 9 of 9 ready files. Refuses 38 of 38 broken burn files and 38 of 38 broken shine files |
 | How long does a picture take? | 26.6 to 90.2 minutes of brushing at full size and darkness. Quick mode: 6.6 to 23 minutes, smaller and lighter |
 
 `npm run evidence` works these out again on your computer.
@@ -92,7 +95,8 @@ All of this comes from computer checks, not prints.
 
 - It will not burn a picture into filament without real wood in it. Shine is the mode for that.
 - Shine has no shades. A spot is glossy or it is not.
-- It cannot show fine detail. The hot tip is 1.3 mm wide.
+- It cannot show fine detail. The hot tip is about 1.3 mm wide in the lab study, and nobody has measured it on a U1.
+- It cannot promise a clean surface. A slow, very hot nozzle can roughen a top face or leave small holes. The test plate is there to show how much.
 - It burns flat tops only, not walls or curves.
 - It does not slice, and it does not send anything to your printer.
 - It does not promise the exact shade. The first real print will show how far off the prediction is.
@@ -114,6 +118,7 @@ sliced file ► top face ┘                                    │
 | `src/app` | The tool that makes a print file |
 | `src/cli` | The same tools for the command line |
 | `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
+| `slice-check` | Slices 50 parts in Snapmaker Orca, without a screen, and tries each one |
 | `science` | The lab data and the fit |
 | `samples/ready` | Nine finished print files: two tests, a two-in-one plate, a QR code, a portrait, a snowflake, tags and coasters |
 | `docs/evidence` | Saved runs behind every number |
@@ -125,6 +130,7 @@ npm test                          # unit tests, broken files, and every number i
 npm run build                     # the site and the command line tool
 npm run check:app                 # opens every built page in Chrome and uses the tool
 npm run evidence -- --firmware    # all evidence, needs Docker
+npm run slices                    # 50 parts through Snapmaker Orca, needs Docker
 ```
 
 Ideas that need a printer: shades on different wood filaments, a smaller nozzle for finer detail, and a faster brush for large plates.

@@ -4,7 +4,7 @@
 
 ## 1. Do overlapping strokes land on the right shade?
 
-**Problem.** The hot tip is 1.3 mm wide and rows are 0.4 mm apart, so every point is heated by several rows. A dark stroke darkens its neighbours.
+**Problem.** The hot tip is wider than the space between rows: 1.3 mm in the lab study, against rows 0.4 mm apart. So every point should be heated by several rows, and a dark stroke darkens its neighbours.
 
 **Baseline.** Plain mapping: give each point the speed that a large flat patch of its shade would need. This is what a simple lookup table does.
 
@@ -18,7 +18,7 @@
 
 ## 2. Is 300 °C hot enough?
 
-The reheating data was taken at 340 °C. A U1 head stops at 300 °C, where wood darkens at 0.39 of that rate. Overlapping rows give 2.55 times the heat of a single pass. Together that is 0.99, so on paper the U1 reaches the same shades.
+The reheating data was taken at 340 °C. A U1 head stops at 300 °C, where wood darkens at 0.39 of that rate. Overlapping rows give 2.55 times the heat of a single pass. Together that is 0.99, so on paper the U1 reaches the same shades. That holds only if the heat of overlapping rows adds up.
 
 | Speed | Predicted colour change (Delta E) |
 |---|---|
@@ -26,7 +26,19 @@ The reheating data was taken at 340 °C. A U1 head stops at 300 °C, where wood 
 | 1.5 mm/s | 41 |
 | 5 mm/s | 6.6 |
 
+**What if the assumptions are wrong?** Two of them matter most, so the prediction was run again without each.
+
+| Speed | As planned | Heat of rows does not add up | Hot tip only 1 mm wide |
+|---|---|---|---|
+| 1 mm/s | 63.1 | 19.1 | 48.5 |
+| 1.5 mm/s | 41 | 10 | 28.8 |
+
+In the worst case a picture would still show, but pale: light and mid browns instead of dark ones. The test plate tells these cases apart, because it has single lines next to filled patches.
+
 **Limits.**
+- The width of the hot tip comes from the study. It has not been measured on a U1 nozzle.
+- Slow, very hot passes over PLA can roughen the surface or leave small holes. The model predicts colour only.
+- The nozzle grows by a few hundredths of a millimetre between print heat and 300 °C. Head 4 should be calibrated hot, and the five test lines cover the rest.
 - The link between temperature and shade comes from a study of plastic being printed at different temperatures. HeatBrush uses it for wood that is printed first and heated again from above. That step is an assumption.
 - The model assumes the nozzle touches the wood. Head 4 a little too high would leave no mark, and a little too low would leave a groove. The test plate has five lines at five heights to find the right one.
 - The darkest colour in the published photos is 45.2. Anything darker is an estimate.
@@ -44,30 +56,64 @@ The printed layers and the brush step run through Snapmaker's published firmware
 | Largest distance from the plan | 0.011 mm |
 | Lowest nozzle height (top face at 3.05 mm) | 3.05 mm |
 | Filament steps on the brush head | 0 |
+| Order of the strokes | as written |
+| Time on the plate, in the motor steps and in the file | 3775.2 and 3759.7 seconds |
 | Head changes | one out, one back |
+
+Time matters as much as place, because a nozzle that lingers burns deeper. The check fails a file when the strokes come in another order, or when the brush stays on the plate more than 1.3 times as long as written.
 
 Two bad files were sent as a control. The firmware stopped both: one asked for too much heat, one went past the bed.
 
 The start sequence is replaced with a stand-in, and unloading the filament at the end is skipped. Both need real sensors.
 
-The other modes went through the same check on version 2.2.0: the shine test, six shiny tags, six wooden tags and four coasters. All were accepted. The coasters are the longest, with 37288 brush moves at most 0.032 mm from the plan.
+The other modes went through the same check on version 2.2.0: the shine test, six shiny tags, six wooden tags and four coasters. All were accepted. The coasters are the longest, with 37288 brush moves at most 0.034 mm from the plan.
+
+### What if someone touches the screen?
+
+| At the printer | What the motor steps show |
+|---|---|
+| Print speed set to 50% before brushing | 3775.2 seconds on the plate, the same as without it |
+| Print speed set to 50% in the middle | 3832.3 seconds. The file puts it back to 100% within a minute |
+| Control: the lines that put it back are removed | 7528.8 seconds. The check refuses the file |
+| Three tags, none cancelled | 1928 brush moves |
+| One of them cancelled before brushing | 1153. The cancelled tag is not touched |
+| All three cancelled before brushing | 0. The nozzle stays at 7.05 mm, 5 mm above the tags |
+
+A part cancelled after brushing has started is still brushed. The firmware waits for a few moves that push filament before it skips a part, and the brush never pushes any. So cancel a part before the swap to head 4, or cancel the whole print.
 
 **Not covered:** real temperatures, sensors, the dock catching a head, and anything about plastic. See [firmware-check.md](firmware-check.md).
 
 ## 4. Does the safety check catch bad files?
 
-It passes 8 of 8 good files and refuses 34 of 34 broken ones. Each broken file is a good file with one thing wrong.
+It passes 8 of 8 good files and refuses 38 of 38 broken ones. Each broken file is a good file with one thing wrong.
 
 The first version was too trusting. In a planned attack on it, commands written in an odd way got through: `E+5` pushes filament on the printer, but the check did not see it. The check now accepts only exact line forms, and those attacks are part of the test set.
 
-## 5. Shine and the ready files
+## 5. Does it work with files it has never seen?
+
+The first tests used a handful of plates made for this project. A U1 owner will bring other parts and other settings. So 50 cases were set up: plates, boxes, rings, steps, slopes, domes, several parts on one bed, thick and thin layers, ironing, brims, supports, other nozzles and other filaments. For each one, the right answer was written down before the first run: brush it, or turn it down.
+
+Snapmaker Orca sliced all of them with its own U1 profiles. Every part HeatBrush took was then both burned and polished.
+
+| | Orca 2.4.2 | Orca 2.4.3 |
+|---|---|---|
+| Went as expected | 50 of 50 | 50 of 50 |
+| Files the firmware accepted | not run | 84 of 84 |
+
+In version 2.4.3 it took 42 parts and turned down 8, each with a reason. The furthest the motors strayed in those files is 0.033 mm.
+
+The set also showed what HeatBrush failed to say. It took files set up for other nozzles, plates with a very thin top and ironed plates for shine without a word about them, and one refusal did not explain itself. It now warns about the first three and gives a clear reason for the last.
+
+**Limit.** The cases and the expected answers were written by the maker of this tool. Files from real U1 owners would be a harder test.
+
+## 6. Shine and the ready files
 
 Shine has no model behind it. Ironing is a known way to make a top face smoother, and shine does it with an empty head on chosen shapes only. What a computer can check is the file, not the gloss.
 
 | Check | Result |
 |---|---|
 | Ready files that pass the safety check | 9 of 9 |
-| Broken shine files refused | 34 of 34 |
+| Broken shine files refused | 38 of 38 |
 | Filament steps on the brush head in the shine test | 0 |
 | Head swaps to the brush for six shiny tags | 1 |
 | Brush time for six shiny tags | 4 minutes |
@@ -90,7 +136,9 @@ For the QR check, five texts were planned at four sizes, with squares from 1.2 t
 - The brush needs its own height setting. Without one, a small error in head 4 would ruin the picture. That was missing at first.
 - Thin arms on small shiny shapes first came out as rows of dots. The planner now follows thin lines at their full length and finishes one part before it moves on.
 - Where two shiny pictures overlap, they first shared the space in small squares. That looked clumsy and lifted the brush too often. Stripes fixed both.
-- The print head could cross the finished picture too low on its way home. That is now a rule of its own.
+- The print head could cross the finished picture too low on its way home. That is now a rule of its own, and the file no longer sends it back over the picture at all.
+- A print speed changed on the U1's screen would have slowed the brush and burned deeper. The first firmware check did not notice, because it compared places and not times. Now it compares both, and the file resets the speed itself.
+- The brush step did not say which part it was working on, so a part cancelled on the screen would still have been brushed. Each part is now marked.
 
 ## Run it yourself
 
@@ -98,5 +146,6 @@ For the QR check, five texts were planned at four sizes, with squares from 1.2 t
 npm ci
 npm run evidence                  # pictures, model and safety
 npm run evidence -- --firmware    # also the firmware runs, needs Docker
+npm run slices                    # 50 parts through Snapmaker Orca, needs Docker
 npm test                          # fails if a number on this page is out of date
 ```

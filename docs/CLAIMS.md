@@ -17,17 +17,34 @@
 | Quick mode: quickest picture, minutes | `6.6` | `pictures.quickMinutes.shortest` |
 | Quick mode: slowest picture, minutes | `23` | `pictures.quickMinutes.longest` |
 | Good files the safety check passes | `8 of 8` | `safety.goodFilesPassed` |
-| Broken files the safety check refuses | `34 of 34` | `safety.brokenFilesRefused` |
+| Broken files the safety check refuses | `38 of 38` | `safety.brokenFilesRefused` |
 | Brush moves found in the firmware's motor steps | `16728` | `firmware.runs.0.brush.contactMoves` |
 | Brush path in the motor steps, mm | `7670` | `firmware.runs.0.brush.lengthMm` |
 | Largest distance between the planned path and the motor steps, mm | `0.011` | `firmware.runs.0.brush.largestPathErrorMm` |
 | Steps sent to the brush head's filament motor | `0` | `firmware.runs.0.brush.brushHeadFilamentSteps` |
 | Lowest nozzle height while brushing, mm | `3.05` | `firmware.runs.0.brush.lowestHeightMm` |
+| Strokes made in the order they are written | `true` | `firmware.runs.0.brush.inOrder` |
+| Time the brush touches the plate in the motor steps, seconds | `3775.2` | `firmware.runs.0.brush.secondsInContact` |
+| The same time as the file asks for, seconds | `3759.7` | `firmware.runs.0.brush.secondsWritten` |
+| Print speed set to half before brushing: seconds on the plate | `3775.2` | `firmware.people.half-speed.brush.secondsInContact` |
+| Print speed set to half in the middle of brushing: seconds on the plate | `3832.3` | `firmware.people.half-speed-midway.brush.secondsInContact` |
+| Control, speed never put back: seconds on the plate | `7528.8` | `firmware.people.half-speed-not-put-back.brush.secondsInContact` |
+| Control, speed never put back: accepted by the check | `false` | `firmware.people.half-speed-not-put-back.accepted` |
+| Three tags on one bed: brush moves | `1928` | `firmware.people.three-tags.brush.contactMoves` |
+| One of the three cancelled before brushing: brush moves | `1153` | `firmware.people.one-tag-cancelled.brush.contactMoves` |
+| All three cancelled before brushing: brush moves | `0` | `firmware.people.all-tags-cancelled.brush.contactMoves` |
+| All three cancelled: lowest nozzle height, mm (their top face is at 2.05) | `7.05` | `firmware.people.all-tags-cancelled.brush.lowestHeightMm` |
+| Parts and slicer settings handled as expected, Snapmaker Orca 2.4.3 | `50 of 50` | `slices.runs.2~4~3.asExpected` |
+| The same, Snapmaker Orca 2.4.2 | `50 of 50` | `slices.runs.2~4~2.asExpected` |
+| Parts it brushes, Orca 2.4.3 | `42` | `slices.runs.2~4~3.accepted` |
+| Parts it turns down with a reason, Orca 2.4.3 | `8` | `slices.runs.2~4~3.refusedWithAReason` |
+| Files from those parts the firmware accepts | `84 of 84` | `slices.runs.2~4~3.firmware.accepted` |
+| Largest path distance in those files, mm | `0.033` | `slices.runs.2~4~3.firmware.largestPathErrorMm` |
 | Same file on firmware 2.1.0: brush moves | `16728` | `firmware.runs.1.brush.contactMoves` |
-| Test plate: largest path distance, mm | `0.027` | `firmware.runs.2.brush.largestPathErrorMm` |
+| Test plate: largest path distance, mm | `0.028` | `firmware.runs.2.brush.largestPathErrorMm` |
 | Quick portrait: brush moves in the motor steps | `5952` | `firmware.runs.3.brush.contactMoves` |
 | Ready files that pass the safety check | `9 of 9` | `ready.passed` |
-| Broken shine files the safety check refuses | `34 of 34` | `ready.brokenShineFilesRefused` |
+| Broken shine files the safety check refuses | `38 of 38` | `ready.brokenShineFilesRefused` |
 | Shine: brush speed, mm/s | `20` | `ready.shine.speed` |
 | Shine: space between rows, mm | `0.2` | `ready.shine.rowsMm` |
 | Shine test: brush heat, °C | `220` | `ready.files.shine-test.temp` |
@@ -38,7 +55,7 @@
 | Six wooden gift tags: brush time, minutes | `24` | `ready.files.wood-tags.brushMinutes` |
 | Four coasters: brush time, minutes | `89` | `ready.files.wood-coasters.brushMinutes` |
 | Four coasters: brush moves in the motor steps | `37288` | `firmware.runs.10.brush.contactMoves` |
-| Four coasters: largest path distance, mm | `0.032` | `firmware.runs.10.brush.largestPathErrorMm` |
+| Four coasters: largest path distance, mm | `0.034` | `firmware.runs.10.brush.largestPathErrorMm` |
 | Shine test accepted by the firmware | `true` | `firmware.runs.6.accepted` |
 | Steps sent to the brush head's filament motor in the shine test | `0` | `firmware.runs.6.brush.brushHeadFilamentSteps` |
 | Two in one: brush time, minutes | `8` | `ready.files.shine-two.brushMinutes` |
@@ -56,6 +73,10 @@
 | Predicted colour change at 1 mm/s, Delta E | `63.1` | `model.predictedDeltaE.1 mm/s` |
 | Predicted colour change at 1.5 mm/s, Delta E | `41` | `model.predictedDeltaE.1~5 mm/s` |
 | Predicted colour change at 5 mm/s, Delta E | `6.6` | `model.predictedDeltaE.5 mm/s` |
+| If heat from neighbouring rows does not add up: change at 1 mm/s | `19.1` | `model.ifHeatFromRowsDoesNotAddUp.1 mm/s` |
+| If heat from neighbouring rows does not add up: change at 1.5 mm/s | `10` | `model.ifHeatFromRowsDoesNotAddUp.1~5 mm/s` |
+| If the hot tip is 1 mm wide: change at 1 mm/s | `48.5` | `model.ifTheHotTipIs1mmWide.1 mm/s` |
+| If the hot tip is 1 mm wide: change at 1.5 mm/s | `28.8` | `model.ifTheHotTipIs1mmWide.1~5 mm/s` |
 | Darkest colour in the published photos, Delta E | `45.2` | `model.darkestPublishedColourDeltaE` |
 | Test plate brush time, minutes | `9.7` | `model.testPlateBrushMinutes` |
 | Range check at 195 °C: predicted | `0` | `model.fit.rangeCheck.195.predicted` |
@@ -67,4 +88,4 @@
 
 ## Settings and machine facts
 
-These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C. Shine works between 200 and 260 °C and at 10 to 45 mm/s, with 15 squares on its test plate. A new QR code gets 1.8 mm for each square. Where two shiny pictures overlap, the first gets stripes 2 mm wide and the second 1.2 mm. The shine test takes about 12 minutes in all. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.
+These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle is taken to touch a circle 1.3 mm wide, which is the value from the lab study and has not been measured on a U1, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Slicer versions tested: Snapmaker Orca 2.4.2 and 2.4.3. The firmware check fails a file whose brush stays on the plate more than 1.3 times as long as written. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The file resets the print speed to 100% before each run and every minute. The lab data covers 195 to 340 °C. Shine works between 200 and 260 °C and at 10 to 45 mm/s, with 15 squares on its test plate. A new QR code gets 1.8 mm for each square. Where two shiny pictures overlap, the first gets stripes 2 mm wide and the second 1.2 mm. The shine test takes about 12 minutes in all. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.
