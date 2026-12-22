@@ -13,6 +13,7 @@ import type { BurnResult, PlateInfo } from "../app/worker";
 import { FlatStage } from "./flat";
 import { COINS, drawCoin, win } from "./coins";
 import { startMirror } from "./mirror";
+import { startGleam } from "./gleam";
 import { startWalk } from "./walk";
 import { hiss } from "./sound";
 import { glide } from "./scroll";
@@ -254,7 +255,7 @@ const you = (() => {
     try {
       plate ??= await samplePlate();
       const picture = await textPicture(name), size = Math.min(60, (60 * picture.width) / picture.height);
-      result = await ask("burn", { picture, look: { size, mode: "line" }, brush: {} });
+      result = await ask("burn", { pictures: [picture], look: { size, mode: "line" }, brush: {} });
       if (!result.safety.safe) throw new Error("This one failed a safety check. Try another name.");
       const s = result.strokes, data = s.data.map((v, i) => (i % 5 === 4 ? v : i % 5 % 2 ? v - plate!.y : v - plate!.x));
       play = new Playback(board("you"), { ...s, data }); t = 0; label = name; win("head");
@@ -433,7 +434,7 @@ async function start(): Promise<void> {
   requestAnimationFrame((n) => { frame(n); document.body.classList.add("staged", "arriving"); setTimeout(() => document.body.classList.remove("arriving"), 120); });
   if (!flat) setTimeout(() => { path.make(); sig = ""; }, 700);
 }
-startMirror(); startWalk(PLATES);
+startMirror(); startWalk(PLATES); startGleam();
 let size = `${innerWidth}`;
 addEventListener("resize", () => { measure(); stage?.resize(); sig = ""; pad.hidden = true; if (size !== `${innerWidth}`) size = `${innerWidth}`; });
 const soon = () => ("requestIdleCallback" in window ? requestIdleCallback(() => void start(), { timeout: 1200 }) : setTimeout(() => void start(), 200));

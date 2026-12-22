@@ -99,7 +99,8 @@ if (parts.length) {
   const show = (b: HTMLButtonElement) => { const [x, y, w, h] = b.dataset.box!.split(" "), f = at("frame")!; press(parts, b); for (const [k, v] of [["--x", x], ["--y", y], ["--bw", w], ["--bh", h]]) f.style.setProperty(k, `${v}%`); };
   for (const b of parts) for (const e of ["click", "pointerenter", "focus"]) b.addEventListener(e, () => show(b));
   show(parts[0]);
-  void import("../../samples/ready/test-plate.gcode?url").then((m) => { at<HTMLAnchorElement>("ready")!.href = m.default; });
+  const files = import.meta.glob<string>("../../samples/ready/*.gcode", { query: "?url", import: "default" });
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-ready]")) void files[`../../samples/ready/${a.dataset.ready}.gcode`]().then((u) => { a.href = u; });
 }
 
 // Not found: 404 in rows, and bare wood you can burn.

@@ -1,0 +1,33 @@
+name: Shine test result (any PLA)
+description: You printed the shine test on a U1. Good or bad, please share it.
+title: "Shine test: "
+labels: [test-plate]
+body:
+  - type: input
+    id: filament
+    attributes: { label: Filament, description: "Brand, name and colour of the PLA" }
+    validations: { required: true }
+  - type: input
+    id: firmware
+    attributes: { label: U1 firmware version, placeholder: "2.2.0" }
+    validations: { required: true }
+  - type: textarea
+    id: photo
+    attributes: { label: Photo of the plate, description: "Under a lamp, tilted so the squares catch the light. Drag the picture in here." }
+    validations: { required: true }
+  - type: dropdown
+    id: speed
+    attributes: { label: Which column shines most?, options: ["1 (left, 10 mm/s)", "2 (15 mm/s)", "3 (20 mm/s)", "4 (30 mm/s)", "5 (right, 45 mm/s)", "None of them"] }
+    validations: { required: true }
+  - type: dropdown
+    id: height
+    attributes: { label: Which row is best and leaves no groove?, options: ["Top (at the top face)", "Middle (0.05 mm lower)", "Bottom (0.1 mm lower)", "None of them", "Not sure"] }
+    validations: { required: true }
+  - type: checkboxes
+    id: seen
+    attributes:
+      label: Did you see any of these?
+      options: [{ label: Smears }, { label: Grooves }, { label: Rough patches }, { label: Plastic stuck to the nozzle }, { label: The printer stopped or showed an error }]
+  - type: textarea
+    id: notes
+    attributes: { label: Anything else, description: "What the printer said, what surprised you" }

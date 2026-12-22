@@ -10,8 +10,8 @@ export const PAGES = [
   { file: "how", name: "How it works", value: "5 steps", paint: "--yellow", on: "--ink" },
   { file: "proof", name: "Proof", value: "34 of 34", paint: "--green", on: "--pale" },
   { file: "guide", name: "Guide", value: "300 °C", paint: "--blue", on: "--pale" },
-  { file: "questions", name: "Questions", value: "14", paint: "--fire", on: "--ink" },
-  { file: "testers", name: "Own a U1?", value: "10 min", paint: "--wood", on: "--burn-ink" },
+  { file: "questions", name: "Questions", value: "15", paint: "--fire", on: "--ink" },
+  { file: "testers", name: "Own a U1?", value: "7 files", paint: "--wood", on: "--burn-ink" },
 ] as const;
 
 const rows = (() => {
@@ -55,5 +55,5 @@ export const footer = (here: string) => `<footer class="foot on-paint on-fire">
 <div class="foot-low"><div class="tray"><canvas class="yard" id="yard" aria-hidden="true"></canvas>
 <div class="foot-live"><p id="yard-say" role="status">Since you opened this page, the brush would have drawn <strong id="drawn">0 mm</strong> of the portrait.</p><div><button type="button" class="btn ghost small" id="shake">Shake the coins</button><button type="button" class="btn small" id="hint-coin">Where are the others?</button></div></div></div>
 <nav aria-label="Footer"><ul>${PAGES.map((p) => `<li style="--paint:var(${p.paint})">${link(here, p.file, `<span>${p.name}</span><i></i><b>${p.value}</b>`)}</li>`).join("")}</ul></nav></div>
-<div class="foot-end"><p><strong>Not printed yet.</strong> Every wood picture on this site is a preview.</p><p><a href="${REPO}">Source code</a></p></div>
+<div class="foot-end"><p><strong>Not printed yet.</strong> Every finished plate on this site is a preview.</p><p><a href="${REPO}">Source code</a></p></div>
 </footer>`;

@@ -6,14 +6,17 @@
 
 You have one spool of wood filament and want your dog on a coaster. Four colours would mean four spools and a head change on every layer. HeatBrush uses the spool you have: the U1 prints a plain wood plate, swaps once to an empty hot head, and burns the picture into the top. Slow strokes come out dark, fast strokes light.
 
-> **Not printed yet.** The picture above is a preview, drawn from a finished print file. The brush step runs through Snapmaker's own firmware code in a simulator, but no real U1 has burned one. A [test plate](docs/GUIDE.md#match-your-own-spool) is ready for the first person who tries.
+No wood filament? **Shine mode** uses the same empty head at normal print heat to polish shapes into any PLA, glossy against a matt plate.
+
+> **Not printed yet.** The picture above is a preview, drawn from a finished print file. The brush step runs through Snapmaker's own firmware code in a simulator, but no real U1 has burned one. Two test plates are ready for the first person who tries: [one for any PLA](docs/TESTERS.md#any-pla-the-shine-test) and [one for wood](docs/TESTERS.md#wood-pla-the-burn-test).
 
 | | |
 |---|---|
 | Try it now | [heatbrush.prashantthakur.dev](https://heatbrush.prashantthakur.dev) |
 | Use it | [Guide](docs/GUIDE.md) |
 | Check the numbers | [What was measured](docs/EVAL.md), [every number and its source](docs/CLAIMS.md) |
-| Own a U1? | [Print the test plate and share a photo](docs/TESTERS.md) |
+| Own a U1? | [Print a test plate and share a photo](docs/TESTERS.md). The one for any PLA takes about 12 minutes |
+| Just want files? | [Seven ready print files](samples/ready) |
 | Firmware run | [How the simulator check works](docs/firmware-check.md) |
 
 ## Try it in three steps
@@ -33,6 +36,18 @@ npm ci
 npm run dev      # then open the address it prints
 ```
 
+## Three ways to use it
+
+| | Burn | Shine | A set |
+|---|---|---|---|
+| What you get | A picture in shades of brown | Glossy shapes on a matt plate | Several plates, each with its own picture |
+| Filament | PLA with real wood in it | Any PLA | Either one |
+| Brush heat | 300 °C | 220 °C, or your print's own heat | As above |
+| Head swaps | One | One | Still one, for the whole set |
+| Brush time | 26.6 to 90.2 minutes | 4 minutes for six gift tags | 24 minutes for six wooden tags |
+
+Shine works like ironing, with two differences: it polishes only the shapes you choose, and the head that does it is empty. How strong the contrast looks depends on your filament. The shine test shows it on fifteen small squares.
+
 ## How it works
 
 1. **Find the top.** HeatBrush reads a file sliced in Snapmaker Orca and maps the highest flat face from the printed lines.
@@ -45,8 +60,8 @@ npm run dev      # then open the address it prints
 
 | What the U1 has | What HeatBrush does with it |
 |---|---|
-| Four heads that park themselves | One spare head becomes the brush: cleaned, empty and kept for burning only |
-| Fast, exact head changes | One swap out and one back for the whole picture |
+| Four heads that park themselves | One spare head becomes the brush: cleaned, empty and never used for printing |
+| Fast, exact head changes | One swap out and one back for the whole picture, or for a whole bed of plates |
 | Heads that reach 300 °C | Hot enough, on paper, to match the shades measured at a hotter setting in the lab data |
 | Snapmaker's wipe station | The brush heats up and is wiped there, away from your print |
 | Published firmware source | Every file can be tested on the real firmware code first |
@@ -62,14 +77,15 @@ All of this comes from computer checks, not prints.
 | Does the U1 firmware accept the file? | Yes, versions 2.1.0 and 2.2.0 |
 | Does it move where it should? | 16728 strokes, at most 0.011 mm from the plan |
 | Does the brush head push filament? | 0 motor steps |
-| Does the safety check work? | Passes 8 of 8 good files, refuses 34 of 34 broken ones |
+| Does the safety check work? | Passes 8 of 8 good burn files and 7 of 7 ready files. Refuses 34 of 34 broken burn files and 34 of 34 broken shine files |
 | How long does a picture take? | 26.6 to 90.2 minutes of brushing at full size and darkness. Quick mode: 6.6 to 23 minutes, smaller and lighter |
 
 `npm run evidence` works these out again on your computer.
 
 ## What it will not do
 
-- It will not work on filament without real wood in it.
+- It will not burn a picture into filament without real wood in it. Shine is the mode for that.
+- Shine has no shades. A spot is glossy or it is not.
 - It cannot show fine detail. The hot tip is 1.3 mm wide.
 - It burns flat tops only, not walls or curves.
 - It does not slice, and it does not send anything to your printer.
@@ -87,12 +103,13 @@ sliced file ► top face ┘                                    │
 
 | Folder | What is in it |
 |---|---|
-| `src/core` | File reader, heat model, planner, writer, safety check, photo reader. Plain TypeScript, no browser needed |
+| `src/core` | File reader, heat model, both planners, writer, safety check, photo reader. Plain TypeScript, no browser needed |
 | `src/site` | The pages, and the 3D plate on the home page |
 | `src/app` | The tool that makes a print file |
 | `src/cli` | The same tools for the command line |
 | `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
 | `science` | The lab data and the fit |
+| `samples/ready` | Seven finished print files: two tests, a portrait, tags and coasters |
 | `docs/evidence` | Saved runs behind every number |
 
 ## Work on it

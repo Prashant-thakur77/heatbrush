@@ -1,6 +1,6 @@
 # What was measured, and what was not
 
-**Nothing here has been printed.** No U1 was available. These are computer checks: a heat model built from published lab data, and Snapmaker's own firmware code running in a simulator. The first real plate will change the shades. The [test plate](GUIDE.md#match-your-own-spool) exists for that.
+**Nothing here has been printed.** No U1 was available. These are computer checks: a heat model built from published lab data, and Snapmaker's own firmware code running in a simulator. The first real plate will change the shades. The [test plates](TESTERS.md) exist for that.
 
 ## 1. Do overlapping strokes land on the right shade?
 
@@ -50,6 +50,8 @@ Two bad files were sent as a control. The firmware stopped both: one asked for t
 
 The start sequence is replaced with a stand-in, and unloading the filament at the end is skipped. Both need real sensors.
 
+The other modes went through the same check on version 2.2.0: the shine test, six shiny tags, six wooden tags and four coasters. All were accepted. The coasters are the longest, with 37288 brush moves at most 0.032 mm from the plan.
+
 **Not covered:** real temperatures, sensors, the dock catching a head, and anything about plastic. See [firmware-check.md](firmware-check.md).
 
 ## 4. Does the safety check catch bad files?
@@ -58,11 +60,29 @@ It passes 8 of 8 good files and refuses 34 of 34 broken ones. Each broken file i
 
 The first version was too trusting. In a planned attack on it, commands written in an odd way got through: `E+5` pushes filament on the printer, but the check did not see it. The check now accepts only exact line forms, and those attacks are part of the test set.
 
+## 5. Shine and the ready files
+
+Shine has no model behind it. Ironing is a known way to make a top face smoother, and shine does it with an empty head on chosen shapes only. What a computer can check is the file, not the gloss.
+
+| Check | Result |
+|---|---|
+| Ready files that pass the safety check | 7 of 7 |
+| Broken shine files refused | 34 of 34 |
+| Filament steps on the brush head in the shine test | 0 |
+| Head swaps to the brush for six shiny tags | 1 |
+| Brush time for six shiny tags | 4 minutes |
+
+**Limits.**
+- How glossy a shape gets, and how clearly it stands out, is unknown until someone prints one. The glossy previews show where the nozzle goes, not a measured shine.
+- An empty nozzle adds no plastic, so it cannot fill gaps in the top face. A top with gaps will stay rough there.
+- Lines thinner than about 1 mm may look uneven.
+
 ## What went wrong on the way
 
 - The first correction method improved pictures by only a few percent and left ripples. Solving for all speeds at once fixed both.
 - Photos of the test plate taken in dim light made every shade look weaker. Bare wood in the photo is now used as the reference.
 - The brush needs its own height setting. Without one, a small error in head 4 would ruin the picture. That was missing at first.
+- Thin arms on small shiny shapes first came out as rows of dots. The planner now follows thin lines at their full length and finishes one part before it moves on.
 - The print head could cross the finished picture too low on its way home. That is now a rule of its own.
 
 ## Run it yourself

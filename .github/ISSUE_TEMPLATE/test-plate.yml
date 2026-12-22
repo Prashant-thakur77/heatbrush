@@ -1,6 +1,6 @@
-name: Test plate result
-description: You printed the test plate on a U1. Good or bad, please share it.
-title: "Test plate: "
+name: Burn test result (wood PLA)
+description: You printed the wood test plate on a U1. Good or bad, please share it.
+title: "Burn test: "
 labels: [test-plate]
 body:
   - type: input

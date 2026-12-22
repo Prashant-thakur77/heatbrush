@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Own a U1? Print the HeatBrush test plate</title>
-<meta name="description" content="One small plate and one photo show how close the prediction is. Download the ready file for the Snapmaker U1.">
+<title>Own a U1? Ready HeatBrush files to print</title>
+<meta name="description" content="Seven sliced files for the Snapmaker U1, for wood PLA and for any other PLA. The first one takes about 12 minutes.">
 <!--head-->
 </head>
 <body class="page ">
@@ -13,11 +13,15 @@
 <section class="open plate-open on-wood" style="--bg:var(--wood)">
   <h1>Own a U1? You could be first</h1>
   <img class="tilted" src="/src/site/data/test-plate.webp" width="960" height="384" alt="">
-  <p class="lead">No real U1 has burned a HeatBrush plate. One small print and about 10 minutes of brushing would show how close the prediction is.</p>
-  <p class="acts"><a class="btn" id="ready" href="./burn#test" download="heatbrush-test-plate.gcode">Download the test plate</a><a class="btn ghost" href="./guide#before">Read this first</a></p>
+  <p class="lead">No real U1 has made a HeatBrush plate. The shine test needs no special filament: any PLA, 8 minutes to print and 4 minutes to polish.</p>
+  <p class="acts"><a class="btn" data-ready="shine-test" href="./burn#test" download="heatbrush-shine-test.gcode">Download the shine test</a><a class="btn ghost" href="./guide#before">Read this first</a></p>
 </section>
 
-<section class="band" id="plate"><div class="tell"><h2>What the plate tells us</h2><p class="lead">Point at a part of it.</p></div>
+<section class="band on-deep" id="ready" style="--bg:var(--plum)"><div class="tell"><h2>Seven files, ready to print</h2><p class="lead">Sliced in Snapmaker Orca with stock settings, for head 1 and a 0.4 mm nozzle. Head 4 has to be empty and clean. Each file ran through Snapmaker’s own firmware code on a computer. None of them has been printed.</p></div>
+  <!--ready-->
+</section>
+
+<section class="band" id="plate"><div class="tell"><h2>What the wood test tells us</h2><p class="lead">Point at a part of it.</p></div>
   <div class="plate"><img src="/src/site/data/test-plate.webp" width="960" height="384" alt="Preview of the test plate, drawn from its print file"><i id="frame"></i></div>
   <ul class="parts" id="parts"><li><button type="button" data-box="4 11 92 36"><strong>Seven squares</strong><span>How dark each speed burns, from 1 mm/s on the left to 40 mm/s on the right.</span></button></li>
   <li><button type="button" data-box="4 51 92 25"><strong>Seven pairs of lines</strong><span>How close two lines can be before they run together.</span></button></li>
@@ -26,11 +30,11 @@
 
 <section class="band on-deep" style="--bg:var(--ember)"><div class="tell"><h2>Five steps, one photo</h2></div>
   <ol class="big"><li><canvas data-draw="print" aria-hidden="true"></canvas><h3>Get head 4 ready</h3><p>Empty it, clean it, and calibrate the head offsets. <a href="./guide#before">The guide</a> shows how.</p></li>
-  <li><canvas data-draw="save" aria-hidden="true"></canvas><h3>Get the file</h3><p>The file above uses head 1 and stock wood PLA settings. Better: slice the plate with your own settings in <a href="./burn#test">the tool</a>.</p></li>
+  <li><canvas data-draw="save" aria-hidden="true"></canvas><h3>Get the file</h3><p>The files above use head 1 and stock settings. Better: slice the plate with your own settings in <a href="./burn#test">the tool</a>.</p></li>
   <li><canvas data-draw="plate" aria-hidden="true"></canvas><h3>Print, and stay with it</h3><p>Do not pause while the brush works. You do this at your own risk.</p></li>
-  <li><canvas data-draw="photo" aria-hidden="true"></canvas><h3>Take a photo</h3><p>From straight above, in daylight, without flash.</p></li>
+  <li><canvas data-draw="photo" aria-hidden="true"></canvas><h3>Take a photo</h3><p>Wood: from straight above, in daylight, without flash. Shine: tilt it until a lamp shows in the squares.</p></li>
   <li><canvas data-draw="send" aria-hidden="true"></canvas><h3>Send it in</h3><p>The form takes a few minutes. Bad results are as useful as good ones.</p></li></ol>
-  <p class="acts"><a class="btn" href="https://github.com/Prashant-thakur77/heatbrush/issues/new?template=test-plate.yml">Send your result</a></p>
+  <p class="acts"><a class="btn" href="https://github.com/Prashant-thakur77/heatbrush/issues/new/choose">Send your result</a></p>
 </section>
 
 <section class="band on-paint beside" style="--bg:var(--yellow)"><div class="tell"><h2>Your photo helps the next person</h2><p class="lead">HeatBrush reads the shades from your photo and can save them as a small file. Share it, and anyone with the same spool can start from your browns.</p><p class="acts"><a class="btn ghost" href="https://github.com/Prashant-thakur77/heatbrush/tree/main/profiles">See the shared profiles</a></p></div>

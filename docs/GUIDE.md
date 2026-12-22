@@ -1,16 +1,17 @@
 # Guide
 
-HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", then start with the test plate.
+HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", then start with a test plate.
 
 ## What you need
 
 - A Snapmaker U1 and Snapmaker Orca.
-- One spool of wood-filled PLA. Filament sold as "wood colour" with no wood in it will not darken.
+- For burning: one spool of wood-filled PLA. Filament sold as "wood colour" with no wood in it will not darken.
+- For shine: any PLA. Dark, plain colours should show it best.
 - One empty head with a clean 0.4 mm nozzle, in position 4.
 
 ## Before the first burn
 
-**Air.** The brush works at 300 °C, hotter than normal PLA printing, for up to an hour and a half. Hotter plastic gives off more fine particles and fumes. Print in a room nobody sits in, with a window open or an extractor running. Keep children and pets out.
+**Air.** For burning, the brush works at 300 °C, hotter than normal PLA printing, for up to an hour and a half. Shine stays at print heat. Hotter plastic gives off more fine particles and fumes. Print in a room nobody sits in, with a window open or an extractor running. Keep children and pets out.
 
 **Heat.** Never touch head 4 while it is hot. Stay near the printer. Turn it off if you see smoke or smell burning.
 
@@ -36,6 +37,27 @@ HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", th
 
 **Short on time?** Press **Make it quicker**. The picture gets smaller and lighter and takes less than half an hour. Dark areas take the most time, so light pictures are quicker too.
 
+## Shine: no wood needed
+
+The empty head passes over your shape at print heat and smooths it. The shape should come out glossy, the rest of the top stays matt.
+
+1. In the tool, choose **Any PLA** under "Which filament do you have?".
+2. Pick a shape, type a name or use a black and white picture. Shine has no shades, so bold shapes work and photos do not.
+3. Slice your plate with a PLA profile. Leave ironing **off**: an ironed top is already smooth, and the shape would not stand out.
+4. Add the sliced file, download the result and print it.
+
+Do the shine test once per filament. Open **Test plate**, scroll to the shine test, and print it. It burns nothing: it polishes 15 squares, five speeds across and three heights down. Tilt the plate under a lamp, press the square that shines most without a groove, and new shine files use that speed and height.
+
+## Several plates at once
+
+Put several plates on the bed in Snapmaker Orca, slice them together and add the file. HeatBrush finds each plate.
+
+- Type names with commas between them: `Maya, Leo, Zara`. Each plate gets one, from the back left to the front right.
+- One picture goes on all of them.
+- The U1 still swaps heads once, because the brush does the whole set in one go.
+
+Leave the print sequence on "By layer". Plates in one set should be the same height, since the brush works on the highest flat face.
+
 ## Match your own spool
 
 Every wood filament burns differently.
@@ -58,9 +80,15 @@ npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode --preview ready.
 npm run heatbrush -- burn photo.jpg sliced.gcode -o quick.gcode --quick
 npm run heatbrush -- check ready.gcode sliced.gcode
 npm run heatbrush -- test-plate sliced-test-plate.gcode -o test.gcode
+npm run heatbrush -- shine star.png sliced.gcode -o shiny.gcode
+npm run heatbrush -- shine-test sliced-test-plate.gcode -o shine-test.gcode
+npm run heatbrush -- plate tag 60 --count 6 -o tags.stl
+npm run heatbrush -- burn maya.png leo.png zara.png sliced-tags.gcode -o tags.gcode
 ```
 
 Give `check` the sliced file too, and it also confirms that no line from the slicer was changed. It ends with an error code when a file is unsafe, so scripts can stop on it.
+
+With `--in-place`, the result replaces the sliced file. That is how a slicer's post-processing script hands over a file, so it should also work from there. Nobody has tried it inside Snapmaker Orca's window yet. If you do, export the file and check it, because Orca users report that scripts are skipped when a print is sent straight to the printer.
 
 ## When a file is refused
 
@@ -78,6 +106,7 @@ Cancel the print. The plate itself is already finished when brushing starts.
 - **Smears or shine instead of brown:** the nozzle was not clean, or the filament has little wood.
 - **No mark at all:** head 4 is too high. Lower the brush height, or calibrate the heads again.
 - **A groove:** head 4 is too low. Raise the brush height.
+- **Shine does not show:** the top was ironed, or the filament is already glossy. Turn ironing off, then run the shine test.
 - **Too dark:** raise the slowest speed, or lower the brush heat.
 - **Too light:** set the slowest speed to 1 mm/s.
 - **A mark on one side only:** the plate is not flat. Level the bed and iron the top face.

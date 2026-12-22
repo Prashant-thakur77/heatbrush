@@ -1,19 +1,35 @@
-# Print the test plate
+# Print a test plate
 
-HeatBrush has never run on a real U1. If you own one and have wood filament, one small plate answers the big question: how close is the prediction?
+HeatBrush has never run on a real U1. If you own one, one small plate answers the big question: how close is the prediction?
 
-It takes one small print and about 10 minutes of brushing. Read [Before the first burn](GUIDE.md#before-the-first-burn) first. You do this at your own risk.
+Read [Before the first burn](GUIDE.md#before-the-first-burn) first. You do this at your own risk.
 
-## Steps
+| | Any PLA: the shine test | Wood PLA: the burn test |
+|---|---|---|
+| Filament | Any PLA you have loaded | PLA with real wood in it |
+| Brush heat | 220 °C | 300 °C |
+| Time | About 12 minutes in all | About 10 minutes of brushing, after the print |
+| File | [shine-test.gcode](../samples/ready/shine-test.gcode) | [test-plate.gcode](../samples/ready/test-plate.gcode) |
 
-1. Empty and clean head 4, then calibrate the head offsets.
-2. Best: slice the test plate with your own settings. Open **Test plate** in the app, download the plate, slice it, add it back and print the result.
-   Quicker: print [samples/ready/test-plate.gcode](../samples/ready/test-plate.gcode). It uses head 1, a 0.4 mm nozzle and Snapmaker's stock wood PLA settings.
+Both files use head 1 to print, head 4 as the brush, 0.4 mm nozzles and Snapmaker's stock settings.
+
+## Before you press print
+
+1. Empty head 4, clean its nozzle, then calibrate the head offsets.
+2. To use your own settings, download the plate under **Test plate** in the app, slice it, add it back and print the result.
 3. Stay with the printer. Do not pause it while the brush works.
-4. Take a photo from straight above, in daylight, without flash.
-5. Open an issue with the **Test plate result** form. Bad results are as useful as good ones.
 
-## What you will see
+## Any PLA: the shine test
+
+You get 15 small squares: five speeds across, from 10 mm/s on the left to 45 mm/s on the right, and three heights down.
+
+1. Hold the plate under a lamp and tilt it.
+2. Find the square that shines most and has no groove around it.
+3. Take one photo with the lamp's reflection on the squares.
+
+No square shines? That is a result too, and just as useful.
+
+## Wood PLA: the burn test
 
 | On the plate | What it tells us |
 |---|---|
@@ -21,6 +37,10 @@ It takes one small print and about 10 minutes of brushing. Read [Before the firs
 | Seven pairs of lines | How close two lines can be before they run together |
 | Five short lines | The right height for head 4. From left to right the brush runs lower |
 
-## Share your shades
+Take the photo from straight above, in daylight, without flash.
 
-The app can save what it read from your photo as a small file. Add it to the [profiles](../profiles) folder or attach it to the issue. Then anyone with the same filament can start from your shades.
+## Tell us what happened
+
+Open an issue with the **Test plate result** form. Bad results are as useful as good ones.
+
+For wood, the app can save what it read from your photo as a small file. Add it to the [profiles](../profiles) folder or attach it to the issue. Then anyone with the same filament can start from your shades.
