@@ -5,7 +5,7 @@ import type { Stroke } from "../core/plan";
 import type { WrittenStrokes } from "../core/readback";
 import type { RGB } from "../core/colour";
 import { woodGrain } from "../core/grain";
-import { coverFrom, paintGloss, PASS, type Light } from "../core/gloss";
+import { coverFrom, paintGloss, PASS, secondFrom, type Light } from "../core/gloss";
 
 const STEPS = 512;
 
@@ -20,6 +20,9 @@ export class Board {
   /** The picture in hand shows the burned shades, so a small change needs a small repaint */
   private fresh = false;
   private cover?: Float32Array;
+  private otherCover?: Float32Array;
+  /** Rows of a second picture on the same plate, front to back */
+  other?: Grid;
   /** Ordinary PLA in this colour, with polished parts, instead of wood */
   gloss?: { base: RGB; light: Light };
 
@@ -34,14 +37,14 @@ export class Board {
   }
 
   /** Moves the lamp over a polished plate */
-  shineOn(light: Light): void { if (!this.gloss) return; this.gloss.light = light; if (this.cover) { paintGloss(this.image.data, this.mask, this.cover, this.gloss.base, light); this.show(); } }
+  shineOn(light: Light): void { if (!this.gloss) return; this.gloss.light = light; if (this.cover) { paintGloss(this.image.data, this.mask, this.cover, this.gloss.base, light, 0, this.mask.h - 1, this.otherCover); this.show(); } }
 
   setProfile(p: Profile): void {
     this.profile = p; this.fresh = false;
     for (let i = 0; i <= STEPS; i++) this.table.set(this.profile.colour(this.profile.shade((i / STEPS) * this.doseTop)) as RGB, i * 3);
   }
 
-  clear(): void { this.dose.data.fill(0); this.fresh = false; this.cover = undefined; }
+  clear(): void { this.dose.data.fill(0); this.other?.data.fill(0); this.fresh = false; this.cover = this.otherCover = undefined; }
 
   /** Draws the burned shades, or the wanted ones. A band in millimetres redraws only the rows that changed. */
   paint(shades?: { grid: Grid; scale: number }, band?: [number, number]): void {
@@ -51,7 +54,8 @@ export class Board {
     if (this.gloss && !shades) {
       if (to < from) return;
       if (part && this.cover) this.cover.set(coverFrom(this.dose.data.subarray(from * w, (to + 1) * w)), from * w); else this.cover = coverFrom(this.dose.data);
-      paintGloss(px, this.mask, this.cover, this.gloss.base, this.gloss.light, from, to);
+      if (this.other) { if (part && this.otherCover) this.otherCover.set(coverFrom(this.other.data.subarray(from * w, (to + 1) * w)), from * w); else this.otherCover = coverFrom(this.other.data); }
+      paintGloss(px, this.mask, this.cover, this.gloss.base, this.gloss.light, from, to, this.otherCover);
       this.fresh = true; this.show(from, to); return;
     }
     for (let j = from; j <= to; j++) for (let i = 0; i < w; i++) {
@@ -154,16 +158,19 @@ const sampleAt = (g: Grid, x: number, y: number) => {
 /** Plays the brush moves back in order. Keeps snapshots so the slider can go both ways. */
 export class Playback {
   private at = 0;
-  private keep = new Map<number, Float32Array>();
+  private keep = new Map<number, [Float32Array, Float32Array | undefined]>();
+  /** Where the second picture of a two-in-one plate starts */
+  private turn = Infinity;
   private ends: Float64Array;
   private band: [number, number] = [-Infinity, Infinity];
   readonly seconds: number;
 
-  constructor(private board: Board, private s: WrittenStrokes) {
+  constructor(private board: Board, private s: WrittenStrokes, two = false) {
     this.ends = new Float64Array(s.count);
     let t = 0;
     for (let i = 0; i < s.count; i++) { const [x1, y1, x2, y2, v] = this.row(i); t += Math.hypot(x2 - x1, y2 - y1) / v; this.ends[i] = t; }
     this.seconds = t;
+    if (two) { board.other = likeGrid(board.dose); this.turn = secondFrom(s); }
     board.clear();
   }
   /** Strokes played so far */
@@ -177,16 +184,17 @@ export class Playback {
       this.band = [-Infinity, Infinity];
       let from = 0;
       for (const k of this.keep.keys()) if (k <= goal && k > from) from = k;
-      if (from) this.board.dose.data.set(this.keep.get(from)!); else this.board.clear();
+      if (from) { const [a, b] = this.keep.get(from)!; this.board.dose.data.set(a); if (b) this.board.other?.data.set(b); } else this.board.clear();
       this.at = from;
     }
     const every = Math.ceil(this.s.count / 16);
     while (this.at < goal) {
-      const stop = Math.min(goal, (Math.floor(this.at / every) + 1) * every);
-      addDose(this.board.dose, this.range(this.at, stop), this.board.gloss ? 300 : this.s.temp);
+      let stop = Math.min(goal, (Math.floor(this.at / every) + 1) * every);
+      if (this.at < this.turn) stop = Math.min(stop, this.turn);
+      addDose(this.at < this.turn ? this.board.dose : this.board.other!, this.range(this.at, stop), this.board.gloss ? 300 : this.s.temp);
       for (let i = this.at; i < stop; i++) { const s = this.row(i); this.band[0] = Math.min(this.band[0], s[1] - CONTACT, s[3] - CONTACT); this.band[1] = Math.max(this.band[1], s[1] + CONTACT, s[3] + CONTACT); }
       this.at = stop;
-      if (stop % every === 0 && !this.keep.has(stop)) this.keep.set(stop, this.board.dose.data.slice());
+      if (stop % every === 0 && !this.keep.has(stop)) this.keep.set(stop, [this.board.dose.data.slice(), this.board.other?.data.slice()]);
     }
     const r = this.row(Math.max(0, goal - 1));
     return { x: r[2], y: r[3], speed: r[4] };

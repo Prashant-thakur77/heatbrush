@@ -8,6 +8,7 @@ import { QUICK } from "../core/job";
 import { FILAMENTS } from "../core/gloss";
 import { handed } from "../site/hand-over";
 import type { Picture } from "../core/image";
+import { QR_SQUARE, qrCode } from "../core/qr";
 import type { BurnResult, PlateInfo } from "./worker";
 
 const PICTURES = import.meta.glob<string>("../../samples/*.jpg", { query: "?url", import: "default", eager: true });
@@ -28,6 +29,12 @@ let pictures: Picture[] = [];
 let finish: "wood" | "shine" = "wood";
 let paint = "Blue";
 let pictureName = "pearl";
+/** A second shape on the same shiny plate */
+let second: { name: string; picture: Picture } | undefined;
+/** Squares along one side of a QR code, while one is on the plate */
+let squares = 0;
+/** What a link to this plate has to say. Your own pictures stay on your device, so they get no link. */
+let about: Record<string, string> | undefined;
 let plate: PlateInfo | undefined;
 let plateName = "Sample plaque";
 let result: BurnResult | undefined;
@@ -56,6 +63,7 @@ async function run(): Promise<void> {
     const r = await ask("burn", {
       pictures,
       shine: shiny ? { temp: num("shine-temp"), speed: num("shine-speed"), trim: num("shine-trim") } : undefined,
+      second: shiny && plate.plates === 1 ? second?.picture : undefined,
       look: shiny ? { size: num("size"), cx: num("left"), cy: num("up"), brightness: num("brightness"), mode: "line", invert: on("invert") } : { size: num("size"), cx: num("left"), cy: num("up"), brightness: num("brightness"), contrast: num("contrast"), mode: on("line") ? "line" : "photo", localContrast: on("even"), sharpen: on("sharpen"), invert: on("invert"), oval: on("oval"), fade: on("fade") ? 4 : 0 },
       brush: { temp: num("temp"), slowest: num("slowest"), pitch: num("pitch"), trim: num("trim") },
       profile: profile.saved,
@@ -84,7 +92,7 @@ let lamp = 0, touched = 0;
 function sway(now: number): void {
   lamp = 0;
   if (finish !== "shine" || !result) return;
-  if (!raf && $("burn").offsetParent && seen && !document.hidden && now - touched > 2500) { light = { x: 0.5 + 0.34 * Math.sin(now / 1700), y: 0.6 + 0.12 * Math.cos(now / 2300) }; relight(); }
+  if (!raf && $("burn").offsetParent && seen && !document.hidden && now - touched > 2500) { light = board?.other ? { x: 0.5 + 0.4 * Math.sin(now / 1500), y: 0.5 + 0.4 * Math.cos(now / 1500) } : { x: 0.5 + 0.34 * Math.sin(now / 1700), y: 0.6 + 0.12 * Math.cos(now / 2300) }; relight(); }
   lamp = requestAnimationFrame(sway);
 }
 let seen = true;
@@ -94,7 +102,7 @@ const wake = () => { if (!lamp && !calm() && finish === "shine") lamp = requestA
 function show(r: BurnResult): void {
   result = r;
   board = newBoard();
-  play = new Playback(board, r.strokes);
+  play = new Playback(board, r.strokes, finish === "shine" && !!second && plate!.plates === 1);
   facts();
   const ok = r.safety.safe;
   $<HTMLButtonElement>("download").disabled = !ok;
@@ -164,9 +172,13 @@ function facts(): void {
     return li;
   }));
   $("check-title").textContent = r ? `${r.safety.findings.filter((f) => f.ok).length} of ${r.safety.findings.length} safety checks passed` : "Safety checks";
-  $("source").textContent = finish === "shine" ? "A drawing of matt and shiny plastic, not a photo. How strong the shine is depends on your filament and light. Move over the plate to move the lamp." : profile.saved ? `Shades come from your own test plate, “${profile.saved.name}”.` : "Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.";
+  $("source").textContent = finish === "shine" && second && p?.plates === 1 ? "A drawing, not a photo. Move the lamp in front of the plate for the first picture and to the side for the second. How clearly they take turns depends on your filament." : finish === "shine" ? "A drawing of matt and shiny plastic, not a photo. How strong the shine is depends on your filament and light. Move over the plate to move the lamp." : profile.saved ? `Shades come from your own test plate, “${profile.saved.name}”.` : "Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.";
   $("forget").hidden = finish === "shine" || !profile.saved;
-  const many = (p?.plates ?? 1) > 1;
+  $("share").hidden = !about;
+  const square = squares ? num("size") / squares : 0;
+  $("qr-note").hidden = !squares;
+  if (squares) $("qr-note").textContent = square < QR_SQUARE - 0.005 ? `Each square is only ${square.toFixed(1)} mm wide. Make the picture wider, or use a shorter link.` : `Each square is ${square.toFixed(1)} mm wide, enough for a computer to read the code back from this preview. Try it with your phone before you print.`;
+  const many = (p?.plates ?? 1) > 1; $("two-box").hidden = many;
   $("words-label").textContent = many ? "Or write a name for each" : "Or write a name";
   $<HTMLInputElement>("words").placeholder = many ? "Maya, Leo, Zara" : "Maya";
   $("set-note").hidden = !many;
@@ -177,7 +189,7 @@ const SAMPLE = "Sample plaque", SET = "Six sample tags", samples = new Set([SAMP
 let full = false;
 export function setPicture(given: Picture | Picture[], name: string, mode: "photo" | "line" | "drawing"): void {
   const p = Array.isArray(given) ? given[0] : given;
-  pictures = Array.isArray(given) ? given : [given];
+  pictures = Array.isArray(given) ? given : [given]; about = undefined; squares = 0;
   if (mode === "drawing" && finish === "shine") setFinish("wood", false);
   pictureName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "picture";
   $<HTMLInputElement>(mode === "line" ? "line" : "photo").checked = true;
@@ -203,6 +215,30 @@ async function useNames(text: string): Promise<void> {
   const names = (plate && plate.plates > 1 ? text.split(/[,;]/) : [text]).map((t) => t.trim().slice(0, 24)).filter(Boolean);
   if (!names.length) return;
   setPicture(await Promise.all(names.map(textPicture)), names.join(", "), "line");
+  about = { name: names.join(",") }; facts();
+}
+
+function useCode(text: string): void {
+  try {
+    const code = qrCode(text); setPicture(code.picture, "QR code", "line"); squares = code.squares; about = { qr: text.trim() };
+    set("size", Math.min(Number($<HTMLInputElement>("size").max), Math.ceil(squares * 1.8))); facts();
+  } catch (e) { say((e as Error).message, "bad"); }
+}
+
+/** Puts a second shape or word on the plate, or takes it off again. */
+async function useSecond(title: string): Promise<void> {
+  try { second = second?.name === title ? undefined : { name: title, picture: shapeUrl(title) ? await readPictureFile(await (await fetch(shapeUrl(title))).blob()) : await textPicture(title) }; } catch { say("The shape could not be loaded. Check your connection and try again.", "bad"); return; }
+  for (const b of $("seconds").children) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.shape === second?.name));
+  replan(0);
+}
+const shapeUrl = (title: string) => SHAPES[`../../samples/shapes/${title.toLowerCase()}.png`];
+
+/** Everything a friend needs to open the same plate. It sits after the #, which browsers never send to a server. */
+function link(): string {
+  const q = new URLSearchParams(about);
+  if (finish === "shine") { q.set("finish", "shine"); q.set("colour", paint.toLowerCase()); if (second && plate?.plates === 1) q.set("second", shapeUrl(second.name) ? second.name.toLowerCase() : second.name); }
+  if (plateName === SET) q.set("plate", "tags");
+  return `${location.origin}${location.pathname}#${q}`;
 }
 
 async function takePicture(b: Blob, name: string): Promise<void> {
@@ -250,10 +286,12 @@ export function setFinish(to: "wood" | "shine", load = true): void {
 
 export function startBurn(): void {
   for (const title of SHAPE_NAMES) {
-    const b = document.createElement("button"), url = SHAPES[`../../samples/shapes/${title.toLowerCase()}.png`];
+    const b = document.createElement("button"), url = shapeUrl(title);
     b.type = "button"; b.dataset.name = title; b.title = title; b.innerHTML = `<img src="${url}" alt="${title}" width="72" height="72">`;
-    b.addEventListener("click", async () => { try { setPicture(await readPictureFile(await (await fetch(url)).blob()), title, "line"); } catch { say("The sample could not be loaded. Check your connection and try again.", "bad"); } });
+    b.addEventListener("click", async () => { try { setPicture(await readPictureFile(await (await fetch(url)).blob()), title, "line"); about = { picture: title.toLowerCase() }; facts(); } catch { say("The sample could not be loaded. Check your connection and try again.", "bad"); } });
     $("shapes").append(b);
+    const o = document.createElement("button"); o.type = "button"; o.dataset.shape = title; o.title = title; o.setAttribute("aria-pressed", "false"); o.innerHTML = `<img src="${url}" alt="${title}, second picture" width="72" height="72">`;
+    o.addEventListener("click", () => void useSecond(title)); $("seconds").append(o);
   }
   for (const [name, rgb] of Object.entries(FILAMENTS)) {
     const b = document.createElement("button"); b.type = "button"; b.title = name; b.setAttribute("aria-label", name); b.setAttribute("aria-pressed", String(name === paint)); b.style.setProperty("--c", `rgb(${rgb.join()})`);
@@ -268,7 +306,7 @@ export function startBurn(): void {
     b.type = "button"; b.dataset.name = title; b.title = title;
     b.innerHTML = `<img src="${THUMBS[`../../samples/thumbs/${key}.webp`]}" alt="${title}" width="72" height="72">`;
     b.addEventListener("click", async () => {
-      try { await takePicture(await (await fetch(PICTURES[`../../samples/${key}.jpg`])).blob(), title); } catch { say("The sample could not be loaded. Check your connection and try again.", "bad"); }
+      try { await takePicture(await (await fetch(PICTURES[`../../samples/${key}.jpg`])).blob(), title); about = { picture: key }; facts(); } catch { say("The sample could not be loaded. Check your connection and try again.", "bad"); }
     });
     $("samples").append(b);
   }
@@ -276,6 +314,12 @@ export function startBurn(): void {
   $("words-form").addEventListener("submit", (e) => {
     e.preventDefault();
     void useNames($<HTMLInputElement>("words").value);
+  });
+  $("qr-form").addEventListener("submit", (e) => { e.preventDefault(); useCode($<HTMLInputElement>("qr").value); });
+  $("second-form").addEventListener("submit", (e) => { e.preventDefault(); const t = $<HTMLInputElement>("second-word").value.trim(); if (t && t !== second?.name) void useSecond(t); });
+  $("share").addEventListener("click", async () => {
+    const url = link(), b = $("share"), was = b.textContent;
+    try { if (matchMedia("(pointer: coarse)").matches && navigator.share) await navigator.share({ title: "HeatBrush", url }); else { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; setTimeout(() => { b.textContent = was; }, 1800); } } catch (e) { if ((e as Error).name !== "AbortError") prompt("Copy this link", url); }
   });
   fileBox($("plate-box"), $<HTMLInputElement>("plate-file"), (f) => void takePlate(async () => ask("sliced", { text: sliceText(new Uint8Array(await f.arrayBuffer()), f.name) }), f.name));
   $("plate-sample").addEventListener("click", () => void takePlate(() => sample(false, finish === "shine"), SAMPLE));
@@ -316,12 +360,15 @@ export function startBurn(): void {
   profile.watch(useTrim);
   profile.watch(() => { facts(); replan(0); });
   void (async () => {
-    const q = new URLSearchParams(location.search), name = q.get("name")?.trim().slice(0, 120), key = q.get("picture"); full = q.get("size") === "full";
+    const q = new URLSearchParams(location.hash.includes("=") ? location.hash.slice(1) : location.search), name = q.get("name")?.trim().slice(0, 120), key = q.get("picture"); full = q.get("size") === "full";
+    const colour = Object.keys(FILAMENTS).find((n) => n.toLowerCase() === q.get("colour")); if (colour) document.querySelector<HTMLButtonElement>(`#paints [title=${colour}]`)!.click();
     if (q.get("finish") === "shine") setFinish("shine", false);
+    const again = q.get("second")?.trim().slice(0, 24), other = SHAPE_NAMES.find((n) => n.toLowerCase() === again?.toLowerCase()) ?? again, code = q.get("qr")?.slice(0, 200); if (other) await useSecond(other);
     const tags = q.get("plate") === "tags"; await takePlate(() => sample(tags, finish === "shine"), tags ? SET : SAMPLE);
     const made = q.get("from") === "play" ? handed() : undefined;
     if (made) { try { setPicture(await readPictureFile(await (await fetch(made.url)).blob()), made.name, made.mode); return; } catch { /* fall through to the sample */ } }
-    if (name) { $<HTMLInputElement>("words").value = name; await useNames(name); }
+    if (code) { $<HTMLInputElement>("qr").value = code; useCode(code); }
+    else if (name) { $<HTMLInputElement>("words").value = name; await useNames(name); }
     else if (finish === "shine") document.querySelectorAll<HTMLButtonElement>("#shapes button")[Math.max(0, SHAPE_NAMES.findIndex((n) => n.toLowerCase() === key))].click();
     else document.querySelectorAll<HTMLButtonElement>("#samples button")[Math.max(0, SAMPLES.findIndex(([k]) => k === key))].click();
   })();

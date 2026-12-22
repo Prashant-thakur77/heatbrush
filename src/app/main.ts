@@ -13,7 +13,7 @@ function open(): void {
   for (const a of document.querySelectorAll<HTMLAnchorElement>("#tabs a")) if (a.hash === `#${tab}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   if (tab === "hand") showHand();
 }
-addEventListener("hashchange", () => { open(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { if (location.hash.includes("=")) { location.reload(); return; } open(); scrollTo(0, 0); });
 open();
 startBurn();
 startTestPlate();

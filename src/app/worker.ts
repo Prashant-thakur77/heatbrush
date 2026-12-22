@@ -20,7 +20,7 @@ export interface BurnResult { output: string; strokes: WrittenStrokes; want: Gri
 export interface BreakResult { safety: SafetyReport; line: number; was: string; now: string }
 export type Ask =
   | { id: number; kind: "sliced"; text: string; /** Only look: keep the file that is loaded now */ peek?: boolean }
-  | { id: number; kind: "burn"; pictures: Picture[]; /** Polish ordinary PLA instead of burning wood */ shine?: Partial<ShineSettings>; look: Partial<PictureSettings>; brush: Partial<Omit<BrushSettings, "profile">>; profile?: SavedProfile }
+  | { id: number; kind: "burn"; pictures: Picture[]; /** Polish ordinary PLA instead of burning wood */ shine?: Partial<ShineSettings>; /** Shine only: a second picture on the same plate */ second?: Picture; look: Partial<PictureSettings>; brush: Partial<Omit<BrushSettings, "profile">>; profile?: SavedProfile }
   | { id: number; kind: "test-plate"; text: string; temp?: number; shine?: boolean }
   | { id: number; kind: "break"; good: string; sliced: string; name: string }
   | { id: number; kind: "photo"; photo: Picture; corners: Point[] };
@@ -36,7 +36,7 @@ function handle(ask: Ask): PlateInfo | BurnResult | Reading | BreakResult {
     case "sliced": { const p = readSliced(ask.text); if (!ask.peek) { print = p; source = ask.text; } return info(p); }
     case "burn": {
       if (!print) throw new Error("Add a sliced file first.");
-      const job = make(ask.pictures, print, ask.look, ask.shine ? { shine: true, brush: ask.shine } : { brush: { ...ask.brush, profile: ask.profile ? loadProfile(ask.profile) : publishedProfile } });
+      const job = make(ask.pictures, print, ask.look, ask.shine ? { shine: true, brush: ask.shine, second: ask.second } : { brush: { ...ask.brush, profile: ask.profile ? loadProfile(ask.profile) : publishedProfile } });
       return { output: job.output, strokes: strokesFromFile(job.output), want: job.want, darkest: job.plan.darkest, contactMm: job.plan.contactMm, safety: checkFile(job.output, source) };
     }
     case "test-plate": {

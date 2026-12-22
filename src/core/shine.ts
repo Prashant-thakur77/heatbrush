@@ -22,25 +22,35 @@ const JOIN = 1.5;
 
 export interface ShineSettings { temp: number; speed: number; pitch: number; trim: number; inset: number }
 
-export function planShine(want: Grid, print: SlicedPrint, s: Partial<ShineSettings> = {}): Plan {
+const settle = (print: SlicedPrint, s: Partial<ShineSettings>): ShineSettings => {
   const b = { temp: shineTemp(print), speed: SHINE.speed as number, pitch: SHINE.pitch as number, trim: 0, inset: 1, ...s };
   if (!(b.temp >= SHINE.coolest && b.temp <= SHINE.hottest)) throw new Error(`Shine works between ${SHINE.coolest} and ${SHINE.hottest} °C.`);
   if (!(b.speed >= 5 && b.speed <= 60)) throw new Error("Shine speed must be 5 to 60 mm/s.");
   if (!(b.pitch >= 0.1 && b.pitch <= 0.4)) throw new Error("Rows for shine must be 0.1 to 0.4 mm apart.");
   checkTrim(b.trim);
-  const top = print.mask, edge = distanceTo(top, (v) => v === 0);
-  const shape: Grid = { ...top, data: Float32Array.from(edge, (d, n) => (d >= b.inset + top.cell && sample(want, top.x0 + (n % top.w) * top.cell, top.y0 + Math.floor(n / top.w) * top.cell) > 0.5 ? 1 : 0)) };
-  if (!shape.data.includes(1)) throw new Error("Nothing to polish: the picture is blank, or it does not sit on the plate.");
-  // Wide parts are drawn smaller by what the nozzle adds. Thin lines give up less, so they never break into dots.
-  const deep = distanceTo(shape, (v) => v === 0), R = Math.round(0.6 / top.cell);
-  const on = shape.data.map((v, n) => {
+  return b;
+};
+
+/** Which points of the top face the picture covers, clear of the plate's edge */
+const covered = (want: Grid, top: Grid, inset: number): Uint8Array => {
+  const edge = distanceTo(top, (v) => v === 0);
+  return Uint8Array.from(edge, (d, n) => (d >= inset + top.cell && sample(want, top.x0 + (n % top.w) * top.cell, top.y0 + Math.floor(n / top.w) * top.cell) > 0.5 ? 1 : 0));
+};
+
+/** Wide parts are drawn smaller by what the nozzle adds. Thin lines give up less, so they never break into dots. */
+function shrink(top: Grid, shape: Uint8Array): Uint8Array {
+  if (!shape.includes(1)) throw new Error("Nothing to polish: the picture is blank, or it does not sit on the plate.");
+  const deep = distanceTo({ ...top, data: Float32Array.from(shape) }, (v) => v === 0), R = Math.round(0.6 / top.cell);
+  return shape.map((v, n) => {
     if (!v) return 0;
     let most = 0;
     for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i * i + j * j <= R * R) most = Math.max(most, deep[n + j * top.w + i] ?? 0);
     return deep[n] >= Math.min(SHRINK, most / 2) ? 1 : 0;
   });
+}
 
-  // Rows run left to right. Each part of the shape is finished in one go, back and forth, so the head lifts as little as it can.
+/** Rows run left to right. Each part of the shape is finished in one go, back and forth, so the head lifts as little as it can. */
+function rowsOver(top: Grid, on: Uint8Array, b: ShineSettings): Run[] {
   const done: Run[] = [];
   let open: { run: Run; lo: number; hi: number }[] = [];
   const rows = Math.floor(((top.h - 1) * top.cell) / b.pitch);
@@ -60,16 +70,45 @@ export function planShine(want: Grid, print: SlicedPrint, s: Partial<ShineSettin
     }
     open = next;
   }
-  // A dab under a millimetre is only a landing and a lift, so it is left out. Then the nearest part comes next.
-  const runs: Run[] = [];
-  for (let k = done.length - 1; k >= 0; k--) if (done[k].reduce((l, m) => l + Math.hypot(m.x2 - m.x1, m.y2 - m.y1), 0) < 1) done.splice(k, 1);
+  // A dab under a millimetre is only a landing and a lift, so it is left out.
+  return done.filter((q) => q.reduce((l, m) => l + Math.hypot(m.x2 - m.x1, m.y2 - m.y1), 0) >= 1);
+}
+
+/** The nearest part comes next. */
+function inOrder(parts: Run[]): Run[] {
+  const done = [...parts], runs: Run[] = [];
   for (let at = done[0]?.[0]; done.length;) {
     let n = 0, near = Infinity;
     done.forEach((q, k) => { const d = Math.hypot(q[0].x1 - at.x2, q[0].y1 - at.y2); if (d < near) { near = d; n = k; } });
     const [q] = done.splice(n, 1); runs.push(q); at = q[q.length - 1];
   }
   if (!runs.length) throw new Error("The lines in this picture are too thin to polish. Make it larger or bolder.");
-  return finish(runs, b);
+  return runs;
+}
+
+export function planShine(want: Grid, print: SlicedPrint, s: Partial<ShineSettings> = {}): Plan {
+  const b = settle(print, s), top = print.mask;
+  return finish(inOrder(rowsOver(top, shrink(top, covered(want, top, b.inset)), b)), b);
+}
+
+/** Where both pictures of a two-in-one plate overlap they share it in stripes: this much for the first, then for the second, mm. The second spreads a little over its path, so it gets less. */
+const STRIPES = [2, 1.2] as const;
+
+/**
+ * Two pictures in one plate. Polished rows act like brushed metal: they catch light that comes across them, not along them.
+ * The first picture gets rows from left to right, so it lights up from the front. The second gets rows from front to back, so it lights up from the side.
+ */
+export function planTwo(first: Grid, second: Grid, print: SlicedPrint, s: Partial<ShineSettings> = {}): Plan {
+  const b = settle(print, s), top = print.mask, { w, h, cell } = top;
+  const one = covered(first, top, b.inset), two = covered(second, top, b.inset);
+  if (!one.includes(1) || !two.includes(1)) throw new Error("Nothing to polish: one of the pictures is blank, or it does not sit on the plate.");
+  const on = shrink(top, one.map((v, n) => v | two[n])), turn = (n: number) => (Math.floor(n / w) * cell) % (STRIPES[0] + STRIPES[1]) >= STRIPES[0];
+  const across = on.map((v, n) => (v && one[n] && !(two[n] && turn(n)) ? 1 : 0));
+  // The same rows for the second picture, planned on a plate that is turned over its diagonal, then turned back.
+  const flat: Grid = { ...top, w: h, h: w, x0: top.y0, y0: top.x0, data: new Float32Array(w * h) }, along = new Uint8Array(w * h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const n = j * w + i; along[i * h + j] = on[n] && !across[n] ? 1 : 0; }
+  const back = rowsOver(flat, along, b).map((r) => r.map((m) => ({ ...m, x1: m.y1, y1: m.x1, x2: m.y2, y2: m.x2 })));
+  return finish([...inOrder(rowsOver(top, across, b)), ...inOrder(back)], b);
 }
 
 const finish = (runs: Run[], b: Pick<ShineSettings, "temp" | "speed" | "pitch" | "trim">, heights?: number[]): Plan => {

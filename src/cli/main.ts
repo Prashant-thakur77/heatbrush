@@ -3,7 +3,8 @@ import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { PNG } from "pngjs";
 import { sliceText } from "../core/threemf";
-import { make, QUICK, VERSION } from "../core/job";
+import { centre, make, QUICK, VERSION } from "../core/job";
+import { QR_SQUARE, qrCode } from "../core/qr";
 import { checkFile } from "../core/safety";
 import { readSliced } from "../core/gcode";
 import { planTestPlate } from "../core/testplate";
@@ -29,7 +30,9 @@ const HELP = `heatbrush ${VERSION}  Draw on a finished print with an empty, hot 
       --profile f.json use your own measured shades
       --preview f.png  save the predicted picture
   heatbrush shine <picture...> <sliced.gcode> -o out.gcode  polish shapes into any PLA
+      --second f.png   a second picture on the same plate, seen when the light comes from the side
       --size, --height as above, --temp ${SHINE.coolest} to ${SHINE.hottest} C (default: the print's own heat)
+  heatbrush qr <text> <sliced.gcode> -o out.gcode           burn a QR code into wood PLA (--size, default 1.8 mm a square)
   heatbrush check <file.gcode> [sliced.gcode]               is this file safe to print?
   heatbrush plate <${SHAPES.join("|")}> -o plate.stl        make a plate to slice (--size 70, --count 6)
   heatbrush test-plate <sliced.gcode> -o out.gcode          add the seven test patches for wood
@@ -46,7 +49,7 @@ function main(): number {
     allowPositionals: true,
     options: {
       out: { type: "string", short: "o" }, size: { type: "string" }, mode: { type: "string" }, temp: { type: "string" }, slowest: { type: "string" },
-      pitch: { type: "string" }, profile: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, count: { type: "string" }, "in-place": { type: "boolean" }, quick: { type: "boolean" }, help: { type: "boolean", short: "h" },
+      pitch: { type: "string" }, profile: { type: "string" }, second: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, count: { type: "string" }, "in-place": { type: "boolean" }, quick: { type: "boolean" }, help: { type: "boolean", short: "h" },
     },
   });
   const num = (s: string | undefined, fallback: number) => { const n = s === undefined ? fallback : Number(s); if (!Number.isFinite(n)) throw new Error(`“${s}” is not a number.`); return n; };
@@ -64,7 +67,15 @@ function main(): number {
   if (command === "shine") {
     need(2, "Give a picture and a sliced file.");
     const source = readGcode(rest[rest.length - 1]);
-    const job = make(rest.slice(0, -1).map(readPicture), source, v.size ? { size: num(v.size, 60) } : {}, { shine: true, brush: { trim: num(v.height, 0), ...(v.temp ? { temp: num(v.temp, 0) } : {}) } });
+    const job = make(rest.slice(0, -1).map(readPicture), source, v.size ? { size: num(v.size, 60) } : {}, { shine: true, second: v.second ? readPicture(v.second) : undefined, brush: { trim: num(v.height, 0), ...(v.temp ? { temp: num(v.temp, 0) } : {}) } });
+    return save(job.output, source, job.plan.brushSeconds / 60);
+  }
+  if (command === "qr") {
+    need(2, "Give a text and a sliced file.");
+    const source = readGcode(rest[1]), code = qrCode(rest[0]), size = num(v.size, Math.ceil(code.squares * 1.8));
+    if (size / code.squares < QR_SQUARE) throw new Error(`Each square would be ${(size / code.squares).toFixed(1)} mm wide. Use --size ${Math.ceil(code.squares * QR_SQUARE)} or more, or a shorter text.`);
+    const job = make([code.picture], source, { size, mode: "line" }, { brush: { trim: num(v.height, 0) } }), top = centre(job.print.mask);
+    if (size > Math.min(top.width, top.height)) throw new Error(`The code is ${size} mm wide and the plate ${Math.round(Math.min(top.width, top.height))} mm. Use a larger plate or a shorter text.`);
     return save(job.output, source, job.plan.brushSeconds / 60);
   }
   if (command === "burn") {

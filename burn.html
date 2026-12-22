@@ -29,7 +29,7 @@
       <div class="paints" id="paints" role="group" aria-label="Filament colour in the preview"></div>
       <p id="legend" class="legend" hidden><span>1 mm/s, dark</span><i></i><span>40 mm/s, light</span></p>
       <p id="source" class="note">Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.</p>
-      <button type="button" id="snap" class="link">Save a picture of this preview</button>
+      <p class="links"><button type="button" id="share" class="link" hidden>Copy a link to this plate</button><button type="button" id="snap" class="link">Save a picture of it</button></p>
       <button type="button" id="forget" class="link" hidden>Go back to the lab data</button>
     </div>
     <div class="steps">
@@ -44,7 +44,11 @@
         <div id="shapes" class="samples shapes on-shine-only"></div>
         <div id="picture-box" class="drop"><label class="soft" for="picture-file">Choose a picture</label><input class="hide" type="file" id="picture-file" accept="image/*"><span>or drop one here. It stays on your device.</span></div>
         <p class="note on-wood-only">No picture? <a href="./play#mirror">Use your camera</a> or <a href="./play#stamps">stamp one</a>.</p>
+        <div class="two-in-one on-shine-only" id="two-box"><h3>Two pictures in one plate</h3><p class="note">Add a second shape. Its rows run the other way, so light from the side should show it and light from the front the first one.</p><div id="seconds" class="samples shapes"></div>
+          <form id="second-form" class="row"><label for="second-word">Or a second word</label><input id="second-word" type="text" maxlength="24" autocomplete="off" placeholder="NO"><button type="submit" class="soft">Use it</button></form></div>
         <form id="words-form" class="row"><label for="words" id="words-label">Or write a name</label><input id="words" type="text" maxlength="120" autocomplete="off" placeholder="Maya"><button type="submit" class="soft">Use it</button></form>
+        <form id="qr-form" class="row on-wood-only"><label for="qr">Or a QR code</label><input id="qr" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="A link or a short text"><button type="submit" class="soft">Use it</button></form>
+        <p id="qr-note" class="note on-wood-only" role="status" hidden></p>
         <p id="set-note" class="note" hidden></p>
         <div class="sliders">
           <label for="size">Width</label><input type="range" id="size" min="15" max="70" value="60" data-unit=" mm"><output for="size"></output>

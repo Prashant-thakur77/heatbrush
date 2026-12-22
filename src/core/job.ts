@@ -4,7 +4,7 @@ import { defaultPicture, toneMap, type Picture, type PictureSettings } from "./i
 import { defaultBrush, planBrush, type BrushSettings, type Plan } from "./plan";
 import { writeBrushed } from "./block";
 import { isSet, pieces } from "./pieces";
-import { planShine, shineTemp, type ShineSettings } from "./shine";
+import { planShine, planTwo, type ShineSettings } from "./shine";
 import { makeGrid } from "./grid";
 
 export const VERSION = "0.1.0";
@@ -24,10 +24,10 @@ export function centre(top: Grid): { x: number; y: number; width: number; height
 }
 
 /** Burn wood with many shades, or polish ordinary PLA. */
-export type Finish = { shine?: false; brush?: Partial<BrushSettings> } | { shine: true; brush?: Partial<ShineSettings> };
+export type Finish = { shine?: false; brush?: Partial<BrushSettings> } | { shine: true; brush?: Partial<ShineSettings>; /** A second picture on the same plate, seen when the light comes from the side */ second?: Picture };
 
 const open = (sliced: string | SlicedPrint) => (typeof sliced === "string" ? readSliced(sliced) : sliced);
-const plan = (want: Grid, print: SlicedPrint, f: Finish): Plan => (f.shine ? planShine(want, print, f.brush) : planBrush(want, print.mask, { ...defaultBrush, ...f.brush }));
+const plan = (want: Grid, print: SlicedPrint, f: Finish, other?: Grid): Plan => (f.shine ? (other ? planTwo(want, other, print, f.brush) : planShine(want, print, f.brush)) : planBrush(want, print.mask, { ...defaultBrush, ...f.brush }));
 
 /** Bare edge left around a picture on each plate of a set, mm */
 const MARGIN = 3;
@@ -58,16 +58,18 @@ export function burnSet(pictures: Picture[], sliced: string | SlicedPrint, look:
 /** Picks the right way: one picture on one plate, or a set when there are several plates or pictures. */
 export function make(pictures: Picture[], sliced: string | SlicedPrint, look: Partial<PictureSettings> = {}, f: Finish = {}): Job {
   const print = open(sliced);
-  if (pictures.length > 1 || isSet(pieces(print.mask))) return burnSet(pictures, print, f.shine ? { mode: "line", ...look } : look, f);
+  const many = pictures.length > 1 || isSet(pieces(print.mask));
+  if (many && f.shine && f.second) throw new Error("Two pictures in one plate needs a file with a single plate on the bed.");
+  if (many) return burnSet(pictures, print, f.shine ? { mode: "line", ...look } : look, f);
   if (!pictures.length) throw new Error("Add at least one picture or name.");
-  return f.shine ? shine(pictures[0], print, look, f.brush) : burn(pictures[0], print, look, f.brush);
+  return f.shine ? shine(pictures[0], print, look, f.brush, f.second) : burn(pictures[0], print, look, f.brush);
 }
 
-/** Picture + sliced file in, polished file out: shiny shapes on ordinary PLA. */
-export function shine(picture: Picture, sliced: string | SlicedPrint, look: Partial<PictureSettings> = {}, brush: Partial<ShineSettings> = {}): Job {
+/** Picture + sliced file in, polished file out: shiny shapes on ordinary PLA, or two pictures that take turns. */
+export function shine(picture: Picture, sliced: string | SlicedPrint, look: Partial<PictureSettings> = {}, brush: Partial<ShineSettings> = {}, second?: Picture): Job {
   const print = open(sliced), c = centre(print.mask);
-  const want = toneMap(picture, { ...defaultPicture, mode: "line", ...look, cx: c.x + (look.cx ?? 0), cy: c.y + (look.cy ?? 0) });
-  const p = planShine(want, print, { temp: shineTemp(print), ...brush });
+  const fit = (p: Picture) => toneMap(p, { ...defaultPicture, mode: "line", ...look, cx: c.x + (look.cx ?? 0), cy: c.y + (look.cy ?? 0) });
+  const want = fit(picture), p = plan(want, print, { shine: true, brush }, second && fit(second));
   return { print, want, plan: p, output: writeBrushed(print, p, VERSION) };
 }
 
