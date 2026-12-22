@@ -26,7 +26,7 @@
 | Same file on firmware 2.1.0: brush moves | `16728` | `firmware.runs.1.brush.contactMoves` |
 | Test plate: largest path distance, mm | `0.027` | `firmware.runs.2.brush.largestPathErrorMm` |
 | Quick portrait: brush moves in the motor steps | `5952` | `firmware.runs.3.brush.contactMoves` |
-| Ready files that pass the safety check | `7 of 7` | `ready.passed` |
+| Ready files that pass the safety check | `9 of 9` | `ready.passed` |
 | Broken shine files the safety check refuses | `34 of 34` | `ready.brokenShineFilesRefused` |
 | Shine: brush speed, mm/s | `20` | `ready.shine.speed` |
 | Shine: space between rows, mm | `0.2` | `ready.shine.rowsMm` |
@@ -41,6 +41,15 @@
 | Four coasters: largest path distance, mm | `0.032` | `firmware.runs.10.brush.largestPathErrorMm` |
 | Shine test accepted by the firmware | `true` | `firmware.runs.6.accepted` |
 | Steps sent to the brush head's filament motor in the shine test | `0` | `firmware.runs.6.brush.brushHeadFilamentSteps` |
+| Two in one: brush time, minutes | `8` | `ready.files.shine-two.brushMinutes` |
+| Two in one: brush moves in the motor steps | `3921` | `firmware.runs.11.brush.contactMoves` |
+| Two in one: largest path distance, mm | `0.033` | `firmware.runs.11.brush.largestPathErrorMm` |
+| QR code: brush time, minutes | `40` | `ready.files.wood-qr.brushMinutes` |
+| QR code: brush moves in the motor steps | `4386` | `firmware.runs.12.brush.contactMoves` |
+| QR code: largest path distance, mm | `0.011` | `firmware.runs.12.brush.largestPathErrorMm` |
+| QR codes a scanner program read back from the planned shades | `20 of 20` | `ready.qr.readBack` |
+| QR code: smallest square tried, mm | `1.2` | `ready.qr.smallestSquareMm` |
+| QR code: smallest square advised, mm | `1.6` | `ready.qr.advisedSquareMm` |
 | Heat rate at 300 °C compared with 340 °C | `0.39` | `model.heatRateAt300ComparedWith340` |
 | Heat gain from overlapping rows | `2.55` | `model.overlapGain` |
 | Both together | `0.99` | `model.together` |
@@ -58,4 +67,4 @@
 
 ## Settings and machine facts
 
-These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C. Shine works between 200 and 260 °C and at 10 to 45 mm/s, with 15 squares on its test plate. The shine test takes about 12 minutes in all. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.
+These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C. Shine works between 200 and 260 °C and at 10 to 45 mm/s, with 15 squares on its test plate. A new QR code gets 1.8 mm for each square. Where two shiny pictures overlap, the first gets stripes 2 mm wide and the second 1.2 mm. The shine test takes about 12 minutes in all. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.

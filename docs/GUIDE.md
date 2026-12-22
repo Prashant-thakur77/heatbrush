@@ -37,6 +37,14 @@ HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", th
 
 **Short on time?** Press **Make it quicker**. The picture gets smaller and lighter and takes less than half an hour. Dark areas take the most time, so light pictures are quicker too.
 
+### A QR code
+
+Choose wood PLA, type a link or a short text under **Or a QR code** and press **Use it**. For Wi-Fi, type `WIFI:T:WPA;S:network name;P:password;;`.
+
+- Keep each small square at least 1.6 mm wide. The tool starts at 1.8 mm and warns you when a code gets too small. A shorter link gives bigger squares.
+- Keep the empty border around the code. Scanners need it.
+- Point your phone at the preview first. If it opens there, print it.
+
 ## Shine: no wood needed
 
 The empty head passes over your shape at print heat and smooths it. The shape should come out glossy, the rest of the top stays matt.
@@ -47,6 +55,14 @@ The empty head passes over your shape at print heat and smooths it. The shape sh
 4. Add the sliced file, download the result and print it.
 
 Do the shine test once per filament. Open **Test plate**, scroll to the shine test, and print it. It burns nothing: it polishes 15 squares, five speeds across and three heights down. Tilt the plate under a lamp, press the square that shines most without a groove, and new shine files use that speed and height.
+
+### Two pictures in one plate
+
+Pick a first shape, then a second one under **Two pictures in one plate**. In the preview, move the pointer in front of the plate for the first picture and to its side for the second.
+
+- Do the shine test first. If one direction does not shine, two will not either.
+- Bold shapes that cover each other a lot work best. Where they overlap, the two share the space in stripes.
+- To see it on a real plate, put it flat under one lamp and turn it a quarter.
 
 ## Several plates at once
 
@@ -81,6 +97,8 @@ npm run heatbrush -- burn photo.jpg sliced.gcode -o quick.gcode --quick
 npm run heatbrush -- check ready.gcode sliced.gcode
 npm run heatbrush -- test-plate sliced-test-plate.gcode -o test.gcode
 npm run heatbrush -- shine star.png sliced.gcode -o shiny.gcode
+npm run heatbrush -- shine heart.png sliced.gcode --second star.png -o two.gcode
+npm run heatbrush -- qr "https://example.com" sliced-wood.gcode -o code.gcode
 npm run heatbrush -- shine-test sliced-test-plate.gcode -o shine-test.gcode
 npm run heatbrush -- plate tag 60 --count 6 -o tags.stl
 npm run heatbrush -- burn maya.png leo.png zara.png sliced-tags.gcode -o tags.gcode

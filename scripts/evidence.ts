@@ -17,6 +17,9 @@ import { readPicture } from "../src/cli/files";
 import { broken } from "../src/core/broken";
 import { planShineTest, SHINE } from "../src/core/shine";
 import { pieces } from "../src/core/pieces";
+import { QR_SQUARE, qrCode } from "../src/core/qr";
+import { strokesFromFile } from "../src/core/readback";
+import jsQR from "jsqr";
 import type { PictureSettings } from "../src/core/image";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -93,6 +96,7 @@ const prepare = (name: string, fixture: string, pics: typeof shapes, look: Parti
   return [name, facts(name, text, job.output, job.plan.brushSeconds, job.plan.settings.temp)] as const;
 };
 const shineSliced = readFileSync(`${root}tests/fixtures/pla-test-plate.gcode`, "utf8"), shineTest = planShineTest(readSliced(shineSliced));
+const SITE = "https://heatbrush.prashantthakur.dev", site = qrCode(SITE), coaster = readFileSync(`${root}tests/fixtures/coaster-90-ironed.gcode`, "utf8");
 const ready = Object.fromEntries([
   ["shine-test", facts("shine-test", shineSliced, writeBrushed(readSliced(shineSliced), shineTest, VERSION), shineTest.brushSeconds, shineTest.settings.temp)] as const,
   prepare("shine-snowflake", "pla-plaque-70", [shapes[1]], { size: 58 }, { shine: true }),
@@ -101,7 +105,19 @@ const ready = Object.fromEntries([
   ["quick-portrait", facts("quick-portrait", sliced, readFileSync(`${root}samples/ready/quick-portrait.gcode`, "utf8"), checkFile(readFileSync(`${root}samples/ready/quick-portrait.gcode`, "utf8"), sliced).brushSeconds, 300)] as const,
   prepare("wood-tags", "tags-60-x6", shapes, { mode: "line" }, { brush: { slowest: QUICK.slowest } }),
   prepare("wood-coasters", "coasters-90-x4", faces, { size: QUICK.size, oval: true }, { brush: { slowest: QUICK.slowest } }),
+  prepare("shine-two", "pla-plaque-70", [shapes[2]], { size: 58 }, { shine: true, second: shapes[0] }),
+  prepare("wood-qr", "plaque-70", [site.picture], { size: Math.ceil(site.squares * 1.8), mode: "line" }, {}),
 ]);
+
+// Does a burned QR code still read? Each finished file is turned back into shades and given to a scanner.
+const reads = (text: string, square: number) => {
+  const code = qrCode(text), job = make([code.picture], coaster, { size: code.squares * square, mode: "line" }), s = strokesFromFile(job.output);
+  const g = shadesFrom(Array.from({ length: s.count }, (_, i) => { const [x1, y1, x2, y2, speed] = s.data.subarray(i * 5, i * 5 + 5); return { x1, y1, x2, y2, speed }; }), job.want, s.temp, publishedProfile), px = new Uint8ClampedArray(g.w * g.h * 4);
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) px.set([...publishedProfile.colour(g.data[(g.h - 1 - y) * g.w + x]), 255], (y * g.w + x) * 4);
+  return jsQR(px, g.w, g.h)?.data === text;
+};
+const TEXTS = ["prashantthakur.dev", SITE, "WIFI:T:WPA;S:Cafe Maya;P:goodcoffee;;", "https://example.com/menu/today", "Table 4"], SQUARES = [1.2, QR_SQUARE, 1.8, 2];
+const codes = SQUARES.flatMap((squareMm) => TEXTS.map((text) => ({ text, squareMm, read: reads(text, squareMm) })));
 const shinyGood = readFileSync(`${root}samples/ready/shine-snowflake.gcode`, "utf8"), shinySliced = readFileSync(`${root}tests/fixtures/pla-plaque-70.gcode`, "utf8");
 const shinyBad = broken(shinyGood).map((b) => { const r = checkFile(b.text, shinySliced); return { file: b.name, refused: !r.safe && r.findings.some((f) => f.id === b.rule && !f.ok) }; });
 save("ready", {
@@ -109,6 +125,7 @@ save("ready", {
   passed: `${Object.values(ready).filter((r) => r.safe).length} of ${Object.keys(ready).length}`,
   brokenShineFilesRefused: `${shinyBad.filter((b) => b.refused).length} of ${shinyBad.length}`, notRefused: shinyBad.filter((b) => !b.refused).map((b) => b.file),
   shine: { speed: SHINE.speed, rowsMm: SHINE.pitch }, files: ready,
+  qr: { what: "QR codes read back by a scanner program from the shades the finished file should burn. Not scanned from a real plate.", readBack: `${codes.filter((c) => c.read).length} of ${codes.length}`, smallestSquareMm: SQUARES[0], advisedSquareMm: QR_SQUARE, codes },
 });
 
 // 5. Snapmaker's own firmware, two versions, good and bad files
@@ -121,7 +138,7 @@ if (process.argv.includes("--firmware")) {
     return JSON.parse(stdout) as object;
   };
   const jobs = [["out/pearl", "2.2.0"], ["out/pearl", "2.1.0"], ["samples/ready/test-plate", "2.2.0"], ["samples/ready/quick-portrait", "2.2.0"], ["out/too-hot", "2.2.0"], ["out/off-bed", "2.2.0"],
-    ["samples/ready/shine-test", "2.2.0"], ["samples/ready/shine-snowflake", "2.2.0"], ["samples/ready/shine-tags", "2.2.0"], ["samples/ready/wood-tags", "2.2.0"], ["samples/ready/wood-coasters", "2.2.0"]] as const;
+    ["samples/ready/shine-test", "2.2.0"], ["samples/ready/shine-snowflake", "2.2.0"], ["samples/ready/shine-tags", "2.2.0"], ["samples/ready/wood-tags", "2.2.0"], ["samples/ready/wood-coasters", "2.2.0"], ["samples/ready/shine-two", "2.2.0"], ["samples/ready/wood-qr", "2.2.0"]] as const;
   const results: object[] = [];
   // Two at a time: each run needs about 1 GB of memory.
   for (let i = 0; i < jobs.length; i += 2) results.push(...(await Promise.all(jobs.slice(i, i + 2).map(([n, v]) => run(n, v)))));

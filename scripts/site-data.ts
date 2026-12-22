@@ -8,7 +8,7 @@ import { readSliced } from "../src/core/gcode";
 import { sample, type Grid } from "../src/core/grid";
 import { publishedProfile as P } from "../src/core/heat";
 import { burn, centre, shine } from "../src/core/job";
-import { coverFrom, FILAMENTS, paintGloss, PASS } from "../src/core/gloss";
+import { coverFrom, FILAMENTS, paintGloss, PASS, secondFrom } from "../src/core/gloss";
 import { likeGrid } from "../src/core/grid";
 import { strokesFromFile } from "../src/core/readback";
 import { addDose, shadesFrom } from "../src/core/render";
@@ -64,7 +64,10 @@ mask = readSliced(readFileSync("tests/fixtures/test-plate.gcode", "utf8")).mask;
 draw("test-plate", burned(shadesFrom(each(strokesFromFile(readFileSync("samples/ready/test-plate.gcode", "utf8"))), mask, 300, P)), 960, 384);
 
 // Polished plates: where the brush passed in each shine file, as a grey picture the home page lights itself.
-const coverOf = (text: string) => { const d = likeGrid(mask); addDose(d, [...each(strokesFromFile(text))].map((m) => ({ ...m, speed: PASS })), 300); return coverFrom(d.data); };
+const covers = (list: Stroke[]) => { const d = likeGrid(mask); addDose(d, list.map((m) => ({ ...m, speed: PASS })), 300); return coverFrom(d.data); };
+const coverOf = (text: string) => covers([...each(strokesFromFile(text))]);
+/** Both pictures of a two-in-one plate, apart */
+const bothOf = (text: string) => { const s = strokesFromFile(text), all = [...each(s)], n = secondFrom(s); return [covers(all.slice(0, n)), covers(all.slice(n))] as const; };
 const plain = readSliced(readFileSync("tests/fixtures/pla-plaque-70.gcode", "utf8"));
 mask = plain.mask; grain = woodGrain(mask);
 for (const name of ["snowflake", "star", "heart", "moon", "paw", "leaf"]) {
@@ -72,12 +75,18 @@ for (const name of ["snowflake", "star", "heart", "moon", "paw", "leaf"]) {
   draw(`shine-${name}`, (x, y) => { const v = sample(cover, x, y) * 255; return [v, v, v]; });
 }
 
+for (const [a, b] of [["shapes/heart", "shapes/star"], ["shapes/snowflake", "shapes/leaf"], ["words/yes", "words/no"]]) {
+  const both = bothOf(shine(readPicture(`samples/${a}.png`), plain, { size: 58 }, {}, readPicture(`samples/${b}.png`)).output);
+  both.forEach((data, k) => { const cover: Grid = { ...mask, data }; draw(`two-${[a, b][k].split("/")[1]}`, (x, y) => { const v = sample(cover, x, y) * 255; return [v, v, v]; }); });
+}
+
 // The ready files, each drawn from the file itself.
 const wide = 720;
-for (const [name, fixture, paint] of [["shine-test", "pla-test-plate", "Orange"], ["shine-snowflake", "pla-plaque-70", "Blue"], ["shine-tags", "pla-tags-60-x6", "Red"], ["test-plate", "test-plate", ""], ["quick-portrait", "plaque-70", ""], ["wood-tags", "tags-60-x6", ""], ["wood-coasters", "coasters-90-x4", ""]] as const) {
+for (const [name, fixture, paint] of [["shine-test", "pla-test-plate", "Orange"], ["shine-snowflake", "pla-plaque-70", "Blue"], ["shine-tags", "pla-tags-60-x6", "Red"], ["shine-two", "pla-plaque-70", "Red"], ["wood-qr", "plaque-70", ""], ["test-plate", "test-plate", ""], ["quick-portrait", "plaque-70", ""], ["wood-tags", "tags-60-x6", ""], ["wood-coasters", "coasters-90-x4", ""]] as const) {
   mask = readSliced(readFileSync(`tests/fixtures/${fixture}.gcode`, "utf8")).mask; grain = woodGrain(mask);
   const text = readFileSync(`samples/ready/${name}.gcode`, "utf8"), c = centre(mask), high = Math.round((wide * c.height) / c.width);
   if (!paint) { draw(`ready-${name}`, burned(shadesFrom(each(strokesFromFile(text)), mask, 300, P)), wide, high); continue; }
-  const px = new Uint8ClampedArray(mask.w * mask.h * 4); paintGloss(px, mask, coverOf(text), FILAMENTS[paint], { x: 0.42, y: 0.6 });
+  const px = new Uint8ClampedArray(mask.w * mask.h * 4); const two = name === "shine-two" ? bothOf(text) : undefined;
+  paintGloss(px, mask, two ? two[0] : coverOf(text), FILAMENTS[paint], two ? { x: 0.47, y: 0.95 } : { x: 0.42, y: 0.6 }, 0, mask.h - 1, two?.[1]);
   draw(`ready-${name}`, (x, y) => { const o = ((mask.h - 1 - Math.round((y - mask.y0) / mask.cell)) * mask.w + Math.round((x - mask.x0) / mask.cell)) * 4; return [px[o], px[o + 1], px[o + 2]]; }, wide, high);
 }

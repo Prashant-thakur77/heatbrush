@@ -138,8 +138,29 @@ await step("shine test: file, best square, used by the next shape", async () => 
   await page.goto(`${url}#test`); const r = checkFile(await got("#shine-sample"), plain("pla-test-plate")); expect(r.safe, "unsafe");
   await page.locator("#shine-plate button").nth(6).click(); await page.getByRole("button", { name: "Polish a shape with it" }).click(); await ready(page); expect(await page.inputValue("#shine-speed") === "15", "the best speed is not used");
 });
-await step("seven ready files download and pass", async () => {
-  await page.goto(`${root}testers`); const links = page.locator("#ready a[download]"), n = await links.count(); expect(n === 7, `${n} files`);
+await step("two pictures in one plate, then a share link that opens the same one", async () => {
+  const page = await visitor(), got = async (click: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(click)]); return readFileSync((await d.path())!, "utf8"); };
+  await page.goto(`${url}?finish=shine&picture=heart&colour=blue`); await ready(page); const one = await got("#download");
+  await page.locator("#seconds button").first().click(); await page.waitForTimeout(500); await ready(page); const two = await got("#download"), r = checkFile(two, plain("pla-plaque-70"));
+  expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok))); expect(two !== one && two.length > one.length, "the second picture is not in the file");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]); await page.click("#share"); await page.getByText("Link copied").waitFor();
+  const shared = await page.evaluate(() => navigator.clipboard.readText()); expect(!shared.includes("?") && shared.includes("#"), `the link would reach the server: ${shared}`);
+  const friend = await visitor(); await friend.goto(shared); await ready(friend); await friend.waitForTimeout(500); await ready(friend);
+  const [d] = await Promise.all([friend.waitForEvent("download"), friend.click("#download")]); expect(readFileSync((await d.path())!, "utf8") === two, "the friend gets another file"); await friend.context().close(); await page.context().close();
+});
+await step("a QR code on wood", async () => {
+  await page.goto(url); await ready(page); await page.fill("#qr", "https://heatbrush.prashantthakur.dev"); await page.locator("#qr-form button").click(); await page.waitForTimeout(500); await ready(page);
+  expect(/enough/.test(await text(page, "#qr-note")), await text(page, "#qr-note")); const r = checkFile(await got("#download"), plaque); expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok)));
+  await page.locator("#size").fill("30"); await page.waitForTimeout(400); await ready(page); expect(/only/.test(await text(page, "#qr-note")), "no warning about a small code");
+});
+await step("the lamp on the home page swaps the two pictures", async () => {
+  await page.goto(root); await page.waitForTimeout(1500); await page.locator("#two").evaluate((e) => scrollTo({ top: (e as HTMLElement).offsetTop, behavior: "instant" })); await page.waitForTimeout(1200);
+  const b = (await page.locator("#two-stage").boundingBox())!, says = () => page.locator("#lamp").getAttribute("aria-valuetext"), at = async (x: number, y: number) => { await page.mouse.click(b.x + b.width * x, b.y + b.height * y); await page.waitForTimeout(900); return says(); };
+  expect(/heart/.test((await at(0.5, 0.05)) ?? ""), "no heart from the front"); expect(/star/.test((await at(0.95, 0.5)) ?? ""), "no star from the side");
+  await page.locator("#lamp").focus(); await page.keyboard.press("PageUp"); await page.waitForTimeout(900); expect(/heart/.test((await says()) ?? ""), "the keys do not turn it");
+});
+await step("nine ready files download and pass", async () => {
+  await page.goto(`${root}testers`); const links = page.locator("#ready a[download]"), n = await links.count(); expect(n === 9, `${n} files`);
   for (let i = 0; i < n; i++) { const r = await page.request.get(await links.nth(i).evaluate((a) => (a as HTMLAnchorElement).href)); const c = checkFile(await r.text()); expect(r.ok() && c.safe, `file ${i + 1}`); }
 });
 }

@@ -16,7 +16,7 @@ No wood filament? **Shine mode** uses the same empty head at normal print heat t
 | Use it | [Guide](docs/GUIDE.md) |
 | Check the numbers | [What was measured](docs/EVAL.md), [every number and its source](docs/CLAIMS.md) |
 | Own a U1? | [Print a test plate and share a photo](docs/TESTERS.md). The one for any PLA takes about 12 minutes |
-| Just want files? | [Seven ready print files](samples/ready) |
+| Just want files? | [Nine ready print files](samples/ready), from a shine test to a QR code |
 | Firmware run | [How the simulator check works](docs/firmware-check.md) |
 
 ## Try it in three steps
@@ -36,7 +36,7 @@ npm ci
 npm run dev      # then open the address it prints
 ```
 
-## Three ways to use it
+## What you can make
 
 | | Burn | Shine | A set |
 |---|---|---|---|
@@ -47,6 +47,12 @@ npm run dev      # then open the address it prints
 | Brush time | 26.6 to 90.2 minutes | 4 minutes for six gift tags | 24 minutes for six wooden tags |
 
 Shine works like ironing, with two differences: it polishes only the shapes you choose, and the head that does it is empty. How strong the contrast looks depends on your filament. The shine test shows it on fifteen small squares.
+
+**Two pictures in one plate.** <img src="docs/images/two.gif" width="250" align="right" alt="Preview: a lamp goes around a red plate. From the front it shows a heart, from the side a star"> Shine can put two shapes on the same plate. The rows of the first run left to right, the rows of the second front to back. Brushed metal lights up when the light comes from across its rows, and this plate should do the same: a heart when the lamp is in front, a star when it is at the side. It takes 8 minutes of brushing, in any PLA.
+
+**QR codes in wood.** Type a link, a menu address or your Wi-Fi details, and HeatBrush burns the code. A scanner program read 20 of 20 codes back from the planned shades. Real wood still has to prove it.
+
+**A link to share.** The tool makes a link that opens the same plate on a friend's screen. The names and texts in it stay out of the server's sight.
 
 ## How it works
 
@@ -77,7 +83,7 @@ All of this comes from computer checks, not prints.
 | Does the U1 firmware accept the file? | Yes, versions 2.1.0 and 2.2.0 |
 | Does it move where it should? | 16728 strokes, at most 0.011 mm from the plan |
 | Does the brush head push filament? | 0 motor steps |
-| Does the safety check work? | Passes 8 of 8 good burn files and 7 of 7 ready files. Refuses 34 of 34 broken burn files and 34 of 34 broken shine files |
+| Does the safety check work? | Passes 8 of 8 good burn files and 9 of 9 ready files. Refuses 34 of 34 broken burn files and 34 of 34 broken shine files |
 | How long does a picture take? | 26.6 to 90.2 minutes of brushing at full size and darkness. Quick mode: 6.6 to 23 minutes, smaller and lighter |
 
 `npm run evidence` works these out again on your computer.
@@ -109,7 +115,7 @@ sliced file ► top face ┘                                    │
 | `src/cli` | The same tools for the command line |
 | `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
 | `science` | The lab data and the fit |
-| `samples/ready` | Seven finished print files: two tests, a portrait, tags and coasters |
+| `samples/ready` | Nine finished print files: two tests, a two-in-one plate, a QR code, a portrait, a snowflake, tags and coasters |
 | `docs/evidence` | Saved runs behind every number |
 
 ## Work on it

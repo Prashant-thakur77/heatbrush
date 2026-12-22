@@ -1,6 +1,6 @@
 {
   "what": "Print files in samples/ready. Print time and filament come from Snapmaker Orca, brush time from the written file. None of them has been printed.",
-  "passed": "7 of 7",
+  "passed": "9 of 9",
   "brokenShineFilesRefused": "34 of 34",
   "notRefused": [],
   "shine": {
@@ -77,6 +77,134 @@
       "temp": 300,
       "headSwapsToTheBrush": 1,
       "safe": true
+    },
+    "shine-two": {
+      "plates": 1,
+      "plateMm": "70 x 70",
+      "printMinutes": 13,
+      "grams": 12,
+      "brushMinutes": 8,
+      "temp": 220,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    },
+    "wood-qr": {
+      "plates": 1,
+      "plateMm": "70 x 70",
+      "printMinutes": 13,
+      "grams": 12,
+      "brushMinutes": 40,
+      "temp": 300,
+      "headSwapsToTheBrush": 1,
+      "safe": true
     }
+  },
+  "qr": {
+    "what": "QR codes read back by a scanner program from the shades the finished file should burn. Not scanned from a real plate.",
+    "readBack": "20 of 20",
+    "smallestSquareMm": 1.2,
+    "advisedSquareMm": 1.6,
+    "codes": [
+      {
+        "text": "prashantthakur.dev",
+        "squareMm": 1.2,
+        "read": true
+      },
+      {
+        "text": "https://heatbrush.prashantthakur.dev",
+        "squareMm": 1.2,
+        "read": true
+      },
+      {
+        "text": "WIFI:T:WPA;S:Cafe Maya;P:goodcoffee;;",
+        "squareMm": 1.2,
+        "read": true
+      },
+      {
+        "text": "https://example.com/menu/today",
+        "squareMm": 1.2,
+        "read": true
+      },
+      {
+        "text": "Table 4",
+        "squareMm": 1.2,
+        "read": true
+      },
+      {
+        "text": "prashantthakur.dev",
+        "squareMm": 1.6,
+        "read": true
+      },
+      {
+        "text": "https://heatbrush.prashantthakur.dev",
+        "squareMm": 1.6,
+        "read": true
+      },
+      {
+        "text": "WIFI:T:WPA;S:Cafe Maya;P:goodcoffee;;",
+        "squareMm": 1.6,
+        "read": true
+      },
+      {
+        "text": "https://example.com/menu/today",
+        "squareMm": 1.6,
+        "read": true
+      },
+      {
+        "text": "Table 4",
+        "squareMm": 1.6,
+        "read": true
+      },
+      {
+        "text": "prashantthakur.dev",
+        "squareMm": 1.8,
+        "read": true
+      },
+      {
+        "text": "https://heatbrush.prashantthakur.dev",
+        "squareMm": 1.8,
+        "read": true
+      },
+      {
+        "text": "WIFI:T:WPA;S:Cafe Maya;P:goodcoffee;;",
+        "squareMm": 1.8,
+        "read": true
+      },
+      {
+        "text": "https://example.com/menu/today",
+        "squareMm": 1.8,
+        "read": true
+      },
+      {
+        "text": "Table 4",
+        "squareMm": 1.8,
+        "read": true
+      },
+      {
+        "text": "prashantthakur.dev",
+        "squareMm": 2,
+        "read": true
+      },
+      {
+        "text": "https://heatbrush.prashantthakur.dev",
+        "squareMm": 2,
+        "read": true
+      },
+      {
+        "text": "WIFI:T:WPA;S:Cafe Maya;P:goodcoffee;;",
+        "squareMm": 2,
+        "read": true
+      },
+      {
+        "text": "https://example.com/menu/today",
+        "squareMm": 2,
+        "read": true
+      },
+      {
+        "text": "Table 4",
+        "squareMm": 2,
+        "read": true
+      }
+    ]
   }
 }

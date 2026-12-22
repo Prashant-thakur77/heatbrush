@@ -419,6 +419,92 @@
         "filamentPushedAfterPickup": false,
         "brushHeadFilamentSteps": 0
       }
+    },
+    {
+      "version": "2.2.0",
+      "file": "shine-two.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 1307.447,
+      "filamentMotorSteps": {
+        "head 1": 2645552,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "793.1 s: head 1",
+        "794.3 s: head 4",
+        "1288.0 s: head 4",
+        "1289.2 s: head 1",
+        "1302.0 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 3921,
+        "lengthMm": 8932,
+        "largestPathErrorMm": 0.033,
+        "meanPathErrorMm": 0.006,
+        "largestUnvisitedGapMm": 0.254,
+        "secondsInContact": 473.8,
+        "secondsWritten": 446.6,
+        "slowestSpeedMmPerS": 12.92,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.2.0",
+      "file": "wood-qr.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 3244.826,
+      "filamentMotorSteps": {
+        "head 1": 2624277,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "810.6 s: head 1",
+        "811.8 s: head 4",
+        "3225.3 s: head 4",
+        "3226.6 s: head 1",
+        "3239.4 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 4386,
+        "lengthMm": 5515,
+        "largestPathErrorMm": 0.011,
+        "meanPathErrorMm": 0.005,
+        "largestUnvisitedGapMm": 0.201,
+        "secondsInContact": 2368.7,
+        "secondsWritten": 2340.1,
+        "slowestSpeedMmPerS": 1.49,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
     }
   ]
 }

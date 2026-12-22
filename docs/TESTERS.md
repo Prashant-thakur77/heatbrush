@@ -29,6 +29,8 @@ You get 15 small squares: five speeds across, from 10 mm/s on the left to 45 mm/
 
 No square shines? That is a result too, and just as useful.
 
+If one does, try [shine-two.gcode](../samples/ready/shine-two.gcode) next. Put it flat under one lamp, take a photo, turn it a quarter and take another. The first should show a heart, the second a star.
+
 ## Wood PLA: the burn test
 
 | On the plate | What it tells us |
