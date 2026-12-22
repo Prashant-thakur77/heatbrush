@@ -10,10 +10,11 @@ export class FlatStage {
   head(_: number, h: Head, reach = 1): void { this.h = reach > 0.5 ? h : undefined; }
   under(x: number, y: number) { const r = this.canvas.getBoundingClientRect(); return { x: ((x - r.left - this.left) / this.px) * 70 - 35, y: 35 - ((y - r.top - this.top) / this.px) * 70 }; }
   corners() { return { left: this.left, top: this.top, right: this.left + this.px, bottom: this.top + this.px }; }
+  private bare = false; plain(on: boolean): void { this.bare = on; }
   render(): void {
     const g = this.canvas.getContext("2d")!, k = this.canvas.width / this.canvas.clientWidth;
-    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, this.canvas.clientWidth, this.canvas.clientHeight);
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, this.canvas.clientWidth, this.canvas.clientHeight); if (this.bare) return;
     g.save(); g.beginPath(); g.roundRect(this.left, this.top, this.px, this.px, this.px / 10); g.clip(); g.drawImage(this.face, this.left, this.top, this.px, this.px); g.restore();
-    if (this.h && this.h.up < 5) { g.fillStyle = "#d9541e"; g.beginPath(); g.arc(this.left + ((this.h.x + 35) / 70) * this.px, this.top + ((35 - this.h.y) / 70) * this.px, 8, 0, 7); g.fill(); }
+    if (this.h && this.h.up < 5) { g.fillStyle = "#f2562b"; g.beginPath(); g.arc(this.left + ((this.h.x + 35) / 70) * this.px, this.top + ((35 - this.h.y) / 70) * this.px, 8, 0, 7); g.fill(); }
   }
 }

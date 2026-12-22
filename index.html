@@ -11,65 +11,83 @@
 <!--header-->
 <div id="stage" aria-hidden="true"><canvas></canvas></div>
 <div id="pad" hidden></div>
+<nav class="heat-scale" id="scale" aria-label="Chapters"></nav>
 <main id="main">
-<section class="ch hero" data-ch="hero"><div class="pin">
+<section class="ch hero on on-deep" id="hero" data-ch="hero" data-name="The bench" style="--bg:#0a2c32"><div class="pin">
   <div class="say">
     <h1>Burn a picture with the head you’re not using</h1>
     <p class="lead">Your Snapmaker U1 prints a plain wood plate. Then its empty fourth head, hot, draws your photo into the top.</p>
-    <p class="acts"><a class="btn" href="./burn.html">Burn your own picture</a><button type="button" class="btn ghost" id="again" hidden>Start over</button></p>
+    <p class="acts"><a class="btn" href="./burn">Burn your own picture</a><button type="button" class="btn ghost" id="again" hidden>Start over</button></p>
   </div>
   <p class="hint" id="hint">Drag across the wood. Slow burns dark.</p>
-  <img class="poster" src="/src/site/data/poster.webp" width="900" height="900" alt="Preview: a hot nozzle burns a portrait into a wooden plate, row by row" fetchpriority="high">
+  <picture><source media="(max-width: 900px)" srcset="/src/site/data/poster-tall.webp"><img class="poster" src="/src/site/data/poster.webp" width="1440" height="900" alt="Preview: a workbench at night. A hot nozzle burns a portrait into a wooden plate, row by row" fetchpriority="high"></picture>
 </div></section>
 
-<section class="ch on-deep" data-ch="slow" style="--bg:var(--deep)"><div class="pin">
-  <div class="say"><h2>Slow burns dark. Fast burns light.</h2><p class="lead">Wood browns with the heat it has had. A slow tip stays longer, so it leaves a darker line. Speed is the only paint there is.</p></div>
+<section class="ch on-deep" id="slow" data-ch="slow" data-name="Slow and fast" style="--bg:#3a0c10"><div class="pin">
+  <div class="say"><h2><span class="heavy">Slow burns dark.</span> <span class="light">Fast burns light.</span></h2><p class="lead">Wood browns with the heat it has had. A slow tip stays longer, so it leaves a darker line. Speed is the only paint there is.</p></div>
   <div class="dial"><p class="num"><output id="v-out" for="v">3</output></p><p>mm per second, sped up 60 times</p>
     <div class="race"><canvas data-art="snail" data-rows="30" aria-hidden="true"></canvas><input type="range" id="v" min="0" max="100" value="30" aria-label="Speed of the brush"><canvas data-art="hare" data-rows="30" aria-hidden="true"></canvas></div>
     <p id="v-say" class="quiet" role="status"></p></div>
 </div></section>
 
-<section class="ch tall" data-ch="swap" style="--bg:var(--inset)"><div class="pin">
+<section class="ch tall on-paint" id="swap" data-ch="swap" data-name="One swap" style="--bg:#ffb02e"><div class="pin">
   <div class="say"><h2>Three heads print. The fourth one draws.</h2><p class="lead" id="swap-say">Head 1 prints the plate from one spool of wood filament.</p></div>
   <ol class="stops" id="stops"><li><button type="button" data-to="0.1">Print</button></li><li><button type="button" data-to="0.46">Park</button></li><li><button type="button" data-to="0.6">Heat</button></li><li><button type="button" data-to="1">Burn</button></li></ol>
 </div></section>
 
-<section class="ch on-deep" data-ch="heat" style="--bg:var(--mid)"><div class="pin">
+<section class="ch tall on-deep" id="part" data-ch="part" data-name="The empty head" style="--bg:#101d5c"><div class="pin">
+  <div class="say"><h2>A printer head with nothing in it</h2><p class="lead">No add-on, no laser, no pen. It is a head your U1 already has, left empty on purpose.</p></div>
+  <ol class="calls" id="calls">
+    <li><strong>Nothing goes in here</strong><span>No filament, so no plastic can drip on the picture.</span></li>
+    <li><strong>Head 4</strong><span>The other three still print. It waits in its dock until the plate is done.</span></li>
+    <li><strong>300 °C</strong><span>As hot as a U1 head gets. Hot enough to brown wood filament, not to set it on fire.</span></li>
+    <li><strong>A flat tip, 1.3 mm wide</strong><span>It slides along the top face and warms a strip as it goes.</span></li>
+  </ol>
+</div></section>
+
+<section class="ch on-deep" id="heat" data-ch="heat" data-name="Heat adds up" style="--bg:#083a31"><div class="pin">
   <div class="say"><h2>Every stroke warms its neighbours</h2><p class="lead">The hot tip is wider than the space between rows. Set each speed on its own and edges smear. HeatBrush works out all the speeds together.</p></div>
   <div class="dial"><p class="num">33%</p><p>less colour error on this dog. The average over eight pictures is 22%.</p>
     <label for="split" class="ends"><span>Each speed alone</span><span>All together</span></label><input type="range" id="split" min="0" max="100" value="50">
     <label class="tick"><input type="checkbox" id="errors"> Show where the shade is wrong</label></div>
 </div></section>
 
-<section class="ch on-deep" data-ch="path" style="--bg:var(--deeper)"><div class="pin"><canvas id="path" aria-hidden="true"></canvas>
-  <div class="say"><h2>The U1’s firmware walks the path</h2><p class="lead">We ran the finished file through Snapmaker’s published firmware and read back every motor step. This is a computer check, not a print.</p></div>
+<section class="ch tall on-deep" id="path" data-ch="path" data-name="The path" style="--bg:#2a1150"><div class="pin">
+  <div class="say"><h2>Fly over the burn</h2><p class="lead">This is the portrait as heat: the darker the wood, the higher the ridge. We ran the finished file through Snapmaker’s published firmware and read back every motor step. This is a computer check, not a print.</p></div>
   <div class="dial"><p class="num">0.011</p><p>mm. The furthest the motors strayed from the plan, over 16728 strokes.</p>
-    <label for="zoom" class="ends"><span>Whole picture</span><span>One stroke</span></label><input type="range" id="zoom" min="0" max="100" value="0"><p id="zoom-say" class="quiet"></p></div>
+    <label for="zoom" class="ends"><span>Whole picture</span><span>A few strokes</span></label><input type="range" id="zoom" min="0" max="100" value="0"><p id="zoom-say" class="quiet"></p></div>
 </div></section>
 
-<section class="ch free" data-ch="owl"><div class="owl">
+<section class="ch free on-paint" id="owl" data-ch="owl" data-name="The owl" style="--bg:var(--pink)"><div class="owl">
   <div class="owl-art"><canvas data-art="owl" data-rows="64" aria-hidden="true"></canvas></div>
   <div><h2>Try to get a bad file past the owl</h2><p class="lead">A hot nozzle deserves a second reader. Break a real print file here and the real check reads all of it again.</p>
     <div class="breaks" id="breaks"></div>
     <div class="verdict" id="verdict" role="status"><p><strong>Pick a way to break it.</strong></p><p>So far it has refused 34 of 34 broken files and passed 8 of 8 good ones.</p></div></div>
 </div></section>
 
-<section class="ch free" data-ch="pictures"><div class="list">
-  <h2>Eight pictures, one spool</h2><p class="lead">Dark pictures take longer, because dark is slow. Pick one to open it in the tool.</p>
-  <ul id="pictures"></ul><p class="small quiet">Brushing time only, at full size and darkness. Quick mode takes 6.6 to 23 minutes: smaller and lighter.</p>
+<section class="ch walk on-paint" id="pictures" data-ch="pictures" data-name="Eight pictures" style="--bg:#ffdfbf"><div class="pin">
+  <div class="say"><h2>Eight pictures, one spool</h2><p class="walk-num"><b class="num" id="walk-min">62.7</b><span id="walk-say"></span></p><p class="acts"><a class="btn" id="walk-go" href="./burn?picture=pearl">Burn this one</a></p></div>
+  <div class="track" id="track"></div>
+  <ol class="strip" id="strip"></ol>
 </div></section>
 
-<section class="ch free on-wood" data-ch="wood" style="--bg:var(--wood)"><div class="honest">
+<section class="ch free on-deep" id="mirror" data-ch="mirror" data-name="You, in wood" style="--bg:var(--blue);--glow:#7fb0ff"><div class="toy">
+  <div class="toy-say"><h2>Look in the wooden mirror</h2><p class="lead">Turn on your camera and see yourself in burned rows, live. The picture never leaves your device.</p>
+    <p class="acts" id="mirror-acts"></p><p class="small" id="mirror-say" role="status">For now, the workshop cat is looking at you.</p></div>
+  <canvas class="glass" id="mirror-view" role="img" aria-label="A round wooden plate with a cat drawn in burned rows"></canvas>
+</div></section>
+
+<section class="ch free on-wood" id="wood" data-ch="wood" data-name="Not printed yet" style="--bg:var(--wood);--glow:#e6cfa4"><div class="honest">
   <div><h2>Not printed yet</h2><p class="lead">No real U1 has burned a plate with this. The shades come from published lab data, and the first real plate will change them.</p><p>That is what the test plate is for. Seven patches at seven speeds, about 10 minutes of brushing, one photo. Then HeatBrush knows your wood.</p>
-  <p class="acts"><a class="btn" href="./testers.html">Print the test plate</a><a class="btn ghost" href="./proof.html">See what was checked</a></p></div>
+  <p class="acts"><a class="btn" href="./testers">Print the test plate</a><a class="btn ghost" href="./proof">See what was checked</a></p></div>
   <img src="/src/site/data/test-plate.webp" width="960" height="384" loading="lazy" alt="Preview of the test plate: seven squares from dark to pale, seven pairs of lines and five short lines">
 </div></section>
 
-<section class="ch on-deep" data-ch="you" style="--bg:var(--deep)"><div class="pin">
+<section class="ch on-deep" id="you" data-ch="you" data-name="Now you" style="--bg:#2c0c36"><div class="pin">
   <div class="say"><h2>Now you</h2><p class="lead">Write a name. It gets planned, burned and checked on your own device, and you leave with a real print file.</p>
     <form id="name-form" class="name"><label class="hide" for="name">A name to burn</label><input id="name" type="text" maxlength="14" autocomplete="off" placeholder="A name"><button type="submit" class="btn">Burn it</button></form>
-    <p id="name-say" role="status" class="quiet">Or draw on the wood with your finger or mouse.</p>
-    <p class="acts" id="name-done" hidden><button type="button" class="btn" id="name-save">Download the print file</button><a class="btn ghost" id="name-open" href="./burn.html">Change the settings</a></p></div>
+    <p id="name-say" role="status">Or draw on the wood with your finger or mouse.</p>
+    <p class="acts" id="name-done" hidden><button type="button" class="btn" id="name-save">Download the print file</button><a class="btn ghost" id="name-open" href="./burn">Change the settings</a></p></div>
 </div></section>
 </main>
 <!--footer-->
