@@ -2,6 +2,7 @@ import "./site";
 import "./page.css";
 import { calm } from "../app/dom";
 import { rampColour } from "../core/heat";
+import { clack } from "./sound";
 import { drawnTone, fit, paintRows, run } from "./rows";
 
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -58,6 +59,37 @@ if (fixView) {
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); (box.children[1] as HTMLElement).click(); } }, { threshold: 0.5 }).observe(fixView);
 }
 
+// Guide: a small drawing beside each step.
+const shape = (d: string) => (g: CanvasRenderingContext2D) => { g.strokeStyle = g.fillStyle = "#000"; g.lineWidth = 9; g.lineJoin = g.lineCap = "round"; const p = new Path2D(d); g.stroke(p); };
+const STEPS: Record<string, (g: CanvasRenderingContext2D) => void> = {
+  plate: (g) => { g.fillStyle = "#999"; g.beginPath(); g.roundRect(18, 18, 64, 64, 12); g.fill(); shape("M18 30a12 12 0 0 1 12-12h40a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-40a12 12 0 0 1-12-12z")(g); },
+  slice: (g) => { for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#888" : "#000"; g.beginPath(); g.roundRect(16 + i * 5, 74 - i * 17, 68 - i * 10, 12, 6); g.fill(); } },
+  save: shape("M28 14h28l18 18v54h-46zM51 38v28M39 55l12 12l12-12"),
+  face: (g) => { g.fillStyle = "#000"; g.beginPath(); g.ellipse(50, 38, 17, 21, 0, 0, 7); g.fill(); g.fillStyle = "#777"; g.beginPath(); g.ellipse(50, 92, 36, 27, 0, 0, 7); g.fill(); },
+  add: shape("M50 20v60M20 50h60"),
+  print: (g) => { g.fillStyle = "#000"; g.beginPath(); g.roundRect(32, 12, 36, 34, 6); g.fill(); g.fillStyle = "#777"; g.fillRect(40, 48, 20, 10); g.fillStyle = "#000"; g.beginPath(); g.moveTo(41, 60); g.lineTo(59, 60); g.lineTo(52, 74); g.lineTo(48, 74); g.fill(); g.fillRect(12, 80, 40, 8); },
+};
+const small = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { small.unobserve(e.target); const c = e.target as HTMLCanvasElement; fit(c); const t = drawnTone(24, 120, 1, STEPS[c.dataset.draw!]); run(900, (part) => paintRows(c, t, { colour: BURN, hot: css.getPropertyValue("--hot").trim(), part })); } }, { rootMargin: "0px 0px -15% 0px" });
+for (const c of document.querySelectorAll("[data-draw]")) small.observe(c);
+
+// Questions: opening one makes the picture beside it burn again.
+for (const d of document.querySelectorAll<HTMLDetailsElement>(".ask details")) d.querySelector("summary")!.addEventListener("click", () => { if (!d.open) d.closest(".ask")!.querySelector("canvas")!.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" })); });
+
+// Proof: hand the owl each broken file, and one good one.
+const tries = at("tries");
+if (tries) {
+  const nums = at("nums")!, sayTry = at("try-say")!, mark = at("try-mark")!; tries.hidden = false; let walk = 0;
+  const all = [...document.querySelectorAll(".refused li")].map((li) => [li.querySelector("strong")!.textContent!, li.querySelector("span")!.textContent!]);
+  const show = (n: number) => {
+    const b = nums.children[n] as HTMLElement, good = n === all.length, name = document.createElement("strong"); press(nums.children, b); b.classList.add("done");
+    name.textContent = good ? "An untouched file" : all[n][0]; sayTry.replaceChildren(name, good ? "All 15 checks pass. The owl let 8 of 8 good files through." : all[n][1]);
+    mark.textContent = good ? "Yes." : "No."; mark.classList.toggle("yes", good); mark.classList.remove("on"); void mark.offsetWidth; mark.classList.add("on");
+  };
+  for (let n = 0; n <= all.length; n++) { const b = document.createElement("button"); b.type = "button"; b.textContent = n < all.length ? String(n + 1) : "OK"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", n < all.length ? `File ${n + 1}: ${all[n][0]}` : "OK: a good file"); if (n === all.length) b.classList.add("good"); b.addEventListener("click", () => { clearInterval(walk); show(n); clack(0.6, 0.6); }); nums.append(b); }
+  // The first few go by on their own, to show what the numbers do.
+  new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); show(0); if (calm()) return; let n = 0; walk = window.setInterval(() => { if (++n > 3) clearInterval(walk); else show(n); }, 1500); }, { threshold: 0.4 }).observe(nums);
+}
+
 // Own a U1: the frame moves to the part you point at.
 const parts = [...document.querySelectorAll<HTMLButtonElement>("#parts button")];
 if (parts.length) {
@@ -71,7 +103,7 @@ if (parts.length) {
 const lost = at<HTMLCanvasElement>("lost");
 if (lost) void document.fonts.load("880 90px Archivo").then(() => {
   fit(lost);
-  const ROWS = innerWidth < 700 ? 30 : 40, COLS = 360, aspect = lost.width / lost.height, big = innerWidth < 700 ? 62 : 104;
+  const ROWS = innerWidth < 700 ? 30 : 40, COLS = 360, aspect = lost.width / lost.height, big = Math.min(104, aspect * 58);
   const tone = drawnTone(ROWS, COLS, aspect, (g, w, h) => { g.fillStyle = "#000"; g.font = `880 ${big}px Archivo`; g.textAlign = "center"; g.fillText("404", w / 2, h / 2 + big * 0.36); }), extra = new Float32Array(ROWS * COLS);
   const draw = (part = 1) => paintRows(lost, { ...tone, data: tone.data.map((v, i) => v + extra[i]) }, { colour: BURN, hot: css.getPropertyValue("--hot").trim(), least: 0.06, part });
   run(1600, draw);

@@ -19,6 +19,7 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
 {
   const c = $<HTMLCanvasElement>("shade-bar"), g = c.getContext("2d")!, N = 300, MM = 60, FASTER = 10, ROUNDS = 5;
   const speed = $<HTMLInputElement>("shade-speed"), say = $("shade-say"), total = $("shade-score");
+  let path: { t: number; x: number }[] = [], up = false;
   let got = new Float32Array(N), target = 0, round = 0, sum = 0, marks: number[] = [], at: number | undefined, was = 0, last = 0, busy = false, far = 0;
   const grain = Array.from({ length: N }, (_, i) => 1 + 0.035 * Math.sin(i * 0.7) * Math.sin(i * 0.113 + 2) + 0.02 * Math.sin(i * 2.9));
   // One shade in each part of the range, in a new order every game.
@@ -44,19 +45,27 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
     busy = true; hiss(0);
     const a = Math.round(N * 0.08), b = Math.round(N * 0.92); let off = 0, lean = 0;
     for (let i = a; i < b; i++) { const d = publishedProfile.shade(got[i]) - target; off += Math.abs(d); lean += d; } off /= b - a; lean /= b - a;
-    const points = Math.max(0, Math.round(100 * (1 - off / 0.42))); marks.push(points); sum += points; total.textContent = String(Math.round(sum / marks.length)); clack(0.7);
+    const points = Math.round(100 * Math.exp(-((off / 0.28) ** 1.2))); marks.push(points); sum += points; total.textContent = String(Math.round(sum / marks.length)); clack(0.7);
     say.textContent = `${points} out of 100. ${points > 88 ? "That is the shade." : lean > 0.04 ? "Too dark. Move faster." : lean < -0.04 ? "Too light. Move slower." : "Right on average, but uneven."}`;
     if (++round < ROUNDS) setTimeout(() => { busy = false; start(); }, 1500);
     else setTimeout(() => { const s = Math.round(sum / ROUNDS); $("shade-round").textContent = "Final score"; say.textContent = s >= 75 ? `${s} out of 100. You have an eye for browns.` : `${s} out of 100. The planner has it easier: it can do the sums first.`; $("shade-end").hidden = false; if (s >= 75) { win("moth"); found(); } }, 1200);
   }
   const mm = (e: PointerEvent) => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(MM, ((e.clientX - r.left) / r.width) * MM)); };
+  // The tip follows the hand a moment late, along the evened-out path, so a steady drag gives a steady stroke.
+  const LATE = 75;
+  const where = (t: number) => {
+    const n = path.findIndex((p) => p.t > t); if (n < 0) return path[path.length - 1].x; if (n === 0) return path[0].x;
+    const b = path[n], a = path[n - 1], from = Math.max(a.t, b.t - 40); return t <= from ? a.x : a.x + ((b.x - a.x) * (t - from)) / (b.t - from);
+  };
+  const even = (now: number) => { let s = 0; for (let k = 0; k < 9; k++) s += where(now - LATE * (k / 4)); return s / 9; };
+  const lift = () => { at = undefined; hiss(0); draw(); if (far > MM * 0.6) mark(); else { say.textContent = "Drag all the way across, in one go."; got = new Float32Array(N); far = 0; draw(); } };
   const tick = (now: number) => {
-    if (at === undefined) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; heat(was, at, dt * FASTER); hiss(1, Math.min(1, Math.abs(at - was) / dt / 300)); was = at; draw(1);
+    if (at === undefined) return; if (up && now - LATE * 2 > path[path.length - 1].t) { lift(); return; } at = even(now); const dt = Math.min(0.1, (now - last) / 1000); last = now; heat(was, at, dt * FASTER); hiss(1, Math.min(1, Math.abs(at - was) / dt / 300)); was = at; draw(1);
     if (at >= MM - 0.4 && far > MM * 0.8) { at = undefined; draw(); mark(); return; } requestAnimationFrame(tick);
   };
-  c.addEventListener("pointerdown", (e) => { if (busy || round >= ROUNDS) return; c.setPointerCapture(e.pointerId); at = was = mm(e); last = performance.now(); requestAnimationFrame(tick); });
-  c.addEventListener("pointermove", (e) => { if (at !== undefined) at = mm(e); });
-  for (const n of ["pointerup", "pointercancel"]) c.addEventListener(n, () => { if (at === undefined) return; at = undefined; hiss(0); draw(); if (far > MM * 0.6) mark(); else { say.textContent = "Drag all the way across, in one go."; got = new Float32Array(N); far = 0; draw(); } });
+  c.addEventListener("pointerdown", (e) => { if (busy || round >= ROUNDS) return; c.setPointerCapture(e.pointerId); at = was = mm(e); path = [{ t: e.timeStamp, x: at }]; up = false; last = performance.now(); requestAnimationFrame(tick); });
+  c.addEventListener("pointermove", (e) => { if (at !== undefined && !busy && !up) path.push({ t: e.timeStamp, x: mm(e) }); });
+  for (const n of ["pointerup", "pointercancel"]) c.addEventListener(n, () => { if (!busy) up = true; });
   const v = () => Math.exp((Number(speed.value) / 100) * Math.log(30)), tell = () => { $("shade-speed-out").textContent = `${v().toFixed(1)} mm/s`; }; speed.addEventListener("input", tell); tell();
   $("shade-go").addEventListener("click", () => {
     if (busy || round >= ROUNDS) return; busy = true; const pace = v(), d = dose(pace); got = new Float32Array(N);
@@ -71,18 +80,22 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
 // ---------- stamps ----------
 {
   const c = $<HTMLCanvasElement>("stamp-plate"), ghost = $<HTMLCanvasElement>("stamp-ghost"), size = $<HTMLInputElement>("stamp-size"), say = $("stamp-say"), inks = $("inks");
-  const mask = makeGrid(-35, -35, 35, 35, 0.2), R = 7; for (let j = 0; j < mask.h; j++) for (let i = 0; i < mask.w; i++) { const x = Math.max(0, Math.abs(mask.x0 + i * 0.2) - (35 - R)), y = Math.max(0, Math.abs(mask.y0 + j * 0.2) - (35 - R)); mask.data[j * mask.w + i] = Math.hypot(x, y) <= R ? 1 : 0; }
+  const mask = makeGrid(-35, -35, 35, 35, 0.2); mask.data.fill(1);
   const board = new Board(c, mask, publishedProfile, woodGrain(mask)), ROWS = 96, back: Float32Array[] = [];
   let tone: Tone | undefined, wide = 1, spot = { x: 0, y: 0 }, down = false, last = 0, turn = 0;
   const mm = () => Number(size.value);
   // The stamp follows the pointer as a pale shape, so you see where it lands.
   const cast = () => { if (!tone) return; ghost.width = tone.cols; ghost.height = tone.rows; const q = ghost.getContext("2d")!, im = q.createImageData(tone.cols, tone.rows); tone.data.forEach((v, i) => { im.data.set([240, 78, 35, v * 150], i * 4); }); q.putImageData(im, 0, 0); };
   const place = () => { const k = c.clientWidth / 70; Object.assign(ghost.style, { width: `${mm() * wide * k}px`, height: `${mm() * k}px`, left: `${(spot.x + 35) * k}px`, top: `${(35 - spot.y) * k}px`, rotate: `${turn}deg` }); };
+  const soft = (t: Tone, u: number, v: number) => {
+    const x = Math.max(0, Math.min(t.cols - 1.001, u * t.cols - 0.5)), y = Math.max(0, Math.min(t.rows - 1.001, v * t.rows - 0.5)), i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, o = j * t.cols + i, d = t.data;
+    return (d[o] * (1 - a) + d[o + 1] * a) * (1 - b) + (d[o + t.cols] * (1 - a) + d[o + t.cols + 1] * a) * b;
+  };
   function press(seconds: number): void {
     if (!tone) return; const g = board.dose, h = mm(), w = h * wide, a = (turn * Math.PI) / 180, C = Math.cos(a), S = Math.sin(a), reach = Math.hypot(w, h) / 2;
     for (let j = Math.max(0, Math.floor((spot.y - reach - g.y0) / g.cell)); j < Math.min(g.h, (spot.y + reach - g.y0) / g.cell); j++) for (let i = Math.max(0, Math.floor((spot.x - reach - g.x0) / g.cell)); i < Math.min(g.w, (spot.x + reach - g.x0) / g.cell); i++) {
       const dx = g.x0 + i * g.cell - spot.x, dy = -(g.y0 + j * g.cell - spot.y), u = (dx * C + dy * S) / w + 0.5, v = (-dx * S + dy * C) / h + 0.5; if (u < 0 || v < 0 || u >= 1 || v >= 1) continue;
-      const t = tone.data[Math.floor(v * tone.rows) * tone.cols + Math.floor(u * tone.cols)]; if (t > 0.05) g.data[j * g.w + i] = Math.min(1.05, g.data[j * g.w + i] + t * seconds * 0.55);
+      const t = soft(tone, u, v); if (t > 0.05) g.data[j * g.w + i] = Math.min(1.05, g.data[j * g.w + i] + t * seconds * 0.55);
     }
     board.paint();
   }
@@ -93,7 +106,7 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
   c.addEventListener("pointerdown", (e) => { c.setPointerCapture(e.pointerId); move(e); begin(); }); c.addEventListener("pointermove", (e) => { if (!down) move(e); }); for (const n of ["pointerup", "pointercancel", "blur"]) c.addEventListener(n, lift);
   c.addEventListener("keydown", (e) => { const k = ({ ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] } as Record<string, number[]>)[e.key]; if (k) { e.preventDefault(); spot = { x: Math.max(-35, Math.min(35, spot.x + k[0])), y: Math.max(-35, Math.min(35, spot.y + k[1])) }; place(); } if (e.key === " ") { e.preventDefault(); begin(); } });
   c.addEventListener("keyup", (e) => { if (e.key === " ") lift(); });
-  const choose = (t: Tone, w: number, b?: Element) => { tone = t; wide = w; cast(); place(); for (const o of inks.children) o.setAttribute("aria-pressed", String(o === b)); };
+  const choose = (t: Tone, w: number, b?: Element) => { tone = t; wide = w; if (mm() * w > 60) size.value = String(Math.floor(60 / w)); cast(); place(); for (const o of inks.children) o.setAttribute("aria-pressed", String(o === b)); };
   for (const [key, name] of [["moth", "Moth"], ["owl", "Owl"], ["hare", "Hare"], ["snail", "Snail"], ["dog", "Dog"], ["hand", "Hand"], ["spool", "Spool"], ["head", "Print head"]]) {
     const b = document.createElement("button"), i = document.createElement("canvas"); b.type = "button"; b.setAttribute("aria-label", name); b.title = name; b.setAttribute("aria-pressed", "false"); i.width = i.height = 96; b.append(i); inks.append(b);
     void artTone(key, ROWS, ROWS).then((t) => { const q = i.getContext("2d")!, im = q.createImageData(ROWS, ROWS); t.data.forEach((v, n) => { im.data.set([79, 55, 31, v * 255], n * 4); }); q.putImageData(im, 0, 0); if (key === "moth") choose(t, 1, b); b.addEventListener("click", () => choose(t, 1, b)); });
