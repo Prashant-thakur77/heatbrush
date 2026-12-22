@@ -1,0 +1,102 @@
+<p align="center"><img src="docs/images/burn.gif" width="420" alt="A hot nozzle burns a portrait into a wooden plate, row by row"></p>
+
+# HeatBrush
+
+**Turn an empty head on your Snapmaker U1 into a wood-burning pen.**
+
+You have one spool of wood filament and want your dog on a coaster. Four colours would mean four spools and a head change on every layer. HeatBrush uses the spool you have: the U1 prints a plain wood plate, swaps once to an empty hot head, and burns the picture into the top. Slow strokes come out dark, fast strokes light.
+
+> **Not printed yet.** The picture above is a preview, drawn from a finished print file. The files run through Snapmaker's own firmware code in a simulator, but no real U1 has burned one. A [test plate](docs/GUIDE.md#match-your-own-spool) is ready for the first person who tries.
+
+| | |
+|---|---|
+| Use it | [Guide](docs/GUIDE.md) |
+| Check the numbers | [What was measured](docs/EVAL.md), [every number and its source](docs/CLAIMS.md) |
+| Firmware run | [How the simulator check works](docs/firmware-check.md) |
+
+## Try it in three steps
+
+No printer needed. You need Node 22 or newer.
+
+```bash
+npm ci
+npm run dev      # then open the address it prints
+```
+
+1. A sample portrait starts burning as soon as the page opens. Drag the slider to move through it.
+2. Pick another picture, or open **Try it by hand** and burn the wood with your mouse.
+3. Press **Download the print file**, and look for `HEATBRUSH BLOCK START` near the end.
+
+Everything runs in the browser. Your photos never leave your device.
+
+## How it works
+
+1. **Find the top.** HeatBrush reads a file sliced in Snapmaker Orca and maps the highest flat face from the printed lines.
+2. **Pick the shades.** Your photo is turned into shades of burned wood.
+3. **Plan the heat.** Wood darkens with the heat it has had. The brush is hotter than the print and moves at a set speed, so speed decides the shade. The hot tip is wider than the space between rows, so each stroke also warms its neighbours. HeatBrush solves for all speeds together to allow for that.
+4. **Add one step.** The brush step goes in just before the end of the print. Every line from your slicer stays as it was.
+5. **Check it.** A separate reader goes through the finished file and refuses it if anything looks unsafe.
+
+## Why the U1
+
+| What the U1 has | What HeatBrush does with it |
+|---|---|
+| Four heads that park themselves | One spare head becomes the brush. It carries no filament, so it cannot leave any on the wood |
+| Fast, exact head changes | One swap out and one back for the whole picture |
+| Heads that reach 300 °C | Hot enough, on paper, to give the full range of shades |
+| Snapmaker's wipe station | The brush heats up and is wiped there, away from your print |
+| Published firmware source | Every file can be tested on the real firmware code first |
+| Wood PLA profiles in Snapmaker Orca | The plate slices with stock settings |
+
+## What was measured
+
+All of this comes from computer checks, not prints.
+
+| Question | Result |
+|---|---|
+| Is the planning better than a simple speed table? | Closer to the wanted shades on 8 of 8 pictures. 22% less error on average, 11% to 33% |
+| Does the U1 firmware accept the file? | Yes, versions 2.1.0 and 2.2.0 |
+| Does it move where it should? | 16728 strokes, at most 0.011 mm from the plan |
+| Does the brush head push filament? | 0 motor steps |
+| Does the safety check work? | Passes 8 of 8 good files, refuses 34 of 34 broken ones |
+| How long does a picture take? | 26.6 to 90.2 minutes of brushing, depending on size and darkness |
+
+`npm run evidence` works these out again on your computer.
+
+## What it will not do
+
+- It will not work on filament without real wood in it.
+- It cannot show fine detail. The hot tip is 1.3 mm wide.
+- It burns flat tops only, not walls or curves.
+- It does not slice, and it does not send anything to your printer.
+- It does not promise the exact shade. The first real print will show how far off the prediction is.
+
+## Inside
+
+```
+picture ──► shades ──┐
+                     ├─► heat planner ─► brush step ─► finished file ─► safety check ─► download
+sliced file ► top face ┘                                    │
+                                                            ├─► preview (drawn from the file)
+                                                            └─► firmware check (Docker)
+```
+
+| Folder | What is in it |
+|---|---|
+| `src/core` | File reader, heat model, planner, writer, safety check, photo reader. Plain TypeScript, no browser needed |
+| `src/app` | The web app |
+| `src/cli` | The same tools for the command line |
+| `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
+| `science` | The lab data and the fit |
+| `docs/evidence` | Saved runs behind every number |
+
+## Work on it
+
+```bash
+npm test                          # unit tests, broken files, and every number in these pages
+npm run build                     # the web app and the command line tool
+npm run check:app                 # uses the built app in Chrome
+npm run evidence -- --firmware    # all evidence, needs Docker
+```
+
+Ideas that need a printer: shades on different wood filaments, a smaller nozzle for finer detail, and a faster brush for large plates.
