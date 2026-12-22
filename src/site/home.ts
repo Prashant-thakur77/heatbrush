@@ -16,6 +16,7 @@ import { startMirror } from "./mirror";
 import { startWalk } from "./walk";
 import { hiss } from "./sound";
 import { glide } from "./scroll";
+import { place } from "./places";
 import type { Head, Pose, Stage, World } from "./stage";
 import portraitUrl from "./data/portrait.bin?url";
 import goodUrl from "../../samples/ready/quick-portrait.gcode?url";
@@ -34,8 +35,8 @@ const img = async (src: string) => { const i = new Image(); i.src = src; await i
 // ---------- the picture on the plate ----------
 const face = document.createElement("canvas"); face.width = face.height = phone() ? 704 : devicePixelRatio > 1.2 ? 1056 : 840;
 const mask = makeGrid(-35, -35, 35, 35, 0.2); mask.data.fill(1);
-const grain = woodGrain(mask);
-const newBoard = () => new Board(face, mask, publishedProfile, grain);
+let grain: Float32Array | undefined;
+const newBoard = () => new Board(face, mask, publishedProfile, (grain ??= woodGrain(mask)));
 const boards: Record<string, Board> = {};
 const board = (k: string) => (boards[k] ??= newBoard());
 
@@ -278,17 +279,16 @@ const you = (() => {
 // ---------- which chapter is on stage ----------
 const pictures: Act = { pose: () => pose("pictures", { grown: 0, field: 0.8 }, { grown: 0, field: 0.8 }), drift: () => (calm() ? 0 : 0.06), enter: () => {}, frame: () => false, head: () => ({ i: 3, h: up, reach: 0, dock: 0 }) };
 const ACTS: Record<string, Act | undefined> = { hero, slow, swap, part: closeUp, heat, path, pictures, you };
-const chapters = [...document.querySelectorAll<HTMLElement>(".ch")].map((el) => ({ el, act: ACTS[el.dataset.ch!], key: el.dataset.ch!, pin: el.querySelector<HTMLElement>(".pin"), pad: 0 }));
+const chapters = [...document.querySelectorAll<HTMLElement>(".ch")].map((el) => ({ el, act: ACTS[el.dataset.ch!], key: el.dataset.ch!, pin: el.querySelector<HTMLElement>(".pin"), pad: 0, spot: place(el) }));
 const measure = () => { for (const c of chapters) { c.pad = c.pin ? parseFloat(getComputedStyle(c.el).paddingBottom) : 0; if (c.pin) textTop[c.key] = c.pin.querySelector<HTMLElement>(".say")!.offsetTop; } sig = ""; sizeKey = ""; };
 let stage: Stage | FlatStage | undefined, current: Act | undefined, last = 0, sig = "";
 
 function where(): { a: Act | undefined; b: Act | undefined; u: number; part: number } {
-  const vh = innerHeight, tops = chapters.map((c) => c.el.getBoundingClientRect());
+  const vh = innerHeight, y = scrollY;
   for (let i = 0; i < chapters.length; i++) {
-    const r = tops[i];
-    const c = chapters[i], leave = vh + c.pad;
-    if (r.top <= 0 && r.bottom >= leave) return { a: c.act, b: undefined, u: 0, part: Math.min(1, -r.top / Math.max(1, r.height - leave)) };
-    if (r.bottom > 0 && r.bottom < leave) return { a: c.act, b: chapters[i + 1]?.act, u: 1 - r.bottom / leave, part: 1 };
+    const c = chapters[i], leave = vh + c.pad, top = c.spot.top - y, bottom = top + c.spot.tall;
+    if (top <= 0 && bottom >= leave) return { a: c.act, b: undefined, u: 0, part: Math.min(1, -top / Math.max(1, c.spot.tall - leave)) };
+    if (bottom > 0 && bottom < leave) return { a: c.act, b: chapters[i + 1]?.act, u: 1 - bottom / leave, part: 1 };
   }
   return { a: chapters[0].act, b: undefined, u: 0, part: 0 };
 }
@@ -313,13 +313,13 @@ function pace(gap: number): void {
 // Text stays where it is. It opens when its chapter has the floor and closes before the next one arrives.
 const ruler = $("scale"), steps = chapters.map((c) => { const l = document.createElement("a"); l.href = `#${c.key}`; l.innerHTML = `<span>${c.el.dataset.name}</span>`; ruler.append(l); return l; }), warm = document.createElement("b"); ruler.append(warm);
 let told = "";
-const foot = document.querySelector<HTMLElement>(".foot")!;
+const foot = place(document.querySelector<HTMLElement>(".foot")!);
 function rooms(): void {
-  const vh = innerHeight, clear = innerWidth > 900 ? -0.16 : -0.02; let now = 0;
-  chapters.forEach((c, i) => { const r = c.el.getBoundingClientRect(), next = r.bottom, on = r.top <= vh * (c.pin && i && !chapters[i - 1].pin ? clear : 0.36) && next > vh * (c.pin ? 1.3 : 0.2); if (r.top < vh * 0.5) now = i; if (c.pin) c.el.classList.toggle("on", on); });
-  const far = Math.min(1, scrollY / Math.max(1, foot.offsetTop - vh)), heat = `${Math.round(20 + far * 280)}°`;
+  const vh = innerHeight, y = scrollY, clear = innerWidth > 900 ? -0.16 : -0.02; let now = 0;
+  chapters.forEach((c, i) => { const top = c.spot.top - y, next = top + c.spot.tall, on = top <= vh * (c.pin && i && !chapters[i - 1].pin ? clear : 0.36) && next > vh * (c.pin ? 1.3 : 0.2); if (top < vh * 0.5) now = i; if (c.pin) c.el.classList.toggle("on", on); });
+  const far = Math.min(1, scrollY / Math.max(1, foot.top - vh)), heat = `${Math.round(20 + far * 280)}°`;
   if (heat + now === told) return; told = heat + now; warm.textContent = heat; ruler.style.setProperty("--far", String(far)); steps.forEach((l, i) => { if (i === now) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
-  ruler.classList.toggle("pale", chapters[now].el.classList.contains("on-deep")); ruler.classList.toggle("gone", scrollY + vh * 0.75 > foot.offsetTop); document.body.classList.toggle("ending", scrollY + vh * 0.6 > foot.offsetTop);
+  ruler.classList.toggle("pale", chapters[now].el.classList.contains("on-deep")); ruler.classList.toggle("gone", scrollY + vh * 0.75 > foot.top); document.body.classList.toggle("ending", scrollY + vh * 0.6 > foot.top);
 }
 // Tab into a chapter and the page goes there.
 for (const c of chapters) if (c.pin) c.pin.addEventListener("focusin", (e) => { if (!c.el.classList.contains("on") && (e.target as HTMLElement).matches(":focus-visible")) scrollTo({ top: c.el.offsetTop + 2, behavior: "instant" }); });
@@ -420,11 +420,11 @@ measure(); for (const c of chapters) if (c.pin) for (const e of c.pin.children) 
 const breath = () => new Promise<void>((ok) => setTimeout(ok, 30));
 async function start(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>("#stage canvas")!;
-  await load;
+  await load; grain ??= woodGrain(mask); await breath();
   let flat = false;
   try {
     if (!document.createElement("canvas").getContext("webgl2")) throw new Error("no 3D here");
-    const { Stage } = await import("./stage"), s = new Stage(canvas, face, phone()); await breath(); await s.build(breath); s.studio(); await breath(); s.look(hero.pose()); await s.warm();
+    const { Stage } = await import("./stage"); await breath(); const s = new Stage(canvas, face, phone()); await breath(); await s.build(breath); s.studio(); await breath(); s.look(hero.pose()); await s.warm();
     // Dress the bench behind the still picture: coins and plates from this site.
     const faces: HTMLCanvasElement[] = []; for (const k of ["owl", "hare", "moth", "hand"]) { await breath(); const c = document.createElement("canvas"); await drawCoin(c, 256, COINS.find((q) => q.key === k)!, true); faces.push(c); }
     await breath(); await s.furnish(faces, [await img(PLATES["./data/wave.webp"])]); s.look(hero.pose()); s.resize(); await s.settle(breath); stage = s;
