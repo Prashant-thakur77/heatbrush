@@ -1,4 +1,6 @@
 /** The parts every page shares. Put in at build time, so pages work without scripts. */
+/** Where the site lives. Link previews need the full address. */
+export const SITE = "https://heatbrush.prashantthakur.dev";
 export const REPO = "https://github.com/Prashant-thakur77/heatbrush";
 
 export const PAGES = [
@@ -27,7 +29,7 @@ export const head = `<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#e4ebf1">
-<meta property="og:type" content="website"><meta property="og:image" content="./share.jpg"><meta name="twitter:card" content="summary_large_image">`;
+<meta property="og:type" content="website"><meta property="og:image" content="${SITE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="HeatBrush"><meta name="twitter:card" content="summary_large_image">`;
 
 export const header = (here: string) => `<a class="skip" href="#main">Skip to the page</a>
 <header class="top"><a class="brand" href="./index.html" aria-label="HeatBrush, home">${mark}${word}</a>
