@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play with heat: HeatBrush</title>
+<meta name="description" content="Match a shade by hand, stamp a wooden plate, or look into a mirror that burns. Everything you make can become a real print file.">
+<!--head-->
+</head>
+<body class="page play">
+<!--header-->
+<main id="main">
+<section class="open on-paint" style="--bg:var(--pink)">
+  <h1>Go on, touch the hot end</h1>
+  <canvas data-art="moth" data-rows="64" aria-hidden="true"></canvas>
+  <p class="lead">Three toys that use the same heat maths as the real planner. Nothing here can hurt you, and what you make can become a print file.</p>
+</section>
+
+<section class="on-deep" id="shade" style="--bg:var(--ember)"><div class="game">
+  <div class="tell"><h2>Match the shade</h2><p class="lead">Press on the bar and drag across it, once. Slow burns dark, fast burns light. Get as close as you can to the strip above.</p></div>
+  <div class="score" aria-live="polite"><b class="num" id="shade-score">0</b><span id="shade-round">Round 1 of 5</span></div>
+  <canvas id="shade-bar" aria-hidden="true"></canvas>
+  <div class="game-say"><p id="shade-say" role="status">The strip on top is the shade to match.</p>
+    <div class="by-key"><label for="shade-speed">Or set a speed: <output id="shade-speed-out" for="shade-speed">6 mm/s</output></label><input type="range" id="shade-speed" min="0" max="100" value="45"><button type="button" class="btn ghost small" id="shade-go">Burn it</button></div>
+    <p class="acts" id="shade-end" hidden><button type="button" class="btn" id="shade-again">Play again</button><button type="button" class="btn ghost" id="shade-share">Copy my score</button></p></div>
+</div></section>
+
+<section class="on-deep" id="stamps" style="--bg:var(--petrol);--glow:#4fd0c0"><div class="press">
+  <div class="tell"><h2>Stamp a plate</h2><p class="lead">Pick a stamp and press it on the wood. Hold it down longer and it burns darker.</p>
+    <div class="inks" id="inks" role="group" aria-label="Stamps"></div>
+    <form id="stamp-word" class="name"><label class="hide" for="stamp-text">A word to stamp</label><input id="stamp-text" type="text" maxlength="10" autocomplete="off" placeholder="Or a word"><button type="submit" class="btn">Make a stamp</button></form>
+    <label for="stamp-size" class="ends"><span>Small</span><span>Large</span></label><input type="range" id="stamp-size" min="10" max="60" value="26" aria-label="Size of the stamp">
+    <p class="acts"><button type="button" class="btn" id="stamp-use">Make a print file</button><button type="button" class="btn ghost" id="stamp-undo">Undo</button><button type="button" class="btn ghost" id="stamp-clear">Clear</button></p>
+    <p id="stamp-say" role="status" class="small">With a keyboard: arrow keys move the stamp, hold space to press.</p></div>
+  <div class="bed"><canvas id="stamp-plate" width="1000" height="1000" tabindex="0" role="application" aria-label="Wooden plate, 70 by 70 mm. Arrow keys move the stamp, hold space to press it."></canvas><canvas id="stamp-ghost" aria-hidden="true"></canvas></div>
+</div></section>
+
+<section class="on-deep" id="mirror" style="--bg:var(--blue);--glow:#7fb0ff"><div class="toy">
+  <div class="toy-say"><h2>Look in the wooden mirror</h2><p class="lead">Turn on your camera and see yourself in burned rows, live. The picture never leaves your device.</p>
+    <p class="acts" id="mirror-acts"></p><p class="small" id="mirror-say" role="status">For now, the workshop cat is looking at you.</p></div>
+  <canvas class="glass" id="mirror-view" role="img" aria-label="A round wooden plate with a cat drawn in burned rows"></canvas>
+</div></section>
+<!--next:how-->
+</main>
+<!--footer-->
+<script type="module" src="/src/site/play.ts"></script>
+</body>
+</html>

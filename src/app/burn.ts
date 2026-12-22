@@ -5,6 +5,7 @@ import { profile, samplePlate } from "./state";
 import { sliceText } from "../core/threemf";
 import { plateStl, type Shape } from "../core/plate";
 import { QUICK } from "../core/job";
+import { handed } from "../site/hand-over";
 import type { Picture } from "../core/image";
 import type { BurnResult, PlateInfo } from "./worker";
 
@@ -202,6 +203,13 @@ export function startBurn(): void {
   $("play").addEventListener("click", () => (raf ? stop() : animate()));
   for (const r of document.querySelectorAll<HTMLInputElement>("input[name=view]")) r.addEventListener("change", () => { view = r.value as View; stop(); if (view !== "burned") seek.value = "1000"; draw(); });
   $("download").addEventListener("click", () => { if (result?.safety.safe) save(result.output, `${pictureName}-heatbrush.gcode`); });
+  $("snap").addEventListener("click", () => {
+    // The plate as it looks now, on a square of the bench.
+    const S = 1200, c = document.createElement("canvas"); c.width = S; c.height = S + 90; const g = c.getContext("2d")!, w = g.createRadialGradient(S / 2, S * 0.42, 60, S / 2, S * 0.5, S * 0.8);
+    w.addColorStop(0, "#2b7f78"); w.addColorStop(1, "#06191f"); g.fillStyle = w; g.fillRect(0, 0, S, S + 90); g.shadowColor = "#000a"; g.shadowBlur = 50; g.shadowOffsetY = 26; g.drawImage(canvas, 90, 80, S - 180, S - 180); g.shadowColor = "#0000";
+    g.fillStyle = "#fff4e4"; g.textAlign = "center"; g.font = "650 30px Hanken, sans-serif"; g.fillText("Preview from a HeatBrush print file, heatbrush.prashantthakur.dev", S / 2, S + 24);
+    c.toBlob(async (b) => { if (b) save(new Uint8Array(await b.arrayBuffer()), `${pictureName}-preview.png`, "image/png"); });
+  });
   $("forget").addEventListener("click", () => profile.set());
   $("quick").addEventListener("click", () => {
     set("size", picture ? QUICK.size * Math.min(1, picture.width / picture.height) : QUICK.size);
@@ -216,6 +224,8 @@ export function startBurn(): void {
   void (async () => {
     await takePlate(samplePlate, "Sample plaque");
     const q = new URLSearchParams(location.search), name = q.get("name")?.trim().slice(0, 24), key = q.get("picture");
+    const made = q.get("from") === "play" ? handed() : undefined;
+    if (made) { try { setPicture(await readPictureFile(await (await fetch(made.url)).blob()), made.name, made.mode); return; } catch { /* fall through to the sample */ } }
     if (name) { $<HTMLInputElement>("words").value = name; setPicture(await textPicture(name), name, "line"); }
     else document.querySelectorAll<HTMLButtonElement>("#samples button")[Math.max(0, SAMPLES.findIndex(([k]) => k === key))].click();
   })();

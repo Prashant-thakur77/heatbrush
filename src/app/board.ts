@@ -72,7 +72,7 @@ export class Board {
   /** Shows how fast the nozzle moves: dark where it is slow. */
   speeds(s: WrittenStrokes, count: number): void {
     const { w, h, cell, x0, y0, data: m } = this.mask, px = this.image.data;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = ((h - 1 - j) * w + i) * 4; px[o] = 243; px[o + 1] = 246; px[o + 2] = 249; px[o + 3] = m[j * w + i] ? 255 : 0; }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = ((h - 1 - j) * w + i) * 4; px[o] = 255; px[o + 1] = 250; px[o + 2] = 242; px[o + 3] = m[j * w + i] ? 255 : 0; }
     for (let n = 0; n < count; n++) {
       const [x1, y1, x2, y2, v] = s.data.subarray(n * 5, n * 5 + 5);
       const [r, g, b] = speedColour(v), steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / cell));
@@ -128,7 +128,7 @@ export class Board {
 /** Slow is dark, fast is pale, on a log scale from 1 to 40 mm/s. */
 export function speedColour(v: number): RGB {
   const t = Math.min(1, Math.max(0, Math.log(v) / Math.log(40)));
-  const stops: RGB[] = [[14, 38, 71], [43, 91, 158], [130, 166, 205], [211, 222, 232]];
+  const stops: RGB[] = [[44, 12, 54], [194, 52, 28], [255, 181, 46], [255, 240, 220]];
   const i = Math.min(2, Math.floor(t * 3)), f = t * 3 - i;
   return stops[i].map((c, k) => c + (stops[i + 1][k] - c) * f) as RGB;
 }

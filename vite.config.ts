@@ -9,7 +9,7 @@ const pages = readdirSync(import.meta.dirname).filter((f) => f.endsWith(".html")
 /** Fills in the shared head, header and footer. */
 const shell: Plugin = {
   name: "shell",
-  transformIndexHtml: { order: "pre", handler: (html, { path }) => { const here = path.split("/").pop() || "index.html"; return blocks(html).replace("<!--head-->", head).replace("<!--header-->", header(here)).replace("<!--footer-->", footer(here)); } },
+  transformIndexHtml: { order: "pre", handler: (html, { path }) => { const here = (path.split("/").pop() || "index.html").replace(".html", ""); return blocks(html).replace("<!--head-->", head(here)).replace("<!--header-->", header(here)).replace("<!--footer-->", footer(here)); } },
 };
 
 export default defineConfig({

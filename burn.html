@@ -28,6 +28,7 @@
       </fieldset>
       <p id="legend" class="legend" hidden><span>1 mm/s, dark</span><i></i><span>40 mm/s, light</span></p>
       <p id="source" class="note">Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.</p>
+      <button type="button" id="snap" class="link">Save a picture of this preview</button>
       <button type="button" id="forget" class="link" hidden>Go back to the lab data</button>
     </div>
     <div class="steps">
@@ -36,6 +37,7 @@
         <h2 id="s1">1. Pick a picture</h2>
         <div id="samples" class="samples"></div>
         <div id="picture-box" class="drop"><label class="soft" for="picture-file">Choose a picture</label><input class="hide" type="file" id="picture-file" accept="image/*"><span>or drop one here. It stays on your device.</span></div>
+        <p class="note">No picture? <a href="./play#mirror">Use your camera</a> or <a href="./play#stamps">stamp one</a>.</p>
         <form id="words-form" class="row"><label for="words">Or write a name</label><input id="words" type="text" maxlength="24" autocomplete="off" placeholder="Maya"><button type="submit" class="soft">Use it</button></form>
         <div class="sliders">
           <label for="size">Width</label><input type="range" id="size" min="15" max="70" value="60" data-unit=" mm"><output for="size"></output>
@@ -86,7 +88,7 @@
             <label for="pitch">Row spacing</label><input type="range" id="pitch" min="0.3" max="0.8" step="0.1" value="0.4" data-unit=" mm"><output for="pitch"></output>
           </div>
         </details>
-        <p class="note"><strong>Not printed yet.</strong> The file runs through the U1's own firmware code in a simulator, but no real printer has burned a plate so far. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide.html">guide</a> has every step.</p>
+        <p class="note"><strong>Not printed yet.</strong> The file runs through the U1's own firmware code in a simulator, but no real printer has burned a plate so far. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide">guide</a> has every step.</p>
       </section>
       <div class="bar"><dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl><div><p id="status" class="status" role="status"></p><button type="button" id="download" class="btn" disabled>Download the print file</button></div></div>
     </div>

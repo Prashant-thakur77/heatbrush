@@ -5,7 +5,7 @@ import { PAGES } from "./shell";
 /** Parts of the inner pages that come from saved runs, written into the page at build time. */
 const saved = <T>(name: string) => JSON.parse(readFileSync(new URL(`../../docs/evidence/${name}.json`, import.meta.url), "utf8")) as T;
 const NAMES: Record<string, string> = { pearl: "Girl with a Pearl Earring", dog: "A good dog", wave: "The Great Wave", hare: "Young Hare", mona: "Mona Lisa", vangogh: "Van Gogh", lincoln: "Abraham Lincoln", earth: "Earth from the Moon" };
-const NEXT: Record<string, [art: string, line: string]> = { "burn.html": ["dog", "Burn a picture"], "how.html": ["spool", "See how it works"], "proof.html": ["owl", "See what was checked"], "guide.html": ["head", "Read the guide"], "questions.html": ["hand", "Ask something"], "testers.html": ["snail", "Print the test plate"] };
+const NEXT: Record<string, [art: string, line: string]> = { "burn": ["dog", "Burn a picture"], "how": ["spool", "See how it works"], "proof": ["owl", "See what was checked"], "guide": ["head", "Read the guide"], "questions": ["hand", "Ask something"], "testers": ["snail", "Print the test plate"], "play": ["moth", "Come and play"] };
 
 function pictures(): string {
   const { pictures: all } = saved<{ pictures: { picture: string; plainError: number; correctedError: number; lowerBy: string; brushMinutes: number }[] }>("pictures");
@@ -16,7 +16,8 @@ function pictures(): string {
 const refused = () => `<ol class="refused">${saved<{ brokenFiles: { file: string; reason: string }[] }>("safety").brokenFiles.map((b) => `<li><strong>${b.file[0].toUpperCase()}${b.file.slice(1)}</strong><span>${b.reason}</span></li>`).join("")}</ol>`;
 const rules = () => `<ul class="rules">${Object.values(RULES).map((r) => `<li>${r}</li>`).join("")}</ul>`;
 const shades = () => `<ul class="predicted">${Object.entries(saved<{ predictedDeltaE: Record<string, number> }>("model").predictedDeltaE).map(([v, d]) => `<li><i data-shade="${d}"></i><b>${d}</b><span>${v}</span></li>`).join("")}</ul>`;
-const next = (file: string) => `<nav class="next" aria-label="Next page"><a href="./${file}"><canvas data-art="${NEXT[file][0]}" data-rows="44" aria-hidden="true"></canvas><span class="display">${NEXT[file][1]}</span></a></nav>`;
+const page = (file: string) => PAGES.find((p) => p.file === file)!;
+const next = (file: string) => `<nav class="next" aria-label="Next page" style="--paint:var(${page(file).paint});--on:var(${page(file).on})"><a href="./${file}"><canvas data-art="${NEXT[file][0]}" data-rows="44" aria-hidden="true"></canvas><span class="display">${NEXT[file][1]}</span></a></nav>`;
 
 export const blocks = (html: string): string => html
   .replace("<!--pictures-->", pictures).replace("<!--refused-->", refused).replace("<!--rules-->", rules).replace("<!--shades-->", shades)
