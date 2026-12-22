@@ -1,0 +1,21 @@
+{
+  "activationOverR": 8338,
+  "activationEnergyKJPerMol": 69.3,
+  "largestResidualLn": 0.06,
+  "slowdownFrom340To300": 2.58,
+  "slowdownFrom325To300": 1.84,
+  "rangeCheck": {
+    "195": {
+      "predicted": 0.0,
+      "reported": 9.97
+    },
+    "250": {
+      "predicted": 22.0,
+      "reported": 24.42
+    },
+    "300": {
+      "predicted": 42.0,
+      "reported": 47.72
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "heatbrush",
+  "version": "0.1.0",
+  "description": "Turn an empty Snapmaker U1 head into a wood-burning pen for finished prints.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "heatbrush": "dist/cli/heatbrush.js"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && npm run build:cli",
+    "build:cli": "esbuild src/cli/main.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli/heatbrush.js --banner:js=\"#!/usr/bin/env node\nimport{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "heatbrush": "tsx src/cli/main.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
