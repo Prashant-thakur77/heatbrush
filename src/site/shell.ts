@@ -33,6 +33,7 @@ export const head = (here: string) => `<link rel="icon" href="./icon.svg" type="
 <link rel="preload" href="./fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="${TINT[here] ?? "#0c3a40"}">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
 <meta property="og:type" content="website"><meta property="og:image" content="${SITE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="HeatBrush"><meta name="twitter:card" content="summary_large_image">`;
 

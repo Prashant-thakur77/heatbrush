@@ -78,7 +78,6 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: var(--thumb, 
 canvas[data-art] { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--wood); }
 .draw { animation: draw .65s cubic-bezier(.2, .6, .3, 1); } @keyframes draw { from { --k: 0; mask: repeating-linear-gradient(#000 0 calc(var(--k) * .15em), #0000 0 .15em); } to { --k: 1.02; mask: repeating-linear-gradient(#000 0 calc(var(--k) * .15em), #0000 0 .15em); } }
 .wait { opacity: 0; }
-@view-transition { navigation: auto; }
 /* The next page is burned over this one: the brush runs six rows, there and back. */
 ::view-transition-old(root) { animation: none; } ::view-transition-new(root) { animation: burn-in .82s cubic-bezier(.45, .1, .55, .9) both; mix-blend-mode: normal; }
 .nib { position: fixed; left: 0; top: 0; width: 1px; height: 1px; view-transition-name: nib; pointer-events: none; }
