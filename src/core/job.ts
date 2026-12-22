@@ -6,6 +6,9 @@ import { writeBrushed } from "./block";
 
 export const VERSION = "0.1.0";
 
+/** Settings for a burn in under half an hour: longest side in mm, lighter, in an oval. */
+export const QUICK = { size: 40, slowest: 2 } as const;
+
 export interface Job { print: SlicedPrint; want: Grid; plan: Plan; output: string }
 
 /** Middle of the printed top face. */

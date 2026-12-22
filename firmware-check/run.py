@@ -162,17 +162,19 @@ def brush_moves(lines):
         a, b = lines.index("; brushing"), lines.index("; brushing done")
     except ValueError:
         return None, None
-    x = y = z = f = 0.0
+    x = y = f = 0.0
+    z = 1000.0  # above everything until the first landing
     top = min(float(m) for l in lines[a:b] for m in re.findall(r" Z([\d.]+)", l))
-    out = []
+    out, heights = [], set()
     for l in lines[a:b]:
         if not l.startswith("G1"): continue
         w = {k: float(v) for k, v in re.findall(r"([XYZF])(-?[\d.]+)", l)}
         nx, ny, nz = w.get("X", x), w.get("Y", y), w.get("Z", z)
         f = w.get("F", f)
-        if z == top and nz == top: out.append((x, y, nx, ny, f / 60))
+        if z < top + 0.25 and nz < top + 0.25:  # travel is 0.8 mm up; the test plate brushes at a few heights
+            out.append((x, y, nx, ny, f / 60)); heights.add(z)
         x, y, z = nx, ny, nz
-    return np.array(out), top
+    return np.array(out), sorted(heights)
 
 
 def docked(tracks, seconds):
@@ -215,7 +217,7 @@ def report(path):
     visits = docked(tracks, r["simulatedSeconds"])
     r["dockVisits"] = [f"{t} s: head {h + 1}" for t, h in visits]
 
-    moves, top = brush_moves(lines)
+    moves, heights = brush_moves(lines)
     if moves is None: return r
     # The brush window runs from the first visit to head 4's dock (taken) to the last one (set down).
     dock4 = [t for t, h in visits if h == 3]
@@ -225,7 +227,9 @@ def report(path):
     picked = dock4[0]
     end = dock4[-1]
     t = np.arange(picked, end, 0.01)
-    low = np.abs(HOME[2] + at(tracks["z"], t) - top) < 0.003
+    z = HOME[2] + at(tracks["z"], t)
+    low = np.min([np.abs(z - h) for h in heights], axis=0) < 0.003
+    low &= np.abs(np.gradient(z)) < 0.0005  # level moves only, not the slopes that pass through these heights
     t = t[low]
     a, b = at(tracks["x"], t), at(tracks["y"], t)
     x, y = HOME[0] + (a + b) / 2, HOME[1] + (a - b) / 2
@@ -242,7 +246,7 @@ def report(path):
     whole = (t[w:] - t[:-w]) < 0.305
     path_len = np.array([np.hypot(np.diff(x[i:i + w + 1]), np.diff(y[i:i + w + 1])).sum() for i in np.flatnonzero(whole)[::7]]) / (w * 0.01)
     r["brush"] = {
-        "heightMm": top, "contactMoves": len(moves), "lengthMm": round(float(length.sum())),
+        "heightsMm": heights, "contactMoves": len(moves), "lengthMm": round(float(length.sum())),
         "largestPathErrorMm": round(float(off.max()), 3), "meanPathErrorMm": round(float(off.mean()), 4),
         "largestUnvisitedGapMm": round(float(covered.max()), 3),
         "secondsInContact": round(float(gap.sum() * 0.01), 1), "secondsWritten": round(float((length / moves[:, 4]).sum()), 1),

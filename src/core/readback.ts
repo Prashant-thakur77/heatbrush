@@ -20,7 +20,8 @@ export function strokesFromFile(text: string): WrittenStrokes {
     const w = words(lines[i]);
     const nx = w.X ?? x, ny = w.Y ?? y, nh = w.Z ?? h;
     feed = w.F ?? feed;
-    if (h === topZ && nh === topZ) { out.push(x, y, nx, ny, feed / 60); seconds += Math.hypot(nx - x, ny - y) / (feed / 60); }
+    // The test plate brushes at a few heights, all well below the 0.8 mm travel height.
+    if (h < topZ + 0.25 && nh < topZ + 0.25) { out.push(x, y, nx, ny, feed / 60); seconds += Math.hypot(nx - x, ny - y) / (feed / 60); }
     x = nx; y = ny; h = nh;
   }
   return { data: Float32Array.from(out), count: out.length / 5, temp, topZ, seconds };

@@ -22,6 +22,7 @@
   </div>
   <div class="bench">
     <div class="stage">
+      <p class="badge">Preview, not a photo</p>
       <canvas id="board" width="1000" height="1000" role="img" aria-label="Preview of the burned plate, drawn from the finished print file"></canvas>
       <div id="timeline" class="timeline">
         <button type="button" id="play">Play</button>
@@ -52,6 +53,7 @@
           <label><input class="plan-input" type="radio" name="mode" id="photo" checked><span>Photo</span></label>
           <label><input class="plan-input" type="radio" name="mode" id="line"><span>Line art</span></label>
         </fieldset>
+        <p class="ticks"><label><input class="plan-input" type="checkbox" id="oval" checked> Oval, with bare corners</label></p>
         <details><summary>More picture settings</summary>
           <div class="sliders">
             <label for="left">Left or right</label><input type="range" id="left" min="-60" max="60" value="0" data-unit=" mm"><output for="left"></output>
@@ -75,12 +77,13 @@
           <div class="row"><label for="shape">Shape</label><select id="shape"><option value="plaque">Square plaque</option><option value="coaster">Round coaster</option><option value="tag">Name tag</option><option value="heart">Heart</option></select></div>
           <div class="sliders"><label for="plate-size">Width</label><input type="range" id="plate-size" min="30" max="200" step="5" value="70" data-unit=" mm"><output for="plate-size"></output></div>
           <button type="button" id="stl">Download the plate (STL)</button>
-          <ol class="how"><li>Open it in Snapmaker Orca with the U1 selected.</li><li>Choose a wood PLA. Print it with head 1, 2 or 3.</li><li>Keep head 4 empty, with a clean 0.4 mm nozzle.</li><li>Slice, export the G-code, and add it above.</li></ol>
+          <ol class="how"><li>Open it in Snapmaker Orca with the U1 selected.</li><li>Choose a wood PLA. Print it with head 1, 2 or 3.</li><li>Keep head 4 empty, with a clean 0.4 mm nozzle. Calibrate the head offsets first.</li><li>Slice, export the G-code, and add it above.</li></ol>
         </details>
       </section>
       <section aria-labelledby="s3">
         <h2 id="s3">3. Check and download</h2>
         <dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl>
+        <button type="button" id="quick">Make it quicker: smaller and lighter</button>
         <p id="status" class="status" role="status"></p>
         <button type="button" id="download" class="main" disabled>Download the print file</button>
         <details><summary id="check-title">Safety checks</summary><ul id="checks" class="checks"></ul></details>
@@ -88,6 +91,7 @@
           <div class="sliders">
             <label for="temp">Brush heat</label><input type="range" id="temp" min="240" max="300" step="5" value="300" data-unit=" °C"><output for="temp"></output>
             <label for="slowest">Slowest speed</label><input type="range" id="slowest" min="1" max="5" step="0.5" value="1.5" data-unit=" mm/s"><output for="slowest"></output>
+            <label for="trim">Brush height</label><input type="range" id="trim" min="-0.1" max="0.1" step="0.05" value="0" data-unit=" mm"><output for="trim"></output>
             <label for="pitch">Row spacing</label><input type="range" id="pitch" min="0.3" max="0.8" step="0.1" value="0.4" data-unit=" mm"><output for="pitch"></output>
           </div>
         </details>
@@ -109,7 +113,7 @@
   <div class="two">
     <section aria-labelledby="t1">
       <h2 id="t1">1. Burn the test plate</h2>
-      <ol class="how"><li>Download the plate and slice it for the U1. Keep the long side left to right.</li><li>Add the sliced file. You get it back with seven patches and seven pairs of lines to burn.</li><li>Print it. Keep head 4 empty and clean.</li></ol>
+      <ol class="how"><li>Download the plate and slice it for the U1. Keep the long side left to right.</li><li>Add the sliced file. You get it back with seven patches, seven pairs of lines and five height lines to burn.</li><li>Print it. Keep head 4 empty and clean.</li></ol>
       <button type="button" id="test-stl">Download the test plate (STL)</button>
       <div class="sliders"><label for="test-temp">Brush heat</label><input type="range" id="test-temp" min="240" max="300" step="5" value="300"><output for="test-temp">300 °C</output></div>
       <div id="test-box" class="drop"><label class="button" for="test-file">Choose the sliced test plate</label><input class="hide" type="file" id="test-file" accept=".gcode,.3mf"><span>The file with the brush step downloads right away.</span></div>
@@ -127,9 +131,13 @@
         <p id="verdict" class="verdict"></p>
         <ul id="swatches" class="swatches"></ul>
         <ul id="reading-notes" class="warnings"></ul>
+        <fieldset class="lines"><legend>Look at the five short lines at the bottom of your plate. Which one is dark but leaves no groove?</legend>
+          <label><input type="radio" name="line" value="0.1"> 1</label><label><input type="radio" name="line" value="0.05"> 2</label><label><input type="radio" name="line" value="0"> 3</label><label><input type="radio" name="line" value="-0.05"> 4</label><label><input type="radio" name="line" value="-0.1"> 5</label><label><input type="radio" name="line" value="0" checked> Not sure</label>
+        </fieldset>
         <div class="row"><label for="profile-name">Name this filament</label><input id="profile-name" type="text" maxlength="40" autocomplete="off" placeholder="My wood filament"></div>
         <div class="row"><button type="button" id="use-profile" class="main">Use these shades</button><button type="button" id="save-profile">Save as a file</button></div>
       </div>
+      <p class="ticks"><label class="button" for="load-profile">Use someone else's profile</label><input class="hide" type="file" id="load-profile" accept=".json"></p>
     </section>
   </div>
 </section>

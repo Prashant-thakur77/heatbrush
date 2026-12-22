@@ -18,12 +18,14 @@ export interface PictureSettings {
   /** Boost edges to make up for the wide nozzle */
   sharpen: boolean;
   invert: boolean;
+  /** Leave the corners bare, so the picture sits in an oval */
+  oval: boolean;
   /** Fade to bare wood at the border, mm */
   fade: number;
 }
 
 export const defaultPicture: PictureSettings = {
-  size: 60, cx: 0, cy: 0, brightness: 0, contrast: 0, mode: "photo", localContrast: true, sharpen: true, invert: false, fade: 0,
+  size: 60, cx: 0, cy: 0, brightness: 0, contrast: 0, mode: "photo", localContrast: true, sharpen: true, invert: false, oval: false, fade: 0,
 };
 
 const CELL = 0.2;
@@ -45,6 +47,7 @@ export function toneMap(pic: Picture, s: PictureSettings): Grid {
   if (s.mode === "line") for (let i = 0; i < dark.length; i++) dark[i] = dark[i] > 0.5 ? 1 : 0;
   for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
     let v = Math.min(1, Math.max(0, dark[j * g.w + i]));
+    if (s.oval) v *= Math.min(1, Math.max(0, ((1 - Math.hypot((2 * i) / (g.w - 1) - 1, (2 * j) / (g.h - 1) - 1)) * Math.min(g.w, g.h) * CELL) / 2));
     if (s.fade > 0) v *= Math.min(1, (Math.min(i, j, g.w - 1 - i, g.h - 1 - j) * CELL) / s.fade);
     g.data[j * g.w + i] = v;
   }

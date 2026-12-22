@@ -26,6 +26,7 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
     BLOCK_START,
     `; HeatBrush ${version}. Head ${B + 1} must be EMPTY and CLEAN. Stay with the printer and ventilate the room.`,
     `; brush ${b.temp} C, rows ${b.pitch} mm, ${b.slowest}-${b.fastest} mm/s, about ${Math.ceil(plan.brushSeconds / 60)} min of brushing`,
+    `; brush height ${mm(b.trim)} mm from the top face`,
     `; shades are predicted from ${b.profile.measured ? "a measured test plate" : "published data"}`,
     "G90",
     `G1 Z${mm(high)} F600`,
@@ -42,12 +43,13 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
     "; brushing",
   ];
   let done = 0, told = -1;
-  for (const run of plan.runs) {
+  plan.runs.forEach((run, r) => {
+    const contact = topZ + (plan.heights?.[r] ?? b.trim);
     const first = run[0];
     const l = Math.hypot(first.x2 - first.x1, first.y2 - first.y1) || 1;
     // Come down on a slope so the nozzle never stands still on the wood.
     const sx = first.x1 - ((first.x2 - first.x1) / l) * HOP, sy = first.y1 - ((first.y2 - first.y1) / l) * HOP;
-    out.push(`G1 X${mm(sx)} Y${mm(sy)} F12000`, `G1 X${mm(first.x1)} Y${mm(first.y1)} Z${mm(topZ)} F1200`);
+    out.push(`G1 X${mm(sx)} Y${mm(sy)} F12000`, `G1 X${mm(first.x1)} Y${mm(first.y1)} Z${mm(contact)} F1200`);
     let lastFeed = "";
     for (const m of run) {
       const f = feed(m.speed);
@@ -60,7 +62,7 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
     const end = run[run.length - 1];
     const k = Math.hypot(end.x2 - end.x1, end.y2 - end.y1) || 1;
     out.push(`G1 X${mm(end.x2 + ((end.x2 - end.x1) / k) * HOP)} Y${mm(end.y2 + ((end.y2 - end.y1) / k) * HOP)} Z${mm(hop)} F1200`);
-  }
+  });
   out.push(
     "; brushing done",
     `G1 Z${mm(high)} F600`,

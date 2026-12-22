@@ -5,6 +5,10 @@
   "averageDrop": "22%",
   "smallestDrop": "11%",
   "largestDrop": "33%",
+  "quickMinutes": {
+    "shortest": 6.6,
+    "longest": 23
+  },
   "pictures": [
     {
       "picture": "dog",

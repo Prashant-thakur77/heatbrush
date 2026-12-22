@@ -12,6 +12,8 @@ export interface SavedProfile {
   name: string;
   temp: number;
   pitch: number;
+  /** Best brush height found on the test plate, mm */
+  trim?: number;
   bare: RGB;
   points: { speed: number; deltaE: number; rgb: RGB }[];
 }
@@ -100,8 +102,8 @@ function read(photo: Picture, map: (x: number, y: number) => Point): { bare: RGB
 
 const fromLin = (c: number) => { c = Math.min(1, Math.max(0, c)); return Math.round(255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)); };
 
-export function toProfile(r: Reading, name: string, temp: number, pitch: number): SavedProfile {
-  return { kind: "heatbrush-profile", name, temp, pitch, bare: r.bare, points: r.patches.map(({ speed, deltaE: d, rgb }) => ({ speed, deltaE: Math.round(d * 10) / 10, rgb })) };
+export function toProfile(r: Reading, name: string, temp: number, pitch: number, trim = 0): SavedProfile {
+  return { kind: "heatbrush-profile", name, temp, pitch, trim, bare: r.bare, points: r.patches.map(({ speed, deltaE: d, rgb }) => ({ speed, deltaE: Math.round(d * 10) / 10, rgb })) };
 }
 
 /** Turns a saved profile into the curve the planner uses. */

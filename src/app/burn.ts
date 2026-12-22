@@ -4,6 +4,7 @@ import { $, calm, fileBox, minutes, readPictureFile, save } from "./dom";
 import { profile, samplePlate } from "./state";
 import { sliceText } from "../core/threemf";
 import { plateStl, type Shape } from "../core/plate";
+import { QUICK } from "../core/job";
 import type { Picture } from "../core/image";
 import type { BurnResult, PlateInfo } from "./worker";
 
@@ -46,8 +47,8 @@ async function run(): Promise<void> {
   try {
     const r = await ask("burn", {
       picture,
-      look: { size: num("size"), cx: num("left"), cy: num("up"), brightness: num("brightness"), contrast: num("contrast"), mode: on("line") ? "line" : "photo", localContrast: on("even"), sharpen: on("sharpen"), invert: on("invert"), fade: on("fade") ? 4 : 0 },
-      brush: { temp: num("temp"), slowest: num("slowest"), pitch: num("pitch") },
+      look: { size: num("size"), cx: num("left"), cy: num("up"), brightness: num("brightness"), contrast: num("contrast"), mode: on("line") ? "line" : "photo", localContrast: on("even"), sharpen: on("sharpen"), invert: on("invert"), oval: on("oval"), fade: on("fade") ? 4 : 0 },
+      brush: { temp: num("temp"), slowest: num("slowest"), pitch: num("pitch"), trim: num("trim") },
       profile: profile.saved,
     });
     if (mine !== asked) return;
@@ -140,8 +141,8 @@ export function setPicture(p: Picture, name: string, mode: "photo" | "line" | "d
     const size = $<HTMLInputElement>("size");
     size.value = size.max;
     label(size);
-    $<HTMLInputElement>("even").checked = $<HTMLInputElement>("sharpen").checked = false;
-  } else if (drawing) $<HTMLInputElement>("even").checked = $<HTMLInputElement>("sharpen").checked = true;
+    for (const id of ["even", "sharpen", "oval"]) $<HTMLInputElement>(id).checked = false;
+  } else if (drawing) for (const id of ["even", "sharpen", "oval"]) $<HTMLInputElement>(id).checked = true;
   drawing = mode === "drawing";
   for (const b of document.querySelectorAll<HTMLButtonElement>("#samples button")) b.setAttribute("aria-pressed", String(b.dataset.name === name));
   replan(0);
@@ -158,7 +159,7 @@ async function takePlate(load: () => Promise<PlateInfo>, name: string): Promise<
     plateName = name;
     const size = $<HTMLInputElement>("size");
     size.max = String(Math.max(20, Math.floor(Math.max(plate.width, plate.height))));
-    size.value = String(Math.min(60, Math.round(Math.min(plate.width, plate.height) - 8)));
+    size.value = String(Math.min(50, Math.round(Math.min(plate.width, plate.height) - 8)));
     label(size);
     replan(0);
   } catch (e) { say((e as Error).message, "bad"); }
@@ -177,6 +178,8 @@ function textPicture(text: string): Picture {
   g.fillText(text, c.width / 2, 150);
   return g.getImageData(0, 0, c.width, c.height);
 }
+
+const set = (id: string, value: number) => { const i = $<HTMLInputElement>(id); i.value = String(value); label(i); };
 
 function label(input: HTMLInputElement): void {
   const o = document.querySelector<HTMLOutputElement>(`output[for="${input.id}"]`);
@@ -214,6 +217,15 @@ export function startBurn(): void {
   for (const r of document.querySelectorAll<HTMLInputElement>("input[name=view]")) r.addEventListener("change", () => { view = r.value as View; stop(); if (view !== "burned") seek.value = "1000"; draw(); });
   $("download").addEventListener("click", () => { if (result?.safety.safe) save(result.output, `${pictureName}-heatbrush.gcode`); });
   $("forget").addEventListener("click", () => profile.set());
+  $("quick").addEventListener("click", () => {
+    set("size", picture ? QUICK.size * Math.min(1, picture.width / picture.height) : QUICK.size);
+    set("slowest", QUICK.slowest);
+    $<HTMLInputElement>("oval").checked = true;
+    replan(0);
+  });
+  const useTrim = () => set("trim", profile.saved?.trim ?? 0);
+  useTrim();
+  profile.watch(useTrim);
   profile.watch(() => { facts(); replan(0); });
   void (async () => {
     await takePlate(samplePlate, "Sample plaque");

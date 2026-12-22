@@ -6,7 +6,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
-import { burn } from "../src/core/job";
+import { burn, QUICK, VERSION } from "../src/core/job";
 import { readSliced } from "../src/core/gcode";
 import { checkFile } from "../src/core/safety";
 import { rmsError, shadesFrom } from "../src/core/render";
@@ -19,6 +19,7 @@ import { broken } from "./broken-files";
 const root = new URL("..", import.meta.url).pathname;
 const dir = `${root}docs/evidence/`;
 mkdirSync(dir, { recursive: true });
+mkdirSync(`${root}samples/ready`, { recursive: true });
 mkdirSync(`${root}out`, { recursive: true });
 const round = (v: number, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const save = (name: string, data: unknown) => writeFileSync(`${dir}${name}.json`, JSON.stringify(data, null, 2) + "\n");
@@ -39,12 +40,19 @@ const pictures = readdirSync(`${root}samples`).filter((f) => f.endsWith(".jpg"))
   if (file === "pearl.jpg") writeFileSync(`${root}out/pearl.gcode`, corrected.job.output);
   return { picture: file.replace(".jpg", ""), widthMm: size, plainError: plain.error, correctedError: corrected.error, lowerBy: `${Math.round((1 - corrected.error / plain.error) * 100)}%`, brushMinutes: round(corrected.job.plan.brushSeconds / 60, 1), metres: round(corrected.job.plan.contactMm / 1000, 1), safe: r.safe };
 });
+const quick = readdirSync(`${root}samples`).filter((f) => f.endsWith(".jpg")).map((file) => {
+  const pic = readPicture(`${root}samples/${file}`);
+  const job = burn(pic, plate, { size: QUICK.size * Math.min(1, pic.width / pic.height), oval: true }, { slowest: QUICK.slowest });
+  if (file === "pearl.jpg") writeFileSync(`${root}samples/ready/quick-portrait.gcode`, job.output);
+  return job.plan.brushSeconds / 60;
+});
 const drop = pictures.map((p) => 1 - p.correctedError / p.plainError);
 save("pictures", {
   what: "Colour error (RMS Delta E) between the wanted picture and the one predicted from the written file. Simulated with the published heat data, not printed.",
   baseline: "Plain mapping: each point gets the speed a large flat patch of its shade would need.",
   betterOn: `${drop.filter((d) => d > 0).length} of ${pictures.length}`, averageDrop: `${Math.round((drop.reduce((a, b) => a + b) / drop.length) * 100)}%`,
-  smallestDrop: `${Math.round(Math.min(...drop) * 100)}%`, largestDrop: `${Math.round(Math.max(...drop) * 100)}%`, pictures,
+  smallestDrop: `${Math.round(Math.min(...drop) * 100)}%`, largestDrop: `${Math.round(Math.max(...drop) * 100)}%`,
+  quickMinutes: { shortest: round(Math.min(...quick), 1), longest: round(Math.max(...quick), 1) }, pictures,
 });
 
 // 2. Safety check: every good file passes, every broken one is refused
@@ -56,7 +64,7 @@ save("safety", { goodFilesPassed: `${pictures.filter((p) => p.safe).length} of $
 const reach = (v: number) => round(P.shade((rate(300) * overlapGain(0.4)) / v) * P.maxDeltaE, 1);
 const testSliced = readFileSync(`${root}tests/fixtures/test-plate.gcode`, "utf8");
 const testPlan = planTestPlate(readSliced(testSliced));
-writeFileSync(`${root}out/test-plate.gcode`, writeBrushed(readSliced(testSliced), testPlan, "evidence"));
+writeFileSync(`${root}samples/ready/test-plate.gcode`, writeBrushed(readSliced(testSliced), testPlan, VERSION));
 save("model", {
   what: "What the published data predicts for a U1 head at 300 C with rows 0.4 mm apart. A prediction, not a measurement.",
   heatRateAt300ComparedWith340: round(rate(300)), overlapGain: round(overlapGain(0.4)), together: round(rate(300) * overlapGain(0.4)),
@@ -71,10 +79,10 @@ if (process.argv.includes("--firmware")) {
   writeFileSync(`${root}out/too-hot.gcode`, good.replace(/^(M10[49]) S300 T3 A0/gm, "$1 S320 T3 A0"));
   writeFileSync(`${root}out/off-bed.gcode`, [...lines.slice(0, lines.indexOf("; brushing") + 1), "G1 X290 Y140 F6000", ...lines.slice(lines.indexOf("; brushing") + 1)].join("\n"));
   const run = async (name: string, version: string) => {
-    const { stdout } = await promisify(execFile)(`${root}scripts/firmware.sh`, [`${root}out/${name}.gcode`, version]).catch((e: { stdout: string }) => e);
+    const { stdout } = await promisify(execFile)(`${root}scripts/firmware.sh`, [`${root}${name}.gcode`, version]).catch((e: { stdout: string }) => e);
     return JSON.parse(stdout) as object;
   };
-  const jobs = [["pearl", "2.2.0"], ["pearl", "2.1.0"], ["test-plate", "2.2.0"], ["too-hot", "2.2.0"], ["off-bed", "2.2.0"]] as const;
+  const jobs = [["out/pearl", "2.2.0"], ["out/pearl", "2.1.0"], ["samples/ready/test-plate", "2.2.0"], ["samples/ready/quick-portrait", "2.2.0"], ["out/too-hot", "2.2.0"], ["out/off-bed", "2.2.0"]] as const;
   const results: object[] = [];
   // Two at a time: each run needs about 1 GB of memory.
   for (let i = 0; i < jobs.length; i += 2) results.push(...(await Promise.all(jobs.slice(i, i + 2).map(([n, v]) => run(n, v)))));

@@ -19,6 +19,8 @@ export const SLOWEST_ALLOWED = 1;
 const SLOWEST_TRAVEL = 10;
 /** With less acceleration than this, short strokes never reach their speed. mm/s2 */
 const LEAST_ACCEL = 500;
+/** Deepest and highest the brush may run compared with the top face, mm */
+const DEEPEST = 0.1, HIGHEST = 0.15;
 /** Longest total time the middle of the nozzle may spend inside any 1 mm square, s. Good plans stay under 5. */
 const LONGEST_STAY = 8;
 
@@ -29,7 +31,7 @@ const RULES: Record<string, string> = {
   temp: "No head goes above 300 °C",
   hot: "The brush is hot before it touches",
   surface: "The brush stays on the printed top face",
-  height: "The brush never goes below the top face",
+  height: "The brush never goes more than 0.1 mm into the top face",
   clear: "Travel moves clear the print",
   still: "The brush never stops or lingers on the wood",
   slow: "The brush never goes slower than 1 mm/s",
@@ -50,9 +52,10 @@ export function checkFile(text: string, original?: string): SafetyReport {
   const fail = (id: string, detail: string, line?: number) => { if (!bad.has(id)) bad.set(id, { detail, line: line === undefined ? undefined : line + 1 }); };
   const starts = lines.flatMap((l, i) => (l === BLOCK_START ? [i] : []));
   const ends = lines.flatMap((l, i) => (l === BLOCK_END ? [i] : []));
-  /** When the file cannot be read to the end, only the rules that failed are listed. */
+  /** When the file cannot be read to the end, only the rules that failed are listed.
+   * "Unchanged" needs the sliced file to compare with. */
   const done = (seconds?: number, mm = 0): SafetyReport => {
-    const findings = Object.entries(RULES).filter(([id]) => seconds !== undefined || bad.has(id)).map(([id, rule]) => ({ id, rule, ok: !bad.has(id), detail: bad.get(id)?.detail ?? "", line: bad.get(id)?.line }));
+    const findings = Object.entries(RULES).filter(([id]) => bad.has(id) || (seconds !== undefined && (id !== "original" || original !== undefined))).map(([id, rule]) => ({ id, rule, ok: !bad.has(id), detail: bad.get(id)?.detail ?? "", line: bad.get(id)?.line }));
     return { safe: bad.size === 0, findings, brushSeconds: seconds ?? 0, contactMm: mm };
   };
   if (starts.length !== 1 || ends.length !== 1 || ends[0] < starts[0]) {
@@ -104,8 +107,8 @@ export function checkFile(text: string, original?: string): SafetyReport {
       if (atWipe && !("X" in w && "Y" in w && !("Z" in w) && h >= high)) fail("clear", "The head must leave the wipe station with one level move, well above the print.", i);
       const [lx, ly] = [U1.travel.x, U1.travel.y];
       if (nx < lx[0] || nx > lx[1] || ny < ly[0] || ny > ly[1] || nh > U1.maxZ) fail("reach", `X${nx} Y${ny} Z${nh} is outside the machine's reach.`, i);
-      if (nh < topZ - 0.001 || (head !== BRUSH_HEAD && nh < s.z - 0.001)) fail("height", `A move goes to ${nh} mm. The top face is at ${topZ} mm.`, i);
-      const onWood = head === BRUSH_HEAD && h < topZ + 0.05 && nh < topZ + 0.05;
+      if (nh < topZ - (head === BRUSH_HEAD ? DEEPEST : 0) - 0.001 || (head !== BRUSH_HEAD && nh < s.z - 0.001)) fail("height", `A move goes to ${nh} mm. The top face is at ${topZ} mm.`, i);
+      const onWood = head === BRUSH_HEAD && h < topZ + HIGHEST && nh < topZ + HIGHEST;
       if (!onWood && speed < SLOWEST_TRAVEL - 1e-6) fail("slow", `A travel move runs at ${speed.toFixed(2)} mm/s.`, i);
       if (head !== BRUSH_HEAD) {
         if (flat > 0.01 && Math.min(h, nh) < low) fail("clear", "The print head crosses the finished face too low.", i);
@@ -132,7 +135,7 @@ export function checkFile(text: string, original?: string): SafetyReport {
           else if (flat < 0.3) fail("still", "The brush comes straight down or up on one spot.", i);
           else if (flat > 3) fail("clear", "A long travel move runs too close to the surface.", i);
           else if (!onTop(down ? nx : x, down ? ny : y)) fail("surface", `The brush comes down or lifts off beside the top face, near X${nx} Y${ny}.`, i);
-          if (Math.min(h, nh) > topZ + 0.05) fail("clear", "The brush hovers just above the wood.", i);
+          if (Math.min(h, nh) > topZ + HIGHEST) fail("clear", "The brush hovers just above the wood.", i);
         }
       }
       x = nx; y = ny; h = nh; atWipe = false;

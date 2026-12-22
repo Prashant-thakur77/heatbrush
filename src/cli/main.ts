@@ -3,14 +3,14 @@ import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { PNG } from "pngjs";
 import { sliceText } from "../core/threemf";
-import { burn, VERSION } from "../core/job";
+import { burn, QUICK, VERSION } from "../core/job";
 import { checkFile } from "../core/safety";
 import { readSliced } from "../core/gcode";
 import { planTestPlate } from "../core/testplate";
 import { writeBrushed } from "../core/block";
 import { plateStl, SHAPES, type Shape } from "../core/plate";
 import { shadesFrom } from "../core/render";
-import { loadProfile } from "../core/calibrate";
+import { loadProfile, type SavedProfile } from "../core/calibrate";
 import { publishedProfile } from "../core/heat";
 import { readPicture } from "./files";
 
@@ -22,9 +22,12 @@ const HELP = `heatbrush ${VERSION}  Burn a picture into a wood PLA print with an
       --temp 300       brush temperature, 200 to 300 C
       --slowest 1.5    slowest speed, mm/s (slower is darker)
       --pitch 0.4      row spacing, mm
+      --oval           keep the corners bare
+      --height 0       brush height from the top face, -0.1 to 0.1 mm
+      --quick          smaller, lighter and in an oval: under half an hour
       --profile f.json use your own measured shades
       --preview f.png  save the predicted picture
-  heatbrush check <file.gcode>                           is this file safe to print?
+  heatbrush check <file.gcode> [sliced.gcode]            is this file safe to print?
   heatbrush plate <${SHAPES.join("|")}> -o plate.stl     make a plate to slice (--size 70)
   heatbrush test-plate <sliced.gcode> -o out.gcode       add the seven test patches
 
@@ -37,7 +40,7 @@ function main(): number {
     allowPositionals: true,
     options: {
       out: { type: "string", short: "o" }, size: { type: "string" }, mode: { type: "string" }, temp: { type: "string" }, slowest: { type: "string" },
-      pitch: { type: "string" }, profile: { type: "string" }, preview: { type: "string" }, help: { type: "boolean", short: "h" },
+      pitch: { type: "string" }, profile: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, quick: { type: "boolean" }, help: { type: "boolean", short: "h" },
     },
   });
   const num = (s: string | undefined, fallback: number) => { const n = s === undefined ? fallback : Number(s); if (!Number.isFinite(n)) throw new Error(`“${s}” is not a number.`); return n; };
@@ -56,8 +59,10 @@ function main(): number {
     need(2, "Give a picture and a sliced file.");
     if (v.mode && v.mode !== "photo" && v.mode !== "line") throw new Error("Mode is photo or line.");
     const source = readGcode(rest[1]);
-    const profile = v.profile ? loadProfile(JSON.parse(readFileSync(v.profile, "utf8"))) : publishedProfile;
-    const job = burn(readPicture(rest[0]), source, { size: num(v.size, 60), mode: (v.mode as "photo" | "line") ?? "photo" }, { temp: num(v.temp, 300), slowest: num(v.slowest, 1.5), pitch: num(v.pitch, 0.4), profile });
+    const saved = v.profile ? (JSON.parse(readFileSync(v.profile, "utf8")) as SavedProfile) : undefined;
+    const profile = saved ? loadProfile(saved) : publishedProfile;
+    const picture = readPicture(rest[0]);
+    const job = burn(picture, source, { size: num(v.size, v.quick ? QUICK.size * Math.min(1, picture.width / picture.height) : 60), oval: v.oval ?? v.quick ?? false, mode: (v.mode as "photo" | "line") ?? "photo" }, { temp: num(v.temp, 300), slowest: num(v.slowest, v.quick ? QUICK.slowest : 1.5), trim: num(v.height, profile === publishedProfile ? 0 : saved?.trim ?? 0), pitch: num(v.pitch, 0.4), profile });
     for (const w of job.print.warnings) console.error(`Note: ${w}`);
     if (v.preview) {
       const g = shadesFrom(job.plan.runs.flat(), job.want, job.plan.settings.temp, profile);
@@ -69,9 +74,10 @@ function main(): number {
   }
   if (command === "check") {
     need(1, "Give a file to check.");
-    const r = checkFile(readGcode(rest[0]));
+    const r = checkFile(readGcode(rest[0]), rest[1] ? readGcode(rest[1]) : undefined);
     for (const f of r.findings) console.log(`${f.ok ? "ok  " : "FAIL"} ${f.rule}${f.ok ? "" : `: ${f.detail}${f.line ? ` (line ${f.line})` : ""}`}`);
     console.log(r.safe ? `${basename(rest[0])} passed.` : `${basename(rest[0])} is not safe to print.`);
+    if (!rest[1]) console.log("Not checked: whether the sliced part was changed. Add the sliced file to check that too.");
     return r.safe ? 0 : 1;
   }
   if (command === "plate") {

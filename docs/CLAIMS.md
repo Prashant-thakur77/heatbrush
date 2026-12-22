@@ -14,6 +14,8 @@
 | Portrait: error after correction, Delta E | `2.62` | `pictures.pictures.5.correctedError` |
 | Quickest picture, minutes | `26.6` | `pictures.pictures.7.brushMinutes` |
 | Slowest picture, minutes | `90.2` | `pictures.pictures.1.brushMinutes` |
+| Quick mode: quickest picture, minutes | `6.6` | `pictures.quickMinutes.shortest` |
+| Quick mode: slowest picture, minutes | `23` | `pictures.quickMinutes.longest` |
 | Good files the safety check passes | `8 of 8` | `safety.goodFilesPassed` |
 | Broken files the safety check refuses | `34 of 34` | `safety.brokenFilesRefused` |
 | Brush moves found in the firmware's motor steps | `16728` | `firmware.runs.0.brush.contactMoves` |
@@ -23,6 +25,7 @@
 | Lowest nozzle height while brushing, mm | `3.05` | `firmware.runs.0.brush.lowestHeightMm` |
 | Same file on firmware 2.1.0: brush moves | `16728` | `firmware.runs.1.brush.contactMoves` |
 | Test plate: largest path distance, mm | `0.027` | `firmware.runs.2.brush.largestPathErrorMm` |
+| Quick portrait: brush moves in the motor steps | `5952` | `firmware.runs.3.brush.contactMoves` |
 | Heat rate at 300 °C compared with 340 °C | `0.39` | `model.heatRateAt300ComparedWith340` |
 | Heat gain from overlapping rows | `2.55` | `model.overlapGain` |
 | Both together | `0.99` | `model.together` |
@@ -30,7 +33,7 @@
 | Predicted colour change at 1.5 mm/s, Delta E | `41` | `model.predictedDeltaE.1~5 mm/s` |
 | Predicted colour change at 5 mm/s, Delta E | `6.6` | `model.predictedDeltaE.5 mm/s` |
 | Darkest colour in the published photos, Delta E | `45.2` | `model.darkestPublishedColourDeltaE` |
-| Test plate brush time, minutes | `8.9` | `model.testPlateBrushMinutes` |
+| Test plate brush time, minutes | `9.7` | `model.testPlateBrushMinutes` |
 | Range check at 195 °C: predicted | `0` | `model.fit.rangeCheck.195.predicted` |
 | Range check at 195 °C: reported | `9.97` | `model.fit.rangeCheck.195.reported` |
 | Range check at 250 °C: predicted | `22` | `model.fit.rangeCheck.250.predicted` |
@@ -40,4 +43,4 @@
 
 ## Settings and machine facts
 
-These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The lab data covers 195 to 340 °C.
+These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C.

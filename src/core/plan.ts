@@ -10,13 +10,15 @@ export interface BrushSettings {
   fastest: number;
   /** Gap kept from the edge of the top face, mm */
   inset: number;
+  /** Brush height compared with the printed top face, mm. Below 0 presses in a little. */
+  trim: number;
   /** Allow for heat from neighbouring rows. Off = the plain mapping, used as the baseline. */
   correct: boolean;
   profile: Profile;
 }
 
 export const defaultBrush: BrushSettings = {
-  temp: 300, pitch: 0.4, slowest: 1.5, fastest: 40, inset: 1, correct: true, profile: publishedProfile,
+  temp: 300, pitch: 0.4, slowest: 1.5, fastest: 40, inset: 1, trim: 0, correct: true, profile: publishedProfile,
 };
 
 /** One straight brush move in contact with the surface. */
@@ -26,6 +28,8 @@ export type Run = Stroke[];
 
 export interface Plan {
   runs: Run[];
+  /** Height of each run compared with the top face, mm. Left out when all runs use the trim. */
+  heights?: number[];
   settings: BrushSettings;
   /** Darkest shade this setup can reach, 0-1 */
   darkest: number;
@@ -38,6 +42,10 @@ const DX = 0.2;
 const SKIP = 6;
 const BLANK = 0.03;
 
+/** Furthest the brush height may be moved, up or down, mm */
+export const MOST_TRIM = 0.1;
+export function checkTrim(trim: number): void { if (!(Math.abs(trim) <= MOST_TRIM + 1e-9)) throw new Error("Brush height can move by at most 0.1 mm."); }
+
 export const darkestShade = (b: BrushSettings) => b.profile.shade((rate(b.temp) * overlapGain(b.pitch)) / b.slowest);
 
 /** Works out a speed for every point so the finished shades match the wanted ones. */
@@ -45,6 +53,7 @@ export function planBrush(want: Grid, top: Grid, b: BrushSettings): Plan {
   if (!(b.temp >= 200 && b.temp <= 300)) throw new Error("Brush temperature must be 200 to 300 °C.");
   if (!(b.slowest >= 1 && b.slowest < b.fastest && b.fastest <= 60)) throw new Error("Brush speeds must be between 1 and 60 mm/s, slowest first.");
   if (!(b.pitch >= 0.3 && b.pitch <= 0.8)) throw new Error("Row spacing must be 0.3 to 0.8 mm.");
+  checkTrim(b.trim);
   if (!(b.inset >= 0.5)) throw new Error("The brush must keep at least 0.5 mm from the edge.");
   const edge = distanceTo(top, (v) => v === 0);
   const safe: Grid = { ...top, data: edge.map((d) => (d >= b.inset + top.cell ? 1 : 0)) };

@@ -27,13 +27,15 @@ The reheating data was taken at 340 °C. A U1 head stops at 300 °C, where wood 
 | 5 mm/s | 6.6 |
 
 **Limits.**
+- The link between temperature and shade comes from a study of plastic being printed at different temperatures. HeatBrush uses it for wood that is printed first and heated again from above. That step is an assumption.
+- The model assumes the nozzle touches the wood. Head 4 a little too high would leave no mark, and a little too low would leave a groove. The test plate has five lines at five heights to find the right one.
 - The darkest colour in the published photos is 45.2. Anything darker is an estimate.
 - The model misses slow, gentle browning during normal printing: at 195 °C it predicts 0 where the study reports 9.97. It is closer at 250 °C (22 against 24.42) and at 300 °C (42 against 47.72).
 - The reheating data comes from upright walls. HeatBrush works on flat top faces.
 
 ## 3. Does the firmware accept the file and move as planned?
 
-The print file runs through Snapmaker's published firmware source, versions 2.1.0 and 2.2.0. The motor steps it produces are turned back into nozzle positions and compared with the plan.
+The printed layers and the brush step run through Snapmaker's published firmware source, versions 2.1.0 and 2.2.0. The motor steps it produces are turned back into nozzle positions and compared with the plan.
 
 | Check | Result |
 |---|---|
@@ -45,6 +47,8 @@ The print file runs through Snapmaker's published firmware source, versions 2.1.
 | Head changes | one out, one back |
 
 Two bad files were sent as a control. The firmware stopped both: one asked for too much heat, one went past the bed.
+
+The start sequence is replaced with a stand-in, and unloading the filament at the end is skipped. Both need real sensors.
 
 **Not covered:** real temperatures, sensors, the dock catching a head, and anything about plastic. See [firmware-check.md](firmware-check.md).
 
@@ -58,6 +62,7 @@ The first version was too trusting. In a planned attack on it, commands written 
 
 - The first correction method improved pictures by only a few percent and left ripples. Solving for all speeds at once fixed both.
 - Photos of the test plate taken in dim light made every shade look weaker. Bare wood in the photo is now used as the reference.
+- The brush needs its own height setting. Without one, a small error in head 4 would ruin the picture. That was missing at first.
 - The print head could cross the finished picture too low on its way home. That is now a rule of its own.
 
 ## Run it yourself

@@ -50,14 +50,14 @@ await step("a broken picture is refused with a reason", async () => { await page
 async function plates(): Promise<void> {
 const page = await visitor();
 await page.goto(url); await ready(page);
-await step("your own sliced file", async () => { await page.setInputFiles("#plate-file", "tests/fixtures/coaster-90-ironed.gcode"); await page.waitForTimeout(400); await ready(page); expect((await text(page, "#plate-name")).includes("coaster-90"), "name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/coaster.png" }); });
+await step("your own sliced file", async () => { await page.setInputFiles("#plate-file", "tests/fixtures/coaster-90-ironed.gcode"); await page.locator("#plate-name", { hasText: "coaster-90" }).waitFor(); await ready(page); expect((await text(page, "#plate-name")).includes("coaster-90"), "name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/coaster.png" }); });
 await step("a file for another printer is refused with a reason", async () => { await page.setInputFiles("#plate-file", { name: "a.gcode", mimeType: "text/plain", buffer: Buffer.from(plaque.replaceAll("Snapmaker U1", "Other")) }); await page.getByText("not a Snapmaker U1 file").waitFor(); });
 await step("burn by hand, then make a file from it", async () => {
   await page.getByRole("link", { name: "Try it by hand" }).click();
   await page.waitForTimeout(500);
   const b = (await page.locator("#hand-board").boundingBox())!;
   await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.5); await page.mouse.down();
-  for (let i = 0; i <= 40; i++) { await page.mouse.move(b.x + b.width * (0.3 + i * 0.01), b.y + b.height * (0.5 + 0.14 * Math.sin(i / 5))); await page.waitForTimeout(25); }
+  for (let i = 0; i <= 40; i++) { await page.mouse.move(b.x + b.width * (0.3 + i * 0.01), b.y + b.height * (0.5 + 0.14 * Math.sin(i / 5))); await page.waitForTimeout(45); }
   await page.mouse.up(); await page.screenshot({ path: "out/app/hand.png" });
   await page.click("#hand-use"); await page.waitForTimeout(300); await ready(page); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/hand-file.png" });
   expect((await text(page, "#plate-name")).includes("coaster-90"), "the hand page replaced the loaded file");
