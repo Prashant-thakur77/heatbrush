@@ -82,22 +82,27 @@ const hero = (() => {
 // Slow and fast: the head burns bands across bare wood at the speed you set.
 const slow = (() => {
   const input = $<HTMLInputElement>("v"), FAST = 60, HALF = 27, ROWS = 7, BAND = 4.2;
-  let band = 0, row = 0, x = -HALF, fresh = true; const spot: Head = { x, y: 0, up: 0, hot: 1 };
+  let band = 0, row = 0, x = -HALF, fresh = true, redo = true; const spot: Head = { x, y: 0, up: 0, hot: 1 };
   const speed = () => Math.exp((Number(input.value) / 100) * Math.log(40));
   const say = () => {
     const v = speed(), s = publishedProfile.shade(addUp(v)); $("v-out").textContent = v < 10 ? v.toFixed(1) : String(Math.round(v));
     $("v-say").textContent = s > 0.85 ? "Nearly black. As slow as the brush may go is 1." : s > 0.45 ? "A deep brown, for hair and shadows." : s > 0.15 ? "Light brown, for skin and sky." : s > 0.03 ? "A faint tan." : "Too fast to leave much of a mark.";
     input.setAttribute("aria-valuetext", `${v.toFixed(1)} millimetres per second`);
   };
-  input.addEventListener("input", say);
+  input.addEventListener("input", () => { redo = true; say(); });
   const y = () => 30 - band * BAND - row * 0.4;
   return {
     pose: () => pose("slow", { lean: 26, turn: 8, size: 0.64 }),
-    enter: () => { say(); },
+    enter: () => { redo = true; say(); },
     frame: (_, dt) => {
       const b = board("slow");
       if (fresh) { b.clear(); fresh = false; [1, 1.5, 2.5, 5, 12].forEach((v, n) => { for (let r = 0; r < ROWS; r++) { const q = 30 - n * BAND - r * 0.4; addDose(b.dose, [{ x1: -HALF, x2: HALF, y1: q, y2: q, speed: v }], 300); } }); band = 5; }
-      if (calm()) { if (b.dose.data.some((v) => v > 0)) return false; for (let n = 0; n < 7; n++) for (let r = 0; r < ROWS; r++) addDose(b.dose, [{ x1: -HALF, x2: HALF, y1: 30 - n * 9 - r * 0.4, y2: 30 - n * 9 - r * 0.4, speed: [1, 1.5, 3, 5, 10, 20, 40][n] }], 300); b.paint(); return true; }
+      if (calm()) {
+        // No racing nozzle: a scale of finished stripes, and a wide one below at the chosen speed.
+        if (!redo) return false; redo = false; b.clear();
+        [1, 1.5, 2.5, 5, 12, speed(), speed(), speed()].forEach((v, n) => { for (let r = 0; r < ROWS; r++) { const q = 30 - n * BAND - (n > 4 ? 8 - (n - 5) * (BAND - ROWS * 0.4) : 0) - r * 0.4; addDose(b.dose, [{ x1: -HALF, x2: HALF, y1: q, y2: q, speed: v }], 300); } });
+        b.paint(); return true;
+      }
       let left = (speed() * FAST * Math.min(dt, 50)) / 1000;
       while (left > 0) {
         const to = row % 2 ? -HALF : HALF, d = Math.min(left, Math.abs(to - x)), nx = x + Math.sign(to - x) * d;
