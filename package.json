@@ -4,6 +4,7 @@
   "description": "Turn an empty Snapmaker U1 head into a wood-burning pen for finished prints.",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "bin": {
     "heatbrush": "dist/cli/heatbrush.js"
   },

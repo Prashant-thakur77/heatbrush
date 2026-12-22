@@ -105,3 +105,7 @@ npm run evidence -- --firmware    # all evidence, needs Docker
 ```
 
 Ideas that need a printer: shades on different wood filaments, a smaller nozzle for finer detail, and a faster brush for large plates.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and share it.
