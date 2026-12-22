@@ -1,42 +1,27 @@
-<p align="center"><img src="docs/images/burn.gif" width="420" alt="A hot nozzle burns a portrait into a wooden plate, row by row"></p>
+<p align="center"><a href="https://heatbrush.prashantthakur.dev"><img src="docs/images/banner.webp" width="100%" alt="Preview: a hot nozzle burns a portrait into a wooden plate while a lamp circles a red plate that shows a heart, then a star. Title: Your spare head is a brush"></a></p>
 
-# HeatBrush
+<h1 align="center">HeatBrush</h1>
 
-**Turn an empty head on your Snapmaker U1 into a wood-burning pen.**
+<p align="center">Turn an empty head on your Snapmaker U1 into a wood-burning pen for finished prints.<br>One spool, one head swap, no extra filament.</p>
 
-You have one spool of wood filament and want your dog on a coaster. Four colours would mean four spools and a head change on every layer. HeatBrush uses the spool you have: the U1 prints a plain wood plate, swaps once to an empty hot head, and burns the picture into the top. Slow strokes come out dark, fast strokes light.
+<p align="center">
+<a href="https://github.com/Prashant-thakur77/heatbrush/actions/workflows/checks.yml"><img src="https://github.com/Prashant-thakur77/heatbrush/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2c0c36" alt="Licence: MIT"></a>
+<a href="docs/TESTERS.md"><img src="https://img.shields.io/badge/real_prints-looking_for_the_first-ff6236" alt="Real prints: looking for the first"></a>
+</p>
 
-No wood filament? **Shine mode** uses the same empty head at normal print heat to polish shapes into any PLA, glossy against a matt plate.
+<p align="center"><a href="https://heatbrush.prashantthakur.dev"><b>Try it in your browser</b></a> &nbsp;·&nbsp; <a href="docs/GUIDE.md">Guide</a> &nbsp;·&nbsp; <a href="samples/ready">Ready print files</a> &nbsp;·&nbsp; <a href="docs/EVAL.md">What was measured</a> &nbsp;·&nbsp; <a href="docs/TESTERS.md">Own a U1?</a></p>
 
-> **Not printed yet.** The picture above is a preview, drawn from a finished print file. The brush step runs through Snapmaker's own firmware code in a simulator, but no real U1 has burned one. Two test plates are ready for the first person who tries: [one for any PLA](docs/TESTERS.md#any-pla-the-shine-test) and [one for wood](docs/TESTERS.md#wood-pla-the-burn-test).
+You have one spool of wood filament and want your dog on a coaster. Printing it in four colours would take four spools and a head change on every layer. HeatBrush uses the spool you have. The U1 prints a plain plate, swaps once to an empty hot head, and that head draws the picture into the top. Slow strokes come out dark, fast strokes light.
 
-| | |
-|---|---|
-| Try it now | [heatbrush.prashantthakur.dev](https://heatbrush.prashantthakur.dev) |
-| Use it | [Guide](docs/GUIDE.md) |
-| Check the numbers | [What was measured](docs/EVAL.md), [every number and its source](docs/CLAIMS.md) |
-| Own a U1? | [Print a test plate and share a photo](docs/TESTERS.md). The one for any PLA takes about 12 minutes |
-| Just want files? | [Nine ready print files](samples/ready), from a shine test to a QR code |
-| Firmware run | [How the simulator check works](docs/firmware-check.md) |
+If you have no wood filament, the same empty head can polish shapes into any PLA at normal print heat, glossy against a matt plate.
 
-## Try it in three steps
-
-No printer, account or install needed. Open [the site](https://heatbrush.prashantthakur.dev).
-
-1. The home page has a plate you can burn: change the speed, write a name, or pick a picture. The Play page has a shade game, and stamps and a camera mirror whose pictures can become a print file.
-2. Open **Burn a picture**. A sample starts burning. Pick another one, use your own photo, or burn the wood by hand.
-3. Press **Download the print file**, and search it for `HEATBRUSH BLOCK START`. The brush step sits between the last printed layer and the end of the print.
-
-Everything runs in the browser. Your photos never leave your device.
-
-To run it from the source you need Node 22 or newer:
-
-```bash
-npm ci
-npm run dev      # then open the address it prints
-```
+> [!IMPORTANT]
+> **Not printed yet.** I do not own a U1, so every picture on this page is a preview drawn from a finished print file. The brush step does run through Snapmaker's own firmware code in a simulator. If you have a U1, [the shine test](docs/TESTERS.md#any-pla-the-shine-test) needs any PLA and about 12 minutes, and would be the first real print.
 
 ## What you can make
+
+<img src="docs/images/make.webp" width="100%" alt="Previews on two shelves: a portrait, coasters, a QR code and gift tags in wood; a heart and star plate, a snowflake and shiny tags in coloured PLA">
 
 | | Burn | Shine | A set |
 |---|---|---|---|
@@ -46,21 +31,31 @@ npm run dev      # then open the address it prints
 | Head swaps | One | One | Still one, for the whole set |
 | Brush time | 26.6 to 90.2 minutes | 4 minutes for six gift tags | 24 minutes for six wooden tags |
 
-Shine works like ironing, with two differences: it polishes only the shapes you choose, and the head that does it is empty. How strong the contrast looks depends on your filament. The shine test shows it on fifteen small squares.
+The red plate holds two pictures. The rows of the heart run left to right and the rows of the star front to back. Brushed metal lights up when the light comes from across its rows, and this plate should do the same: a heart with the lamp in front, a star with the lamp at the side.
 
-**Two pictures in one plate.** <img src="docs/images/two.gif" width="250" align="right" alt="Preview: a lamp goes around a red plate. From the front it shows a heart, from the side a star"> Shine can put two shapes on the same plate. The rows of the first run left to right, the rows of the second front to back. Brushed metal lights up when the light comes from across its rows, and this plate should do the same: a heart when the lamp is in front, a star when it is at the side. It takes 8 minutes of brushing, in any PLA.
+QR codes work for a link, a menu or your Wi-Fi. A scanner program read 20 of 20 codes back from the planned shades. Real wood still has to prove it.
 
-**QR codes in wood.** Type a link, a menu address or your Wi-Fi details, and HeatBrush burns the code. A scanner program read 20 of 20 codes back from the planned shades. Real wood still has to prove it.
+## Try it in three steps
 
-**A link to share.** The tool makes a link that opens the same plate on a friend's screen. The names and texts in it stay out of the server's sight.
+You need no printer, account or install.
+
+1. Open [heatbrush.prashantthakur.dev/burn](https://heatbrush.prashantthakur.dev/burn). A sample portrait starts burning.
+2. Pick another sample, your own photo, a name or a QR code.
+3. Press **Download the print file**, open it in a text editor and search for `HEATBRUSH BLOCK START`. That is the brush step, between the last printed layer and the end of the print.
+
+<img src="docs/images/tool.webp" width="100%" alt="The HeatBrush tool on a computer, halfway through a portrait, and on a phone with a shiny snowflake">
+
+Everything runs in the browser, so your photos never leave your device. To put a picture on your own plate, slice it in Snapmaker Orca and add the file in step 2 of the tool. The [guide](docs/GUIDE.md) covers the rest, including what to check on the printer.
 
 ## How it works
 
-1. **Find the top.** HeatBrush reads a file sliced in Snapmaker Orca and maps the highest flat face from the printed lines.
-2. **Pick the shades.** Your photo is turned into shades of burned wood.
-3. **Plan the heat.** Wood darkens with the heat it has had. The brush is hotter than the print and moves at a set speed, so speed decides the shade. The hot tip is wider than the space between rows, so each stroke should also warm its neighbours. HeatBrush solves for all speeds together to allow for that.
-4. **Add one step.** The brush step goes in just before the end of the print. Every line from your slicer stays as it was.
-5. **Check it.** A separate reader goes through the finished file and refuses it if the brush step breaks one of 15 rules.
+<img src="docs/images/swap.webp" width="100%" alt="Four steps: head 1 prints a flat plate, parks itself, the empty head 4 gets hot, and draws the picture">
+
+HeatBrush reads the sliced file and finds the highest flat face from the printed lines. It turns your photo into shades of burned wood and plans a speed for every stroke. Then it adds one step just before the end of the print. Every line from your slicer stays as it was. A separate reader goes through the finished file and refuses it if the brush step breaks one of 15 rules.
+
+The hard part is that the hot tip is wider than the space between rows, so each stroke also warms its neighbours. A simple speed table ignores that and the edges smear. HeatBrush solves for all the speeds together.
+
+<img src="docs/images/planned.webp" width="100%" alt="Predicted plates of a dog: the wanted picture, a blurred one from a simple speed table, and a sharper one from HeatBrush">
 
 ## Why the U1
 
@@ -75,21 +70,34 @@ Shine works like ironing, with two differences: it polishes only the shapes you 
 
 ## What was measured
 
-All of this comes from computer checks, not prints.
+All of this comes from computer checks. None of it is a print.
 
 | Question | Result |
 |---|---|
 | Is the planning better than a simple speed table? | Closer to the wanted shades on 8 of 8 pictures. 22% less error on average, 11% to 33%. This is scored with the planner's own heat model, so it tests the maths and not the wood |
 | Does the U1 firmware accept the file? | Yes. The portrait on versions 2.1.0 and 2.2.0, the ready files on 2.2.0. The start of the file and the unloading at the end are replaced with a stand-in, because they need real sensors |
-| Does it move where it should, when it should? | 16728 moves in the written order, at most 0.011 mm from the plan. The brush touches the plate for 3775.2 seconds, and the file asks for 3759.7 |
-| Does the brush head push filament? | 0 motor steps |
-| What if someone halves the print speed on the screen? | The file puts it back to 100% within a minute. Without that, the brush would stay on the plate twice as long |
-| What if someone cancels one of three parts? | Before brushing starts, that part is left alone. If all are cancelled, the brush never comes down |
+| Does it move where it should? | 16728 moves in the written order, at most 0.011 mm from the plan. The brush head pushes 0 steps of filament |
 | Does it handle other people's parts and settings? | 50 of 50 went as expected in Snapmaker Orca 2.4.2, and 50 of 50 in 2.4.3. It brushed 42 and turned down 8 with a reason |
 | Does the safety check work? | Passes 8 of 8 good burn files and 9 of 9 ready files. Refuses 42 of 42 broken burn files and 42 of 42 broken shine files |
 | How long does a picture take? | 26.6 to 90.2 minutes of brushing at full size and darkness. Quick mode: 6.6 to 23 minutes, smaller and lighter |
 
-`npm run evidence -- --firmware` and `npm run slices -- --firmware` work all of these out again on your computer. They need Docker. Without it, `npm run evidence` does the pictures and the safety check.
+<details>
+<summary>What happens if someone uses the printer's screen in the middle?</summary>
+
+| What they do | Result |
+|---|---|
+| Halve the print speed | The file puts it back to 100% within a minute. Without that, the brush would stay on the plate twice as long |
+| Cancel one of three parts before brushing starts | That part is left alone. If all are cancelled, the brush never comes down |
+| Nothing | The brush touches the plate for 3775.2 seconds, and the file asks for 3759.7 |
+
+</details>
+
+The [evaluation](docs/EVAL.md) has the methods and limits, and [every number has its source](docs/CLAIMS.md). A test fails if a number on this page stops matching its saved run. To work them out again you need Docker:
+
+```bash
+npm run evidence -- --firmware
+npm run slices -- --firmware
+```
 
 ## Where the heat data comes from
 
@@ -112,13 +120,24 @@ HeatBrush burns the flat top of a finished plate instead, after one head swap, a
 
 ## Inside
 
+```mermaid
+flowchart LR
+  P[Your picture] --> S[Shades]
+  G[Sliced file] --> T[Top face]
+  S --> H[Heat planner]
+  T --> H
+  H --> B[Brush step]
+  G --> F[Finished file]
+  B --> F
+  F --> C{Safety check}
+  C -- passes --> D[Download]
+  C -- breaks a rule --> X[Refused, with the line]
+  F -.-> V[Preview]
+  F -.-> K[Firmware check]
 ```
-picture ──► shades ──┐
-                     ├─► heat planner ─► brush step ─► finished file ─► safety check ─► download
-sliced file ► top face ┘                                    │
-                                                            ├─► preview (drawn from the file)
-                                                            └─► firmware check (Docker)
-```
+
+<details>
+<summary>What is in each folder</summary>
 
 | Folder | What is in it |
 |---|---|
@@ -132,17 +151,28 @@ sliced file ► top face ┘                                    │
 | `samples/ready` | Nine finished print files: two tests, a two-in-one plate, a QR code, a portrait, a snowflake, tags and coasters |
 | `docs/evidence` | Saved runs behind every number |
 
-## Work on it
+</details>
+
+## Run it yourself
+
+You need Node 22 or newer.
 
 ```bash
-npm test                          # unit tests, broken files, and every number in these pages
-npm run build                     # the site and the command line tool
-npm run check:app                 # opens every built page in Chrome and uses the tool
-npm run evidence -- --firmware    # all evidence, needs Docker
-npm run slices -- --firmware      # 50 parts through Snapmaker Orca, needs Docker
+git clone https://github.com/Prashant-thakur77/heatbrush.git
+cd heatbrush
+npm ci
+npm run dev      # then open the address it prints
 ```
 
-Ideas that need a printer: shades on different wood filaments, a smaller nozzle for finer detail, and a faster brush for large plates.
+The same planner works from the command line:
+
+```bash
+npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode
+```
+
+## Help out
+
+The most useful thing anyone can add is a photo of a real plate, good or bad. The [test page](docs/TESTERS.md) has the file, the steps and a short form for the result. For code, start with [CONTRIBUTING.md](CONTRIBUTING.md). Open questions that need a printer: shades on different wood filaments, a smaller nozzle for finer detail, and a faster brush for large plates.
 
 ## Licence
 

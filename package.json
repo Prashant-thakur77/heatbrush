@@ -1,6 +1,6 @@
 {
   "name": "heatbrush",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "description": "Turn an empty Snapmaker U1 head into a wood-burning pen for finished prints.",
   "type": "module",
   "private": true,
