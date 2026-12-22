@@ -1,6 +1,6 @@
 # Every published number and where it comes from
 
-`npm run evidence -- --firmware` writes the saved runs in `docs/evidence/`. `npm test` fails if a value here differs from the saved run, or if the README or the evaluation uses a number that is not on this page.
+`npm run evidence -- --firmware` writes the saved runs in `docs/evidence/`. `npm test` fails if a value here differs from the saved run, or if the README, the evaluation or a page of the site uses a number that is not on this page.
 
 | Claim | Value | Saved in |
 |---|---|---|
@@ -43,4 +43,4 @@
 
 ## Settings and machine facts
 
-These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C.
+These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.

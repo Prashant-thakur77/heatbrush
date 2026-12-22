@@ -25,5 +25,8 @@ describe("no number is used without a source", () => {
   const known = new Set([...claims.flatMap((c) => c.value.match(/\d+(?:\.\d+)*/g) ?? []), ...numbers(read("docs/CLAIMS.md"))]);
   // Counts a reader can check by looking: steps, heads and versions of nothing measured.
   for (const n of ["1", "2", "3", "4"]) known.add(n);
-  it.each(["README.md", "docs/EVAL.md"])("%s", (f) => expect(numbers(read(f)).filter((n) => !known.has(n))).toEqual([]));
+  const pages = readdirSync(root).filter((f) => f.endsWith(".html"));
+  // Scripts, styles, print-file lines and the readouts a script fills in are not claims.
+  const shown = (f: string) => (f.endsWith(".html") ? read(f).replace(/<(script|style|code|dt|head|output)\b[\s\S]*?<\/\1>|<p class="clock">[\s\S]*?<\/p>/g, "") : read(f));
+  it.each(["README.md", "docs/EVAL.md", ...pages])("%s", (f) => expect(numbers(shown(f)).filter((n) => !known.has(n))).toEqual([]));
 });

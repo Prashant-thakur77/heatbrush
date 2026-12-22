@@ -14,7 +14,7 @@ const header = () => {
   top.classList.toggle("solid", y > 40);
   top.classList.toggle("dark", dark.some((d) => { const r = d.getBoundingClientRect(); return r.top < 34 && r.bottom > 34; }));
 };
-addEventListener("scroll", header, { passive: true }); header();
+addEventListener("scroll", header, { passive: true }); addEventListener("load", header); header();
 top.addEventListener("focusin", () => top.classList.remove("away"));
 
 const menu = one<HTMLDialogElement>(".menu");
@@ -24,7 +24,7 @@ menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) 
 
 // Big headlines are drawn in rows the first time they are seen.
 if (!calm()) {
-  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.remove("wait"); e.target.classList.add("draw"); } }, { rootMargin: "0px 0px -10% 0px" });
+  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.remove("wait"); e.target.classList.add("draw"); } }, { rootMargin: "0px 0px -2% 0px" });
   for (const h of $$("main h2, .foot-line")) if (h.getBoundingClientRect().top > innerHeight) { h.classList.add("wait"); seen.observe(h); }
 }
 startArt();

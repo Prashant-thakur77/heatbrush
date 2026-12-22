@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works: HeatBrush</title>
+<meta name="description" content="How HeatBrush turns a photo and a sliced wood plate into one print file: find the top, pick the shades, plan the heat, add one step, check it.">
+<!--head-->
+</head>
+<body class="page ">
+<!--header-->
+<main id="main">
+<section class="open">
+  <h1>One print file goes in. One comes out.</h1>
+  <canvas data-art="spool" data-rows="64" aria-hidden="true"></canvas>
+  <p class="lead">You slice a plain wood plate as always. HeatBrush reads that file, works out where to burn and how fast, and adds one step at the end.</p>
+</section>
+
+<section class="step" id="find">
+  <div class="tell"><h2>Find the top</h2><p class="lead">A burn needs a flat place to land. HeatBrush follows every printed line in your file and maps the highest flat face.</p>
+    <label for="layer">Print the plate</label><input type="range" id="layer" min="1" max="15" value="6"><p id="layer-say" class="say-now" role="status"></p></div>
+  <div class="show layers" id="layers" aria-hidden="true"></div>
+</section>
+
+<section class="step on-deep" id="shades">
+  <div class="tell"><h2>Pick the shades</h2><p class="lead">Wood only goes one way, from pale to dark. Your photo is turned into those browns, with edges sharpened to make up for a wide nozzle.</p>
+    <label for="wipe" class="ends"><span>Your photo</span><span>In browns</span></label><input type="range" id="wipe" min="0" max="100" value="50">
+    <p class="chips" id="chips"></p></div>
+  <div class="show"><canvas id="shade-view" width="900" height="900" role="img" aria-label="A photo on one side and the same picture in shades of burned wood on the other"></canvas></div>
+</section>
+
+<section class="step wide" id="heat">
+  <div class="tell"><h2>Plan the heat</h2><p class="lead">The hot tip is 1.3 mm wide. The rows are 0.4 mm apart. So each stroke also warms the rows beside it, and no row can be planned on its own.</p>
+    <p>Below is a slice across one thin dark line. Each slider is one row. Push it up to go slower. Try to fill the dashed shape without spilling, then let the planner have a go.</p></div>
+  <div class="show overlap"><canvas id="overlap" role="img" aria-label="Wanted shade as a dashed line, and the shade these nine speeds would burn as a filled shape"></canvas><div class="rows9" id="rows9"></div>
+    <p class="acts"><button type="button" class="btn" id="together">Solve them together</button><button type="button" class="btn ghost" id="alone">Each speed on its own</button></p><p id="overlap-say" class="say-now" role="status"></p></div>
+</section>
+
+<section class="step on-deep" id="add" style="--bg:var(--deeper)">
+  <div class="tell"><h2>Add one step</h2><p class="lead">Everything from your slicer stays exactly as it was. The brush step goes in after the last printed layer and before the end of the print.</p><p class="quiet">These lines are from a real file: the quick portrait in the samples folder.</p></div>
+  <div class="show"><dl class="file">
+    <div class="old"><dt>G1 X167.484 Y102.117 E-.00464</dt><dd>Your slicer’s last printed line</dd></div>
+    <div class="mark-line"><dt>; HEATBRUSH BLOCK START</dt><dd>Search for this in any file</dd></div>
+    <div><dt>M104 S0 T0</dt><dd>Head 1 switches off</dd></div>
+    <div><dt>T3 A0</dt><dd>Pick up head 4. It is empty</dd></div>
+    <div><dt>MOVE_TO_DISCARD_FILAMENT_POSITION</dt><dd>Wait over the bin, away from your print</dd></div>
+    <div><dt>M109 S300 T3 A0</dt><dd>Heat to 300 °C</dd></div>
+    <div><dt>ROUGHLY_CLEAN_NOZZLE</dt><dd>Wipe the tip</dd></div>
+    <div class="hot-line"><dt>G1 X135.613 Y155.6 F223.7</dt><dd>A slow stroke. It burns dark</dd></div>
+    <div class="hot-line"><dt>G1 X138.413 Y155.6 F615.8</dt><dd>A fast stroke. It stays pale</dd></div>
+    <div><dt>M104 S0 T3 A0</dt><dd>Head 4 switches off</dd></div>
+    <div><dt>T0</dt><dd>Head 1 comes back</dd></div>
+    <div class="mark-line"><dt>; HEATBRUSH BLOCK END</dt><dd>The brush step is over</dd></div>
+    <div class="old"><dt>;TYPE:Custom</dt><dd>Your slicer’s own ending</dd></div>
+  </dl></div>
+</section>
+
+<section class="step" id="check">
+  <div class="tell"><h2>Check it</h2><p class="lead">A second reader opens the finished file from scratch. It does not trust the part that wrote it. One broken rule and there is no download.</p><p><a class="btn ghost" href="./proof.html#refused">See the files it refused</a></p></div>
+  <div class="show"><!--rules--></div>
+</section>
+
+<section class="band on-wood"><h2>Why this needs a U1</h2>
+  <table class="plain"><thead><tr><th scope="col">What the U1 has</th><th scope="col">What HeatBrush does with it</th></tr></thead><tbody>
+  <tr><th scope="row">Four heads that park themselves</th><td>One spare head becomes the brush. No filament in it means no plastic drips on the picture.</td></tr>
+  <tr><th scope="row">Fast, exact head changes</th><td>One swap out and one back, for the whole picture.</td></tr>
+  <tr><th scope="row">Heads that reach 300 °C</th><td>Hot enough, on paper, to match shades measured at a hotter setting in the lab data.</td></tr>
+  <tr><th scope="row">A wipe station</th><td>The brush heats up and is wiped there, away from your print.</td></tr>
+  <tr><th scope="row">Published firmware source</th><td>A file can be tested on the real firmware code first.</td></tr>
+  <tr><th scope="row">Wood PLA profiles in Snapmaker Orca</th><td>The plate slices with stock settings.</td></tr></tbody></table>
+</section>
+<!--next:proof.html-->
+</main>
+<!--footer-->
+<script type="module" src="/src/site/page.ts"></script>
+</body>
+</html>

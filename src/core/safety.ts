@@ -24,7 +24,7 @@ const DEEPEST = 0.1, HIGHEST = 0.15;
 /** Longest total time the middle of the nozzle may spend inside any 1 mm square, s. Good plans stay under 5. */
 const LONGEST_STAY = 8;
 
-const RULES: Record<string, string> = {
+export const RULES: Record<string, string> = {
   original: "Your sliced file is unchanged",
   one: "One brush step, right before the end",
   empty: "The brush head never pushes filament",

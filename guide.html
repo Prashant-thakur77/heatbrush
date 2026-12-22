@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: burn your first picture with HeatBrush</title>
+<meta name="description" content="What you need, how to get head 4 ready, how to burn a picture and what to do when something looks wrong.">
+<!--head-->
+</head>
+<body class="page ">
+<!--header-->
+<main id="main">
+<section class="open on-wood" style="--bg:var(--wood)">
+  <h1>Your first burn, step by step</h1>
+  <canvas data-art="head" data-rows="64" aria-hidden="true"></canvas>
+  <p class="lead">You need a U1, one spool of wood-filled PLA, and one empty head with a clean 0.4 mm nozzle in position 4. No real U1 has done this yet, so start with the test plate.</p>
+</section>
+<div class="guide">
+<nav class="side" aria-label="On this page"><a href="#before">Before you start</a><a href="#burn">Burn a picture</a><a href="#match">Match your spool</a><a href="#looks">Something looks wrong</a><a href="#refused">A file is refused</a><a href="#cli">Command line</a></nav>
+<div class="text">
+<section id="before"><h2>Before you start</h2>
+  <p class="lead">Tick these off. They matter more than any setting.</p>
+  <ul class="todo">
+  <li><label><input type="checkbox"><span><strong>Air.</strong> Print in a room nobody sits in, with a window open or an extractor running. The brush works at 300 °C for up to an hour and a half, and hot plastic gives off fine particles and fumes. Keep children and pets out.</span></label></li>
+  <li><label><input type="checkbox"><span><strong>Stay.</strong> Stay near the printer. Turn it off if you see smoke or smell burning. Never touch head 4 while it is hot.</span></label></li>
+  <li><label><input type="checkbox"><span><strong>Empty.</strong> Unload the filament from head 4.</span></label></li>
+  <li><label><input type="checkbox"><span><strong>Clean.</strong> Heat head 4 to 300 °C and brush the nozzle with a brass brush until nothing comes off. Plastic left inside will smear on the wood.</span></label></li>
+  <li><label><input type="checkbox"><span><strong>Height.</strong> Let it cool, then run Multi-toolhead Offset Calibration on the U1’s screen, under Settings and Device Calibration. The nozzle must just touch the wood: too high leaves no mark, too low cuts a groove.</span></label></li>
+  <li><label><input type="checkbox"><span><strong>Another head prints.</strong> The plate itself uses head 1, 2 or 3.</span></label></li></ul>
+  <p id="todo-say" class="say-now" role="status"></p>
+  <p>PLA softens long before it melts, and the brush is far hotter. The plate may turn shiny, sink a little or curl at the edges. Expect surprises on the first one.</p>
+</section>
+<section id="burn"><h2>Burn a picture</h2>
+  <ol class="big"><li><h3>Get a plate</h3><p>Download one from <a href="./burn.html">the tool</a>, or use your own model. The picture goes on the highest flat face.</p></li>
+  <li><h3>Slice it</h3><p>Open it in Snapmaker Orca with the U1 and a wood PLA profile. Ironing the top face gives a smoother plate. Leave the start and end G-code as they are.</p></li>
+  <li><h3>Export</h3><p>Save the G-code, or the sliced 3MF.</p></li>
+  <li><h3>Choose a picture</h3><p>A photo, a name, or your own drawing. A clear face or shape works best. Fine detail is lost, because the hot tip is 1.3 mm wide.</p></li>
+  <li><h3>Add your sliced file</h3><p>The preview is drawn from the finished file, so it shows the strokes the printer will make.</p></li>
+  <li><h3>Download and print</h3><p>The plate prints first. Then the U1 swaps to head 4 once, burns the picture and swaps back.</p></li></ol>
+  <p class="stop"><strong>Do not press Pause while the brush works.</strong> The U1 will not continue with a head that has no filament. If you must stop, cancel. The plate is finished by then, so you only lose the rest of the picture.</p>
+  <p><strong>Short on time?</strong> Press “Make it quicker”. The picture gets smaller and lighter and takes less than half an hour.</p>
+</section>
+<section id="match"><h2>Match your own spool</h2>
+  <p class="lead">Every wood filament burns differently. One small plate and one photo sort that out.</p>
+  <img class="wide" src="/src/site/data/test-plate.webp" width="960" height="384" loading="lazy" alt="Preview of the test plate: seven squares, seven pairs of lines and five short lines">
+  <ol><li>Open <a href="./burn.html#test">Test plate</a> in the tool and download the 80 by 32 mm plate. Slice it with the long side left to right.</li><li>Add the sliced file. You get it back with the brush step in it.</li><li>Print it. The brush part takes about 10 minutes.</li><li>Take a photo from straight above, in daylight, without flash, and put the four pins on the corners.</li><li>Look at the five short lines on the plate. Pick the one that is dark and leaves no groove. That sets the brush height.</li><li>Choose “Use these shades”. New pictures now use your own wood.</li></ol>
+</section>
+<section id="looks"><h2>Something looks wrong</h2><p class="lead">Cancel the print first. Then pick what you see.</p>
+  <div class="fix"><div class="chips" id="fixes" role="group" aria-label="What do you see?"></div><canvas id="fix-view" aria-hidden="true"></canvas><p id="fix-say" class="lead" role="status"></p></div>
+  <noscript><ul><li>Smears or shine: the nozzle was not clean, or the filament has little wood.</li><li>No mark: head 4 is too high.</li><li>A groove: head 4 is too low.</li><li>Too dark: raise the slowest speed.</li><li>Too light: set the slowest speed to 1 mm/s.</li></ul></noscript>
+</section>
+<section id="refused"><h2>A file is refused</h2>
+  <table class="plain"><thead><tr><th scope="col">It says</th><th scope="col">Do this</th></tr></thead><tbody>
+  <tr><th scope="row">This is not a Snapmaker U1 file</th><td>Choose the U1 in Snapmaker Orca and slice again.</td></tr>
+  <tr><th scope="row">This file prints objects one by one</th><td>Set the print sequence to “By layer”.</td></tr>
+  <tr><th scope="row">This file already has a HeatBrush block</th><td>Use the file straight from the slicer.</td></tr>
+  <tr><th scope="row">No end sequence found</th><td>Put the stock end G-code back in the printer settings.</td></tr></tbody></table>
+</section>
+<section id="cli"><h2>From the command line</h2><p>The same planner and the same safety check, without the browser.</p>
+  <div class="cmds"><p><code>npm run heatbrush -- plate plaque 70 -o plate.stl</code><button type="button" class="copy">Copy</button></p><p><code>npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode</code><button type="button" class="copy">Copy</button></p><p><code>npm run heatbrush -- check ready.gcode sliced.gcode</code><button type="button" class="copy">Copy</button></p></div>
+  <p>“check” ends with an error code when a file is unsafe, so your scripts can stop on it.</p>
+</section>
+</div></div>
+<!--next:questions.html-->
+</main>
+<!--footer-->
+<script type="module" src="/src/site/page.ts"></script>
+</body>
+</html>
