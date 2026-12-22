@@ -50,9 +50,10 @@ export function checkFile(text: string, original?: string): SafetyReport {
   const fail = (id: string, detail: string, line?: number) => { if (!bad.has(id)) bad.set(id, { detail, line: line === undefined ? undefined : line + 1 }); };
   const starts = lines.flatMap((l, i) => (l === BLOCK_START ? [i] : []));
   const ends = lines.flatMap((l, i) => (l === BLOCK_END ? [i] : []));
-  const done = (seconds = 0, mm = 0): SafetyReport => {
-    const findings = Object.entries(RULES).map(([id, rule]) => ({ id, rule, ok: !bad.has(id), detail: bad.get(id)?.detail ?? "", line: bad.get(id)?.line }));
-    return { safe: bad.size === 0, findings, brushSeconds: seconds, contactMm: mm };
+  /** When the file cannot be read to the end, only the rules that failed are listed. */
+  const done = (seconds?: number, mm = 0): SafetyReport => {
+    const findings = Object.entries(RULES).filter(([id]) => seconds !== undefined || bad.has(id)).map(([id, rule]) => ({ id, rule, ok: !bad.has(id), detail: bad.get(id)?.detail ?? "", line: bad.get(id)?.line }));
+    return { safe: bad.size === 0, findings, brushSeconds: seconds ?? 0, contactMm: mm };
   };
   if (starts.length !== 1 || ends.length !== 1 || ends[0] < starts[0]) {
     fail("one", starts.length ? "The file has a broken or repeated brush step." : "The file has no brush step.");
