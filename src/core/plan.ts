@@ -45,6 +45,7 @@ export function planBrush(want: Grid, top: Grid, b: BrushSettings): Plan {
   if (!(b.temp >= 200 && b.temp <= 300)) throw new Error("Brush temperature must be 200 to 300 °C.");
   if (!(b.slowest >= 1 && b.slowest < b.fastest && b.fastest <= 60)) throw new Error("Brush speeds must be between 1 and 60 mm/s, slowest first.");
   if (!(b.pitch >= 0.3 && b.pitch <= 0.8)) throw new Error("Row spacing must be 0.3 to 0.8 mm.");
+  if (!(b.inset >= 0.5)) throw new Error("The brush must keep at least 0.5 mm from the edge.");
   const edge = distanceTo(top, (v) => v === 0);
   const safe: Grid = { ...top, data: edge.map((d) => (d >= b.inset + top.cell ? 1 : 0)) };
 

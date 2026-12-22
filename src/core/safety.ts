@@ -5,8 +5,22 @@ import { distanceTo } from "./grid";
 export interface Finding { id: string; rule: string; ok: boolean; detail: string; line?: number }
 export interface SafetyReport { safe: boolean; findings: Finding[]; brushSeconds: number; contactMm: number }
 
-const ALLOWED = /^(G1|G90|M82|M83|M104|M106|M109|M73|T\d|SET_VELOCITY_LIMIT|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE)\b/;
+/**
+ * The exact lines a brush step may hold. Anything else is refused, even when it looks harmless:
+ * firmware reads "E+5", "G1.0" or full-width digits differently from most readers, so close is not good enough.
+ */
+const N = String.raw`\d{1,6}(?:\.\d{1,4})?`;
+const LINE = new RegExp(`^(?:|;[ -~]*|G90|M82|M83|M106 S0|T3 A0|T[0-2]|M10[49] S\\d{1,3} T(?:3 A0|[0-2])|M73 P\\d{1,3} R\\d{1,5}|SET_VELOCITY_LIMIT ACCEL=${N}|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE|G1(?= )(?: X-?${N})?(?: Y-?${N})?(?: Z${N})?(?: F${N})?)$`);
+/** The same with filament in it, only to give a clearer reason */
+const PUSHES = /^G\d[^;]*E/i;
+
 export const SLOWEST_ALLOWED = 1;
+/** Slowest move that is not a brush stroke, mm/s */
+const SLOWEST_TRAVEL = 10;
+/** With less acceleration than this, short strokes never reach their speed. mm/s2 */
+const LEAST_ACCEL = 500;
+/** Longest total time the middle of the nozzle may spend inside any 1 mm square, s. Good plans stay under 5. */
+const LONGEST_STAY = 8;
 
 const RULES: Record<string, string> = {
   original: "Your sliced file is unchanged",
@@ -17,12 +31,13 @@ const RULES: Record<string, string> = {
   surface: "The brush stays on the printed top face",
   height: "The brush never goes below the top face",
   clear: "Travel moves clear the print",
-  still: "The brush never stops on the wood",
+  still: "The brush never stops or lingers on the wood",
   slow: "The brush never goes slower than 1 mm/s",
   reach: "Every move is inside the U1's reach",
   back: "The print head is back, hot and in place for the end",
+  cool: "The print head is off while the brush works",
   off: "The brush head is switched off afterwards",
-  known: "Only stock U1 commands are used",
+  known: "Every line is one a brush step may use",
 };
 
 /**
@@ -58,69 +73,100 @@ export function checkFile(text: string, original?: string): SafetyReport {
     return i >= 0 && j >= 0 && i < mask.w && j < mask.h && depth[j * mask.w + i] > 0.4;
   };
 
-  let { x, y, z: h, feed } = print.state;
-  let head = printHead, atWipe = false;
-  const heat = [0, 0, 0, 0];
-  const waited = [0, 0, 0, 0];
+  const s = print.state;
+  let { x, y, z: h, feed } = s;
+  let head = printHead, absolute = false, relativeE = s.relativeE, accel = s.accel, swaps = 0;
+  /** At the wipe station, where a macro has moved the head: x and y are not known until the next full move. */
+  let atWipe = false;
+  const heat = [0, 0, 0, 0], waited = [0, 0, 0, 0];
   heat[printHead] = waited[printHead] = print.nozzleTemp;
-  let seconds = 0, mm = 0, accelSet = 0;
+  let seconds = 0, mm = 0;
+  const stay = new Map<number, number>();
+
   for (let i = a + 1; i < z; i++) {
-    const code = lines[i].split(";", 1)[0].trim();
-    if (!code) continue;
-    if (!ALLOWED.test(code)) { fail("known", `“${code}” is not on the list of commands the brush step may use.`, i); continue; }
+    const code = lines[i];
+    if (!LINE.test(code)) {
+      if (PUSHES.test(code)) fail("empty", "A brush move pushes or pulls filament.", i);
+      fail("known", `“${code.slice(0, 60)}” is not a line the brush step may use.`, i);
+      continue;
+    }
+    if (!code || code[0] === ";" || code.startsWith("M73")) continue;
     const w = words(code);
-    const touching = head === BRUSH_HEAD && !atWipe && h < topZ + 0.5;
-    if (/^G1\b/.test(code)) {
-      if ("E" in w) fail("empty", "A brush move pushes or pulls filament.", i);
+    const low = topZ + 0.5, high = topZ + 2;
+
+    if (code.startsWith("G1")) {
+      if (!absolute) fail("reach", "A move is made before the machine is told to use bed positions (G90).", i);
       const nx = w.X ?? x, ny = w.Y ?? y, nh = w.Z ?? h;
       if (w.F !== undefined) feed = w.F;
-      if (!(feed > 0)) fail("slow", "A move has no speed.", i);
+      const speed = feed / 60, flat = Math.hypot(nx - x, ny - y), moves = "X" in w || "Y" in w || "Z" in w;
+      if (!moves) continue;
+      if (atWipe && !("X" in w && "Y" in w && !("Z" in w) && h >= high)) fail("clear", "The head must leave the wipe station with one level move, well above the print.", i);
       const [lx, ly] = [U1.travel.x, U1.travel.y];
-      if (nx < lx[0] || nx > lx[1] || ny < ly[0] || ny > ly[1] || nh > U1.maxZ || nh < 0) fail("reach", `X${nx} Y${ny} Z${nh} is outside the machine's reach.`, i);
-      if (nh < topZ - 0.001 || (head !== BRUSH_HEAD && nh < print.state.z - 0.001)) fail("height", `A move goes to ${nh} mm. The top face is at ${topZ} mm.`, i);
-      const flat = Math.hypot(nx - x, ny - y);
-      const inContact = h < topZ + 0.05 && nh < topZ + 0.05;
-      if (head === BRUSH_HEAD) {
-        if (inContact) {
-          const speed = feed / 60;
+      if (nx < lx[0] || nx > lx[1] || ny < ly[0] || ny > ly[1] || nh > U1.maxZ) fail("reach", `X${nx} Y${ny} Z${nh} is outside the machine's reach.`, i);
+      if (nh < topZ - 0.001 || (head !== BRUSH_HEAD && nh < s.z - 0.001)) fail("height", `A move goes to ${nh} mm. The top face is at ${topZ} mm.`, i);
+      const onWood = head === BRUSH_HEAD && h < topZ + 0.05 && nh < topZ + 0.05;
+      if (!onWood && speed < SLOWEST_TRAVEL - 1e-6) fail("slow", `A travel move runs at ${speed.toFixed(2)} mm/s.`, i);
+      if (head !== BRUSH_HEAD) {
+        if (flat > 0.01 && Math.min(h, nh) < low) fail("clear", "The print head crosses the finished face too low.", i);
+      } else if (Math.min(h, nh) < low) {
+        if (heat[BRUSH_HEAD] < 200 || waited[BRUSH_HEAD] !== heat[BRUSH_HEAD]) fail("hot", "The brush comes down before it has been told to reach its temperature.", i);
+        if (heat.some((t, n) => n !== BRUSH_HEAD && t > 0)) fail("cool", `Head ${printHead + 1} is still heated while the brush is down.`, i);
+        if (accel < LEAST_ACCEL) fail("slow", `Acceleration is set to ${accel}, so the brush would crawl.`, i);
+        if (onWood) {
           if (flat === 0) fail("still", "The brush is told to stay where it is while touching the wood.", i);
           if (speed < SLOWEST_ALLOWED - 1e-6) fail("slow", `A brush move runs at ${speed.toFixed(2)} mm/s.`, i);
-          if (heat[BRUSH_HEAD] < 200 || waited[BRUSH_HEAD] !== heat[BRUSH_HEAD]) fail("hot", "The brush touches the wood before it has been told to reach its temperature.", i);
           const n = Math.max(1, Math.ceil(flat / 0.2));
-          for (let k = 0; k <= n; k++) if (!onTop(x + ((nx - x) * k) / n, y + ((ny - y) * k) / n)) { fail("surface", `The brush leaves the top face near X${nx} Y${ny}.`, i); break; }
+          for (let k = 0; k <= n; k++) {
+            const px = x + ((nx - x) * k) / n, py = y + ((ny - y) * k) / n;
+            if (!onTop(px, py)) { fail("surface", `The brush leaves the top face near X${nx} Y${ny}.`, i); break; }
+            if (k === n) continue;
+            const cell = Math.floor(px) * 1000 + Math.floor(py), t = (stay.get(cell) ?? 0) + flat / n / speed;
+            stay.set(cell, t);
+            if (t > LONGEST_STAY) fail("still", `The brush spends more than ${LONGEST_STAY} seconds near X${Math.floor(px)} Y${Math.floor(py)}.`, i);
+          }
           seconds += flat / speed; mm += flat;
-        } else if (h < topZ + 0.5 && nh < topZ + 0.5) fail("clear", "The brush travels too close to the surface.", i);
-        else if ((h < topZ + 0.5 || nh < topZ + 0.5) && flat < 0.3) fail("still", "The brush comes straight down or up on one spot.", i);
-        else if (flat > 3 && Math.min(h, nh) < topZ + 0.5) fail("clear", "A long travel move runs too close to the surface.", i);
+        } else {
+          const down = nh < h;
+          if (h < low && nh < low) fail("clear", "The brush travels too close to the surface.", i);
+          else if (flat < 0.3) fail("still", "The brush comes straight down or up on one spot.", i);
+          else if (flat > 3) fail("clear", "A long travel move runs too close to the surface.", i);
+          else if (!onTop(down ? nx : x, down ? ny : y)) fail("surface", `The brush comes down or lifts off beside the top face, near X${nx} Y${ny}.`, i);
+          if (Math.min(h, nh) > topZ + 0.05) fail("clear", "The brush hovers just above the wood.", i);
+        }
       }
-      if (head !== BRUSH_HEAD && flat > 0.01 && Math.min(h, nh) < topZ + 0.5) fail("clear", "The print head crosses the finished face too low.", i);
-      if (atWipe && h < topZ + 2) fail("clear", "The head leaves the wipe station too low.", i);
       x = nx; y = ny; h = nh; atWipe = false;
       continue;
     }
-    if (touching && !/^M73\b/.test(code)) fail("still", `“${code}” runs while the brush is touching the wood.`, i);
-    if (/^M10[49]\b/.test(code)) {
-      const t = w.T ?? head;
-      if (w.S > U1.maxHeadTemp) fail("temp", `Head ${t + 1} is set to ${w.S} °C.`, i);
-      if (!(t >= 0 && t < U1.heads)) { fail("known", `There is no head ${t + 1}.`, i); continue; }
-      heat[t] = w.S;
-      if (code.startsWith("M109")) waited[t] = w.S;
-      if (code.startsWith("M109") && !atWipe) fail("still", "A head heats up over the print instead of at the wipe station.", i);
+
+    if (head === BRUSH_HEAD && !atWipe && h < low) fail("still", `“${code}” runs while the brush is touching the wood.`, i);
+    if (/^M10[49]/.test(code)) {
+      const wait = code.startsWith("M109");
+      if (w.S > U1.maxHeadTemp) fail("temp", `Head ${w.T + 1} is set to ${w.S} °C.`, i);
+      if (w.T !== BRUSH_HEAD && w.T !== printHead) fail("known", `Head ${w.T + 1} has no part in the brush step.`, i);
+      if (w.T === printHead && w.S !== 0 && w.S !== print.nozzleTemp) fail("back", `The print head is set to ${w.S} °C. The sliced file uses ${print.nozzleTemp} °C.`, i);
+      if (wait && !atWipe) fail("still", "A head heats up over the print instead of at the wipe station.", i);
+      heat[w.T] = w.S;
+      if (wait) waited[w.T] = w.S;
     } else if (/^T\d/.test(code)) {
-      if (h < topZ + 2) fail("clear", "Heads are swapped too close to the print.", i);
-      head = w.T;
-      if (head === BRUSH_HEAD && !/\bA0\b/.test(code)) fail("known", "The brush head must be picked with A0, or the screen could map it to another head.", i);
+      swaps++;
+      if (h < high) fail("clear", "Heads are swapped too close to the print.", i);
+      if (w.T !== (swaps === 1 ? BRUSH_HEAD : printHead) || swaps > 2) fail("known", "The brush step may pick up head 4 once and go back once.", i);
+      head = w.T; atWipe = true;
     } else if (/^(MOVE_TO|ROUGHLY)/.test(code)) {
-      if (h < topZ + 2) fail("clear", "The head goes to the wipe station too low.", i);
+      if (h < high) fail("clear", "The head goes to the wipe station too low.", i);
       atWipe = true;
-    } else if (/^SET_VELOCITY_LIMIT/.test(code)) accelSet = Number(/ACCEL=(\d+(?:\.\d+)?)/.exec(code)?.[1] ?? 0);
+      // The wipe macro leaves the machine in relative mode.
+      if (code.startsWith("ROUGHLY")) absolute = false;
+    } else if (code === "G90") absolute = true;
+    else if (code === "M82" || code === "M83") relativeE = code === "M83";
+    else if (code.startsWith("SET_VELOCITY")) accel = Number(code.split("=")[1]);
   }
   if (heat[BRUSH_HEAD] > 0) fail("off", "The brush head is still heating after the brush step.");
-  const s = print.state;
   if (head !== printHead) fail("back", `Head ${head + 1} is active at the end instead of head ${printHead + 1}.`);
-  else if (waited[printHead] < U1.minExtrudeTemp + 10 || heat[printHead] !== waited[printHead]) fail("back", "The print head is not hot again. The end of the print would stop with an error.");
-  else if (Math.abs(x - s.x) > 0.01 || Math.abs(y - s.y) > 0.01 || Math.abs(h - s.z) > 0.01) fail("back", "The print head does not return to where the sliced file left it.");
-  else if (accelSet && Math.abs(accelSet - s.accel) > 0.01) fail("back", "The acceleration is not set back.");
-  if (!mm) fail("one", "The brush step never touches the wood.");
+  else if (waited[printHead] !== print.nozzleTemp || heat[printHead] !== print.nozzleTemp) fail("back", "The print head is not hot again. The end of the print would stop with an error.");
+  else if (atWipe || !absolute || Math.abs(x - s.x) > 0.01 || Math.abs(y - s.y) > 0.01 || Math.abs(h - s.z) > 0.01) fail("back", "The print head does not return to where the sliced file left it.");
+  else if (Math.abs(accel - s.accel) > 0.01) fail("back", "The acceleration is not set back.");
+  else if (relativeE !== s.relativeE) fail("back", "The filament mode is not set back.");
+  else if (s.feed && Math.abs(feed - s.feed) > 0.01) fail("back", "The speed is not set back.");
   return done(seconds, mm);
 }

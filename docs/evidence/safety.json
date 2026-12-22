@@ -1,6 +1,6 @@
 {
   "goodFilesPassed": "8 of 8",
-  "brokenFilesRefused": "15 of 15",
+  "brokenFilesRefused": "34 of 34",
   "brokenFiles": [
     {
       "file": "a sliced line was changed",
@@ -25,7 +25,7 @@
     {
       "file": "the brush does not wait for heat",
       "refused": true,
-      "reason": "The brush touches the wood before it has been told to reach its temperature."
+      "reason": "The brush comes down before it has been told to reach its temperature."
     },
     {
       "file": "a stroke runs off the plate",
@@ -40,12 +40,12 @@
     {
       "file": "the brush skims the surface on its way in",
       "refused": true,
-      "reason": "A long travel move runs too close to the surface."
+      "reason": "The head must leave the wipe station with one level move, well above the print."
     },
     {
       "file": "the print head crosses the picture too low",
       "refused": true,
-      "reason": "The print head crosses the finished face too low."
+      "reason": "The head must leave the wipe station with one level move, well above the print."
     },
     {
       "file": "the brush waits on the wood",
@@ -73,9 +73,104 @@
       "reason": "The brush head is still heating after the brush step."
     },
     {
+      "file": "filament hidden behind a plus sign",
+      "refused": true,
+      "reason": "A brush move pushes or pulls filament."
+    },
+    {
+      "file": "a depth hidden behind a plus sign",
+      "refused": true,
+      "reason": "“G1 X124.35 Y165.176 F90 Z+2.5” is not a line the brush step may use."
+    },
+    {
+      "file": "filament in full-width digits",
+      "refused": true,
+      "reason": "A brush move pushes or pulls filament."
+    },
+    {
+      "file": "a lift the firmware would ignore",
+      "refused": true,
+      "reason": "“G1.0 Z8.05 F600” is not a line the brush step may use."
+    },
+    {
+      "file": "a head change that names two heads",
+      "refused": true,
+      "reason": "“T0 A0 T3” is not a line the brush step may use."
+    },
+    {
+      "file": "a brush heater line that could reach another head",
+      "refused": true,
+      "reason": "“M104 S0 T3” is not a line the brush step may use."
+    },
+    {
+      "file": "a wait with no temperature",
+      "refused": true,
+      "reason": "“M109 T0” is not a line the brush step may use."
+    },
+    {
+      "file": "a macro with extra offsets",
+      "refused": true,
+      "reason": "“MOVE_TO_XY_IDLE_POSITION_EXTRUDER Z_OFFSET=-6” is not a line the brush step may use."
+    },
+    {
+      "file": "a top speed limit of 0.05 mm/s",
+      "refused": true,
+      "reason": "“SET_VELOCITY_LIMIT VELOCITY=0.05” is not a line the brush step may use."
+    },
+    {
+      "file": "almost no acceleration",
+      "refused": true,
+      "reason": "Acceleration is set to 1, so the brush would crawl."
+    },
+    {
+      "file": "the brush rubs one spot over and over",
+      "refused": true,
+      "reason": "The brush spends more than 8 seconds near X124 Y165."
+    },
+    {
+      "file": "a landing at a crawl",
+      "refused": true,
+      "reason": "A travel move runs at 0.02 mm/s."
+    },
+    {
+      "file": "the brush hovers over the wood",
+      "refused": true,
+      "reason": "The brush hovers just above the wood."
+    },
+    {
+      "file": "the brush lands beside the plate",
+      "refused": true,
+      "reason": "The brush comes down or lifts off beside the top face, near X61 Y60."
+    },
+    {
+      "file": "the head leaves the wiper on a slope",
+      "refused": true,
+      "reason": "The head must leave the wipe station with one level move, well above the print."
+    },
+    {
+      "file": "the wipe macro's relative mode is left on",
+      "refused": true,
+      "reason": "A move is made before the machine is told to use bed positions (G90)."
+    },
+    {
+      "file": "the print head stays hot during brushing",
+      "refused": true,
+      "reason": "Head 1 is still heated while the brush is down."
+    },
+    {
+      "file": "the print head comes back too hot",
+      "refused": true,
+      "reason": "The print head is set to 300 °C. The sliced file uses 220 °C."
+    },
+    {
+      "file": "a third head is heated",
+      "refused": true,
+      "reason": "Head 2 has no part in the brush step."
+    },
+    {
       "file": "an unknown command slips in",
       "refused": true,
-      "reason": "“SAVE_CONFIG” is not on the list of commands the brush step may use."
+      "reason": "“SAVE_CONFIG” is not a line the brush step may use."
     }
   ]
 }
