@@ -133,6 +133,8 @@ function facts(): void {
   $("forget").hidden = !profile.saved;
 }
 
+const SAMPLE = "Sample plaque";
+let full = false;
 export function setPicture(p: Picture, name: string, mode: "photo" | "line" | "drawing"): void {
   picture = p;
   pictureName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "picture";
@@ -145,6 +147,9 @@ export function setPicture(p: Picture, name: string, mode: "photo" | "line" | "d
     for (const id of ["even", "sharpen", "oval"]) $<HTMLInputElement>(id).checked = false;
   } else if (drawing) for (const id of ["even", "sharpen", "oval"]) $<HTMLInputElement>(id).checked = true;
   drawing = mode === "drawing";
+  // The home page shows times at full size, so its link opens at full size.
+  if (full) { full = false; set("size", Math.min(60, (60 * p.width) / p.height)); $<HTMLInputElement>("oval").checked = false; }
+  if (view !== "burned") { view = "burned"; document.querySelector<HTMLInputElement>("input[name=view][value=burned]")!.checked = true; }
   for (const b of document.querySelectorAll<HTMLButtonElement>("#samples button")) b.setAttribute("aria-pressed", String(b.dataset.name === name));
   replan(0);
 }
@@ -202,7 +207,9 @@ export function startBurn(): void {
   seek.addEventListener("input", () => { stop(); draw(); });
   $("play").addEventListener("click", () => (raf ? stop() : animate()));
   for (const r of document.querySelectorAll<HTMLInputElement>("input[name=view]")) r.addEventListener("change", () => { view = r.value as View; stop(); if (view !== "burned") seek.value = "1000"; draw(); });
-  $("download").addEventListener("click", () => { if (result?.safety.safe) save(result.output, `${pictureName}-heatbrush.gcode`); });
+  $("download").addEventListener("click", () => { if (!result?.safety.safe) return; const file = `${pictureName}-heatbrush.gcode`; save(result.output, file);
+    const s = $("status"), link = (href: string, text: string) => Object.assign(document.createElement("a"), { href, textContent: text }); s.className = "status done";
+    s.replaceChildren(`Saved ${file}${plateName === SAMPLE ? ", for the sample plaque" : ""}. First time? `, link("#test", "Print the test plate"), " first, then ", link("./guide#burn", "follow the steps"), "."); });
   $("snap").addEventListener("click", () => {
     // The plate as it looks now, on a square of the bench.
     const S = 1200, c = document.createElement("canvas"); c.width = S; c.height = S + 90; const g = c.getContext("2d")!, w = g.createRadialGradient(S / 2, S * 0.42, 60, S / 2, S * 0.5, S * 0.8);
@@ -222,8 +229,8 @@ export function startBurn(): void {
   profile.watch(useTrim);
   profile.watch(() => { facts(); replan(0); });
   void (async () => {
-    await takePlate(samplePlate, "Sample plaque");
-    const q = new URLSearchParams(location.search), name = q.get("name")?.trim().slice(0, 24), key = q.get("picture");
+    await takePlate(samplePlate, SAMPLE);
+    const q = new URLSearchParams(location.search), name = q.get("name")?.trim().slice(0, 24), key = q.get("picture"); full = q.get("size") === "full";
     const made = q.get("from") === "play" ? handed() : undefined;
     if (made) { try { setPicture(await readPictureFile(await (await fetch(made.url)).blob()), made.name, made.mode); return; } catch { /* fall through to the sample */ } }
     if (name) { $<HTMLInputElement>("words").value = name; setPicture(await textPicture(name), name, "line"); }

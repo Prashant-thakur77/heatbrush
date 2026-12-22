@@ -15,6 +15,6 @@ const shoot = async (width: number, height: number, name: string, hide: string, 
 const bare = "main > :not(.hero), .hero .pin, .top, .foot { visibility: hidden !important } .hero .pin::after { display: none !important }";
 await Promise.all([
   shoot(1440, 900, "wide", bare, "src/site/data/poster.webp"), shoot(390, 844, "tall", bare, "src/site/data/poster-tall.webp"),
-  shoot(1200, 630, "share", ".hero .acts, .hero .lead, .top nav, .top .btn { display: none !important } .hero h1 { font-size: 92px !important } .top .word { font-size: 40px } .top .mark { height: 46px } .hero .pin { padding-top: 90px !important }", "public/share.jpg"),
+  shoot(1200, 630, "share", ".hero .acts, .hero .lead, .hero .offer, .top nav, .top .btn { display: none !important } .hero h1 { font-size: 92px !important } .top .word { font-size: 40px } .top .mark { height: 46px } .hero .pin { padding-top: 90px !important }", "public/share.jpg"),
 ]);
 await browser.close(); server.close();

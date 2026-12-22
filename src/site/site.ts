@@ -38,7 +38,7 @@ menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) 
 
 // Big headlines are drawn in rows the first time they are seen.
 if (!calm()) {
-  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.remove("wait"); e.target.classList.add("draw"); } }, { rootMargin: "0px 0px -2% 0px" });
+  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.remove("wait"); e.target.classList.add("draw"); } }, { rootMargin: "0px 0px 10% 0px" });
   for (const h of $$("main h2, .foot-line")) if (h.getBoundingClientRect().top > innerHeight) { h.classList.add("wait"); seen.observe(h); }
 }
 startArt();
@@ -67,10 +67,10 @@ const linger = () => {
   for (let r = r0; r < r1; r++) for (let x = c0; x < c1; x++) { const d = (((x / COLS - spot.x) * ratio) ** 2 + ((r + 0.5) / ROWS - spot.y) ** 2) * 170; if (d < 4) { const i = r * COLS + x; extra[i] = Math.min(1, extra[i] + 0.085 * slow * Math.exp(-d)); } }
   spot.vx *= 0.8; hiss(0.8, 1 - slow); paint(); raf = requestAnimationFrame(linger);
 };
-new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); fit(canvas); void draw("HeatBrush"); }, { threshold: 0.2 }).observe(box);
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); fit(canvas); if (!word) void draw("HeatBrush"); }, { threshold: 0.2 }).observe(box);
 box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; spot = { x, y: (e.clientY - r.top) / r.height, vx: Math.max(Math.abs(x - (spot?.x ?? x)), spot?.vx ?? 0) }; if (!raf) raf = requestAnimationFrame(linger); });
 for (const n of ["pointerleave", "pointercancel", "pointerup"]) box.addEventListener(n, () => { spot = undefined; hiss(0); });
-one("#board-form").addEventListener("submit", (e) => { e.preventDefault(); void draw(one<HTMLInputElement>("#board-word").value.trim() || "HeatBrush"); });
+one("#board-form").addEventListener("submit", (e) => { e.preventDefault(); if (!word) fit(canvas); void draw(one<HTMLInputElement>("#board-word").value.trim() || "HeatBrush"); });
 let width = innerWidth; addEventListener("resize", () => { if (innerWidth === width || !word) return; width = innerWidth; fit(canvas); paint(); });
 
 // Coins: what you found on the way.

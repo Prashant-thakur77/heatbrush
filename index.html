@@ -18,6 +18,7 @@
     <h1>Burn a picture with the head you’re not using</h1>
     <p class="lead">Your Snapmaker U1 prints a plain wood plate. Then its empty fourth head, hot, draws your photo into the top.</p>
     <p class="acts"><a class="btn" href="./burn">Burn your own picture</a><button type="button" class="btn ghost" id="again" hidden>Start over</button></p>
+    <p class="offer">Free, in your browser. No U1 has printed one yet.</p>
   </div>
   <p class="hint" id="hint">Drag across the wood. Slow burns dark.</p>
   <picture><source media="(max-width: 900px)" srcset="/src/site/data/poster-tall.webp"><img class="poster" src="/src/site/data/poster.webp" width="1440" height="900" alt="Preview: a workbench at night. A hot nozzle burns a portrait into a wooden plate, row by row" fetchpriority="high"></picture>
@@ -38,16 +39,16 @@
 <section class="ch tall on-deep" id="part" data-ch="part" data-name="The empty head" style="--bg:#101d5c"><div class="pin">
   <div class="say"><h2>A printer head with nothing in it</h2><p class="lead">No add-on, no laser, no pen. It is a head your U1 already has, left empty on purpose.</p></div>
   <ol class="calls" id="calls">
-    <li><strong>Nothing goes in here</strong><span>No filament, so no plastic can drip on the picture.</span></li>
+    <li><strong>Nothing goes in here</strong><span>A clean, empty head, so there is no plastic to leave on the picture.</span></li>
     <li><strong>Head 4</strong><span>The other three still print. It waits in its dock until the plate is done.</span></li>
-    <li><strong>300 °C</strong><span>As hot as a U1 head gets. Hot enough to brown wood filament, not to set it on fire.</span></li>
+    <li><strong>300 °C</strong><span>As hot as a U1 head is allowed to go. The heat does the drawing.</span></li>
     <li><strong>A flat tip, 1.3 mm wide</strong><span>It slides along the top face and warms a strip as it goes.</span></li>
   </ol>
 </div></section>
 
 <section class="ch on-deep" id="heat" data-ch="heat" data-name="Heat adds up" style="--bg:#083a31"><div class="pin">
   <div class="say"><h2>Every stroke warms its neighbours</h2><p class="lead">The hot tip is wider than the space between rows. Set each speed on its own and edges smear. HeatBrush works out all the speeds together.</p></div>
-  <div class="dial"><p class="num">33%</p><p>less colour error on this dog. The average over eight pictures is 22%.</p>
+  <div class="dial"><p class="num">33%</p><p>less colour error on this dog, in our heat model. The average over eight pictures is 22%.</p>
     <label for="split" class="ends"><span>Each speed alone</span><span>All together</span></label><input type="range" id="split" min="0" max="100" value="50">
     <label class="tick"><input type="checkbox" id="errors"> Show where the shade is wrong</label></div>
 </div></section>
@@ -61,12 +62,12 @@
 <section class="ch free on-paint" id="owl" data-ch="owl" data-name="The owl" style="--bg:var(--pink)"><div class="owl">
   <div class="owl-art"><canvas data-art="owl" data-rows="64" aria-hidden="true"></canvas></div>
   <div><h2>Try to get a bad file past the owl</h2><p class="lead">A hot nozzle deserves a second reader. Break a real print file here and the real check reads all of it again.</p>
-    <div class="breaks" id="breaks"></div>
+    <div class="breaks" id="breaks" role="group" aria-label="Ways to break the file"></div>
     <div class="verdict" id="verdict" role="status"><p><strong>Pick a way to break it.</strong></p><p>So far it has refused 34 of 34 broken files and passed 8 of 8 good ones.</p></div></div>
 </div></section>
 
 <section class="ch walk on-paint" id="pictures" data-ch="pictures" data-name="Eight pictures" style="--bg:#ffdfbf"><div class="pin">
-  <div class="say"><h2>Eight pictures, one spool</h2><p class="walk-num"><b class="num" id="walk-min">62.7</b><span id="walk-say"></span></p><p class="acts"><a class="btn" id="walk-go" href="./burn?picture=pearl">Burn this one</a></p></div>
+  <div class="say"><h2>Eight pictures, one spool</h2><p class="walk-num"><b class="num" id="walk-min">62.7</b><span id="walk-say"></span></p><p class="acts"><a class="btn" id="walk-go" href="./burn?picture=pearl&amp;size=full">Burn this one</a></p></div>
   <div class="track" id="track"></div>
   <ol class="strip" id="strip"></ol>
 </div></section>

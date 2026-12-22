@@ -3,13 +3,13 @@ import { COINS, drawCoin, onCoin, owned, type Coin } from "./coins";
 import { fit } from "./rows";
 import { clack } from "./sound";
 
-interface Disc { coin: Coin; face: HTMLCanvasElement; x: number; y: number; vx: number; vy: number; a: number; w: number; r: number; pop: number }
+interface Disc { coin: Coin; face: HTMLCanvasElement; x: number; y: number; vx: number; vy: number; a: number; w: number; r: number; pop: number; inside?: boolean }
 
 /** Coins that fall on the board, roll, knock and pile up. Pick one up and throw it. */
 export function startYard(c: HTMLCanvasElement, told: (coin: Coin, found: boolean) => void): { drop: () => void; shake: () => void; wake: () => void } {
   const g = c.getContext("2d")!; let W = 1, H = 1, k = 1, discs: Disc[] = [], raf = 0, last = 0, still = 0, held: { d: Disc; x: number; y: number; px: number; py: number; t: number; moved: number } | undefined;
   const size = () => { fit(c); k = c.width / c.clientWidth; W = c.clientWidth; H = c.clientHeight; };
-  const radius = (i: number) => Math.min(W * (innerWidth < 700 ? 0.105 : 0.052), 92) * [1, 0.86, 1.08, 0.94, 1.12, 1.02, 0.9, 1.06][i % 8];
+  const radius = (i: number) => Math.min(W * 0.098, H * 0.24, 92) * [1, 0.86, 1.08, 0.94, 1.12, 1.02, 0.9, 1.06][i % 8];
   const skin = (d: Disc) => drawCoin(d.face, Math.round(d.r * 2 * k), d.coin, owned().has(d.coin.key));
 
   function step(dt: number): number {
@@ -30,6 +30,7 @@ export function startYard(c: HTMLCanvasElement, told: (coin: Coin, found: boolea
       }
       for (const d of discs) {
         if (d.y > H - d.r) { d.y = H - d.r; if (d.vy > 0) { if (n === 0 && d.vy > 90) clack(d.vy / 1500, 60 / d.r + 0.2); d.vy *= d.vy > 60 ? -0.36 : 0; } const s = d.vx - d.w * d.r; d.vx -= s * 0.05; d.w += (s * 0.1) / d.r; d.vx *= 0.996; }
+        if (d.y > d.r) d.inside = true; else if (d.inside) { d.y = d.r; if (d.vy < 0) d.vy *= -0.3; }
         for (const [edge, side] of [[d.r, -1], [W - d.r, 1]]) if ((d.x - edge) * side > 0) { d.x = edge; if (d.vx * side > 0) { if (n === 0) clack(Math.abs(d.vx) / 1500); d.vx *= -0.4; } }
       }
     }
@@ -65,7 +66,7 @@ export function startYard(c: HTMLCanvasElement, told: (coin: Coin, found: boolea
   const under = (p: { x: number; y: number }) => discs.find((d) => Math.hypot(d.x - p.x, d.y - p.y) < d.r);
   c.addEventListener("pointerdown", (e) => { const p = at(e), d = under(p); if (!d) return; e.preventDefault(); c.setPointerCapture(e.pointerId); c.classList.add("held"); held = { d, ...p, px: p.x, py: p.y, t: e.timeStamp, moved: 0 }; wake(); });
   c.addEventListener("touchstart", (e) => { const r = c.getBoundingClientRect(), t = e.touches[0]; if (under({ x: t.clientX - r.left, y: t.clientY - r.top })) e.preventDefault(); }, { passive: false });
-  c.addEventListener("pointermove", (e) => { const p = at(e); if (!held) { c.style.cursor = under(p) ? "" : "default"; return; } held.moved += Math.hypot(p.x - held.x, p.y - held.y); held.x = p.x; held.y = Math.min(H - held.d.r, p.y); });
+  c.addEventListener("pointermove", (e) => { const p = at(e); if (!held) { c.style.cursor = under(p) ? "" : "default"; return; } held.moved += Math.hypot(p.x - held.x, p.y - held.y); held.x = p.x; held.y = Math.max(held.d.r, Math.min(H - held.d.r, p.y)); });
   for (const n of ["pointerup", "pointercancel"]) c.addEventListener(n, () => { if (!held) return; const h = held; held = undefined; c.classList.remove("held"); if (h.moved < 8) { h.d.vy = -760; h.d.w = 9; h.d.pop = 1; clack(0.6); told(h.d.coin, owned().has(h.d.coin.key)); } wake(); });
   const shake = () => { for (const d of discs) { d.vy = -900 - Math.random() * 700; d.vx = (Math.random() - 0.5) * 900; d.w = (Math.random() - 0.5) * 18; } wake(); if (calm()) { for (let i = 0; i < 1500; i++) step(0.006); draw(); } };
   onCoin((key) => { const d = discs.find((q) => q.coin.key === key); if (d) { d.pop = 1; void skin(d).then(() => { draw(); wake(); }); } });

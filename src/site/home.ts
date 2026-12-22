@@ -79,7 +79,7 @@ const hero = (() => {
     pose: () => {
       const k = smooth(near * 1.15), e = 1 - (1 - arrive) ** 4;
       const p = pose("hero", { at: [mix(0.72, 0.73, k), mix(0.64, 0.52, k)], size: mix(0.33, 0.62, k), lean: mix(62, 40, k), turn: mix(-15, -14, k), room: 1 - smooth((near - 0.45) * 2.2), dock: 1 - smooth((near - 0.3) * 2.4) }, { size: 0.5, lean: mix(52, 40, k), turn: mix(-18, -12, k), room: 1 - smooth((near - 0.45) * 2.2), dock: 1 - smooth((near - 0.3) * 2.4) });
-      if (e < 1) { p.size *= mix(2.3, 1, e); p.lean = mix(70, p.lean, e); p.turn = mix(p.turn + 34, p.turn, e); p.aim = [spot.x * (1 - e), 6 * (1 - e), -spot.y * (1 - e)]; }
+      if (e < 1) { p.size *= mix(1.07, 1, e); p.turn = mix(p.turn - 7, p.turn, e); }
       return p;
     },
     enter: () => { if (portrait && !play) play = new Playback(board("hero"), portrait); drew = -1; },
@@ -108,7 +108,7 @@ const slow = (() => {
   const speed = () => Math.exp((Number(input.value) / 100) * Math.log(40));
   const say = () => {
     const v = speed(), s = publishedProfile.shade(addUp(v)); $("v-out").textContent = v < 10 ? v.toFixed(1) : String(Math.round(v));
-    $("v-say").textContent = s > 0.85 ? "Nearly black. As slow as the brush may go is 1." : s > 0.45 ? "A deep brown, for hair and shadows." : s > 0.15 ? "Light brown, for skin and sky." : s > 0.03 ? "A faint tan." : "Too fast to leave much of a mark.";
+    $("v-say").textContent = s > 0.85 ? "Nearly black, by our prediction. 1 is as slow as the brush may go." : s > 0.45 ? "A deep brown, for hair and shadows." : s > 0.15 ? "Light brown, for skin and sky." : s > 0.03 ? "A faint tan." : "Too fast to leave much of a mark.";
     input.setAttribute("aria-valuetext", `${v.toFixed(1)} millimetres per second`);
   };
   input.addEventListener("input", () => { redo = true; say(); if (input.value === input.min) win("snail"); if (input.value === input.max) win("hare"); });
@@ -142,7 +142,7 @@ function addUp(v: number): number { return (0.39 * ((Math.PI / 4) * CONTACT)) / 
 
 // One swap: head 1 prints the plate and parks, head 4 heats up and burns.
 const swap = (() => {
-  const SAY = ["Head 1 prints the plate from one spool of wood filament.", "It parks itself and cools down. Nothing drips on the picture.", "Head 4 has no filament in it. It heats to 300 °C and gets wiped, away from your print.", "Then it draws, slow and fast, and parks again. One swap for the whole picture."];
+  const SAY = ["Head 1 prints the plate from one spool of wood filament.", "It parks itself and cools down. It stays away from the picture.", "Head 4 has no filament in it. It heats to 300 °C and gets wiped, away from your print.", "Then it draws, slow and fast, and parks again. One swap for the whole picture."];
   const ENDS = [0.38, 0.52, 0.66, 1], stops = [...document.querySelectorAll<HTMLElement>("#stops li")];
   let play: Playback | undefined, p = 0, said = -1, drew = -1, h: Head = { ...up }, i = 0, reach = 1;
   return {
@@ -310,12 +310,13 @@ function pace(gap: number): void {
 // Text stays where it is. It opens when its chapter has the floor and closes before the next one arrives.
 const ruler = $("scale"), steps = chapters.map((c) => { const l = document.createElement("a"); l.href = `#${c.key}`; l.innerHTML = `<span>${c.el.dataset.name}</span>`; ruler.append(l); return l; }), warm = document.createElement("b"); ruler.append(warm);
 let told = "";
+const foot = document.querySelector<HTMLElement>(".foot")!;
 function rooms(): void {
   const vh = innerHeight, clear = innerWidth > 900 ? -0.16 : -0.02; let now = 0;
   chapters.forEach((c, i) => { const r = c.el.getBoundingClientRect(), next = r.bottom, on = r.top <= vh * (c.pin && i && !chapters[i - 1].pin ? clear : 0.36) && next > vh * (c.pin ? 1.3 : 0.2); if (r.top < vh * 0.5) now = i; if (c.pin) c.el.classList.toggle("on", on); });
-  const far = Math.min(1, scrollY / Math.max(1, document.querySelector<HTMLElement>(".foot")!.offsetTop - vh)), heat = `${Math.round(20 + far * 280)}°`;
+  const far = Math.min(1, scrollY / Math.max(1, foot.offsetTop - vh)), heat = `${Math.round(20 + far * 280)}°`;
   if (heat + now === told) return; told = heat + now; warm.textContent = heat; ruler.style.setProperty("--far", String(far)); steps.forEach((l, i) => { if (i === now) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
-  ruler.classList.toggle("pale", chapters[now].el.classList.contains("on-deep")); ruler.classList.toggle("gone", far >= 1);
+  ruler.classList.toggle("pale", chapters[now].el.classList.contains("on-deep")); ruler.classList.toggle("gone", scrollY + vh * 0.75 > foot.offsetTop); document.body.classList.toggle("ending", scrollY + vh * 0.6 > foot.offsetTop);
 }
 // Tab into a chapter and the page goes there.
 for (const c of chapters) if (c.pin) c.pin.addEventListener("focusin", (e) => { if (!c.el.classList.contains("on") && (e.target as HTMLElement).matches(":focus-visible")) scrollTo({ top: c.el.offsetTop + 2, behavior: "instant" }); });

@@ -50,9 +50,9 @@ ${link(here, "burn", "Burn a picture", "btn small")}
 export const footer = (here: string) => `<footer class="foot on-paint on-fire">
 <div class="foot-top"><p class="foot-line">Three heads print. The fourth one draws.</p>
 <form class="words" id="board-form"><label for="board-word">Give it something to draw. Then move over the wood: where you linger, it burns.</label><div><input id="board-word" type="text" maxlength="12" autocomplete="off" placeholder="Your word"><button type="submit" class="btn">Draw it</button></div></form></div>
-<canvas class="yard" id="yard" aria-hidden="true"></canvas>
 <div class="foot-rows"><canvas aria-hidden="true"></canvas></div>
-<div class="foot-live"><p id="yard-say" role="status">Since you opened this page, the brush would have drawn <strong id="drawn">0 mm</strong> of the portrait.</p><div><button type="button" class="btn ghost small" id="shake">Shake the coins</button><button type="button" class="btn small" id="hint-coin">Where are the others?</button></div></div>
-<nav aria-label="Footer"><ul>${PAGES.map((p) => `<li style="--paint:var(${p.paint})">${link(here, p.file, `<span>${p.name}</span><i></i><b>${p.value}</b>`)}</li>`).join("")}</ul></nav>
+<div class="foot-low"><div class="tray"><canvas class="yard" id="yard" aria-hidden="true"></canvas>
+<div class="foot-live"><p id="yard-say" role="status">Since you opened this page, the brush would have drawn <strong id="drawn">0 mm</strong> of the portrait.</p><div><button type="button" class="btn ghost small" id="shake">Shake the coins</button><button type="button" class="btn small" id="hint-coin">Where are the others?</button></div></div></div>
+<nav aria-label="Footer"><ul>${PAGES.map((p) => `<li style="--paint:var(${p.paint})">${link(here, p.file, `<span>${p.name}</span><i></i><b>${p.value}</b>`)}</li>`).join("")}</ul></nav></div>
 <div class="foot-end"><p><strong>Not printed yet.</strong> Every wood picture on this site is a preview.</p><p><a href="${REPO}">Source code</a></p></div>
 </footer>`;

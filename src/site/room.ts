@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DataTexture, DoubleSide, ExtrudeGeometry, Group, LinearFilter, Mesh, MeshLambertMaterial, MeshStandardMaterial, RedFormat, ShaderMaterial, Shape, ShapeGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3, Vector4, LinearSRGBColorSpace, RepeatWrapping, type Object3D } from "three";
+import { BackSide, LatheGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DataTexture, DoubleSide, ExtrudeGeometry, Group, LinearFilter, Mesh, MeshLambertMaterial, MeshStandardMaterial, RedFormat, ShaderMaterial, Shape, ShapeGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3, Vector4, LinearSRGBColorSpace, RepeatWrapping, type Object3D } from "three";
 
 const PAINT = { pink: "#ff7fa0", blue: "#2f62f2", yellow: "#ffb52e", green: "#12806a", ink: "#1f2350", pale: "#fbead0", wood: "#c2a77d", dark: "#a68a60" };
 const flat = (color: string, roughness = 0.55, metalness = 0) => new MeshStandardMaterial({ color, roughness, metalness });
@@ -37,8 +37,10 @@ export class Room {
     put(spool, 96, 33.4, -52, -0.3);
 
     // A lamp that leans in.
-    const lamp = new Group(), g = flat(PAINT.green), foot = new Mesh(new CylinderGeometry(15, 16, 4, 40), g), a = new Mesh(new CylinderGeometry(1.7, 1.7, 74, 14), flat(PAINT.pale)), b = new Mesh(new CylinderGeometry(1.7, 1.7, 52, 14), flat(PAINT.pale)), joint = new Mesh(new CylinderGeometry(3.6, 3.6, 7, 20), g), shade = new Mesh(new ConeGeometry(17, 23, 40, 1, true), new MeshStandardMaterial({ color: PAINT.green, roughness: 0.3, side: DoubleSide })), bulb = new Mesh(new CylinderGeometry(6, 8, 7, 20), new MeshLambertMaterial({ color: "#000", emissive: "#fff1c4" }));
+    const lamp = new Group(), g = flat(PAINT.green), foot = new Mesh(new CylinderGeometry(15, 16, 4, 40), g), a = new Mesh(new CylinderGeometry(1.7, 1.7, 74, 14), flat(PAINT.pale)), b = new Mesh(new CylinderGeometry(1.7, 1.7, 52, 14), flat(PAINT.pale)), joint = new Mesh(new CylinderGeometry(3.6, 3.6, 7, 20), g), shade = new Group(), bulb = new Mesh(new CylinderGeometry(6, 8, 7, 20), new MeshLambertMaterial({ color: "#000", emissive: "#fff1c4" }));
     foot.position.y = 2; a.position.set(-8, 39, 0); a.rotation.z = 0.22; joint.rotation.x = Math.PI / 2; joint.position.set(-16, 75, 0); b.position.set(8, 86, 0); b.rotation.z = -1.13; shade.position.set(37, 93, 0); shade.rotation.z = 0.5; bulb.position.set(40, 87, 0); bulb.rotation.z = 0.5;
+    // The shade is a closed bell: enamel outside, pale inside, a cap on top.
+    const bell = [[17, -11.5], [16.2, -8], [13, -1], [8.5, 6], [5, 9.5], [4.2, 12], [0, 12.4]].map(([x, y]) => new Vector2(x, y)); shade.add(new Mesh(new LatheGeometry(bell, 48), flat(PAINT.pink, 0.3)), new Mesh(new LatheGeometry(bell.slice(0, 5), 48), new MeshLambertMaterial({ color: "#fff1d0", emissive: "#c98a3a", side: BackSide })));
     lamp.add(foot, a, b, joint, shade, bulb); put(lamp, -74, 0, -84, -0.2);
 
     // Finished plates: one leaning, a stack, and coins lying about.

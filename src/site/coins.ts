@@ -46,10 +46,10 @@ let box: HTMLElement | undefined, timer = 0;
 async function toast(coin: Coin): Promise<void> {
   if (!box) { box = document.createElement("div"); box.className = "toast"; box.setAttribute("role", "status"); document.body.append(box); }
   const c = document.createElement("canvas"), t = document.createElement("p"), n = COINS.length - have.size;
-  await drawCoin(c, 180, coin, true);
-  t.innerHTML = `<strong>${coin.name} is yours</strong><span>${coin.got} ${n ? `${have.size} of ${COINS.length} coins. They land at the bottom of every page.` : "That is all eight. Something is waiting at the bottom of the page."}</span>`;
+  await drawCoin(c, 120, coin, true);
+  t.innerHTML = `<strong>${coin.name} is yours.</strong> ${n ? `${have.size} of ${COINS.length}` : "All eight! Look at the bottom of the page"}`;
   box.replaceChildren(c, t); box.classList.remove("in"); void box.offsetWidth; box.classList.add("in"); found();
-  clearTimeout(timer); timer = window.setTimeout(() => box!.classList.remove("in"), 5200);
+  clearTimeout(timer); timer = window.setTimeout(() => box!.classList.remove("in"), 2800);
 }
 
 /** The prize: all eight coins as one picture, ready for the burn page. */
