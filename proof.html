@@ -20,7 +20,7 @@
   <li><b class="num">22%</b><p>less colour error than setting each speed on its own, in the planner’s own heat model. Better on 8 of 8 pictures.</p></li>
   <li><b class="num">0.011</b><p>mm is the furthest the motors strayed from the plan, over 16728 strokes.</p></li>
   <li><b class="num">0</b><p>steps sent to the filament motor of the brush head.</p></li>
-  <li><b class="num">38</b><p>broken files tried. The safety check refused every one, and passed 8 of 8 good ones.</p></li></ul>
+  <li><b class="num">42</b><p>broken files tried. The safety check refused every one, and passed 8 of 8 good ones.</p></li></ul>
 </section>
 
 <section class="band" id="pictures"><div class="tell"><h2>Eight pictures, planned twice</h2><p class="lead">Once the plain way, where each point gets the speed a big flat patch of its shade would need. Once with all speeds solved together.</p></div>
@@ -54,10 +54,11 @@
 <section class="band on-wood" id="hot"><div class="tell"><h2>Is 300 °C hot enough?</h2><p class="lead">The lab data was taken at 340 °C. A U1 head stops at 300 °C, where wood darkens slower. But rows overlap, so each point is heated more than once. If that heat adds up, it is enough.</p></div>
   <p class="sum"><span><b>0.39</b>the darkening rate, against 340 °C</span><i>×</i><span><b>2.55</b>the heat from overlapping rows</span><i>=</i><span><b>0.99</b>almost the same, on paper</span></p>
   <h3>Predicted colour change for each brush speed</h3><!--shades-->
+  <p class="limit"><strong>Where the lab data comes from.</strong> Two studies from 2024. <a href="https://doi.org/10.1145/3654777.3676456">Speed-Modulated Ironing</a> (UIST) measured how wood PLA darkens when an empty nozzle reheats it at different speeds. <a href="https://doi.org/10.1016/j.addma.2024.104064">3D printed pyrography</a> (Additive Manufacturing) measured its colour at nozzle heats from 195 to 300 °C. Neither reheated the flat top of a finished plate, which is what this does.</p>
   <p class="limit"><strong>The limits.</strong> The darkest colour in the published photos is 45.2, so anything past that is an estimate. The lab data comes from upright walls, and this burns flat tops. The link between heat and shade comes from plastic being printed, and is used here for wood that is heated a second time. That step is an assumption. If the heat of neighbouring rows did not add up at all, the slowest stroke would reach 19.1 instead of 63.1: a pale picture, but a picture.</p>
 </section>
 
-<section class="band on-paint" id="refused" style="--bg:var(--pink)"><div class="tell"><h2>38 ways to break a file</h2><p class="lead">Each one is a good file with one thing wrong. Press a number to hand it to the owl.</p></div><!--refused--></section>
+<section class="band on-paint" id="refused" style="--bg:var(--pink)"><div class="tell"><h2>42 ways to break a file</h2><p class="lead">Each one is a good file with one thing wrong. Press a number to hand it to the owl.</p></div><!--refused--></section>
 
 <section class="band" style="--bg:var(--inset)"><div class="tell"><h2>What went wrong on the way</h2></div>
   <ul class="wrongs"><li><h3>The first planner barely helped</h3><p>It improved pictures by a few percent and left ripples. Solving for all speeds at once fixed both.</p></li>

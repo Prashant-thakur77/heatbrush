@@ -1,5 +1,9 @@
 {
   "note": "Values taken from two published studies of wood-filled PLA. Colours at 100 mm/min come from a table; colours by speed were read off a plot, so treat them as within about 3 RGB units.",
+  "sources": {
+    "colourByTemperature, colourBySpeed, rangeCheck": { "title": "3D printed pyrography: Using wood filament and dynamic control of nozzle temperature for embedding shades of color in objects", "authors": "Moon, Yi, Savage, Bianchi", "where": "Additive Manufacturing 83 (2024) 104064", "doi": "https://doi.org/10.1016/j.addma.2024.104064" },
+    "reheating": { "title": "Speed-Modulated Ironing: High-Resolution Shade and Texture Gradients in Single-Material 3D Printing", "authors": "Ozdemir, AlAlawi, Dogan, Martinez Castro, Mueller, Doubrovski", "where": "UIST 2024", "doi": "https://doi.org/10.1145/3654777.3676456" }
+  },
   "colourByTemperature": {
     "speedMmPerMin": 100,
     "points": [

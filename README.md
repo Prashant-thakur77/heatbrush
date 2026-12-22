@@ -60,7 +60,7 @@ Shine works like ironing, with two differences: it polishes only the shapes you 
 2. **Pick the shades.** Your photo is turned into shades of burned wood.
 3. **Plan the heat.** Wood darkens with the heat it has had. The brush is hotter than the print and moves at a set speed, so speed decides the shade. The hot tip is wider than the space between rows, so each stroke should also warm its neighbours. HeatBrush solves for all speeds together to allow for that.
 4. **Add one step.** The brush step goes in just before the end of the print. Every line from your slicer stays as it was.
-5. **Check it.** A separate reader goes through the finished file and refuses it if anything looks unsafe.
+5. **Check it.** A separate reader goes through the finished file and refuses it if the brush step breaks one of 15 rules.
 
 ## Why the U1
 
@@ -86,10 +86,19 @@ All of this comes from computer checks, not prints.
 | What if someone halves the print speed on the screen? | The file puts it back to 100% within a minute. Without that, the brush would stay on the plate twice as long |
 | What if someone cancels one of three parts? | Before brushing starts, that part is left alone. If all are cancelled, the brush never comes down |
 | Does it handle other people's parts and settings? | 50 of 50 went as expected in Snapmaker Orca 2.4.2, and 50 of 50 in 2.4.3. It brushed 42 and turned down 8 with a reason |
-| Does the safety check work? | Passes 8 of 8 good burn files and 9 of 9 ready files. Refuses 38 of 38 broken burn files and 38 of 38 broken shine files |
+| Does the safety check work? | Passes 8 of 8 good burn files and 9 of 9 ready files. Refuses 42 of 42 broken burn files and 42 of 42 broken shine files |
 | How long does a picture take? | 26.6 to 90.2 minutes of brushing at full size and darkness. Quick mode: 6.6 to 23 minutes, smaller and lighter |
 
-`npm run evidence` works these out again on your computer.
+`npm run evidence -- --firmware` and `npm run slices -- --firmware` work all of these out again on your computer. They need Docker. Without it, `npm run evidence` does the pictures and the safety check.
+
+## Where the heat data comes from
+
+The shades are predicted from two published studies of wood-filled PLA. No code from either is used.
+
+- **How reheating darkens wood, by speed:** [Speed-Modulated Ironing: High-Resolution Shade and Texture Gradients in Single-Material 3D Printing](https://doi.org/10.1145/3654777.3676456), Ozdemir, AlAlawi, Dogan, Martinez Castro, Mueller and Doubrovski, UIST 2024. It prints with one nozzle and reheats each layer of the outer walls with a second, empty one, at 340 °C.
+- **The colour of wood PLA from 195 to 300 °C:** [3D printed pyrography: Using wood filament and dynamic control of nozzle temperature for embedding shades of color in objects](https://doi.org/10.1016/j.addma.2024.104064), Moon, Yi, Savage and Bianchi, Additive Manufacturing, 2024. It uses one nozzle and changes its heat while printing.
+
+HeatBrush burns the flat top of a finished plate instead, after one head swap, at the 300 °C a U1 can reach. Neither study did that, so the [test plate](docs/TESTERS.md#wood-pla-the-burn-test) has the last word. [How the data is used](docs/EVAL.md#2-is-300-c-hot-enough).
 
 ## What it will not do
 
@@ -119,7 +128,7 @@ sliced file ► top face ┘                                    │
 | `src/cli` | The same tools for the command line |
 | `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
 | `slice-check` | Slices 50 parts in Snapmaker Orca, without a screen, and tries each one |
-| `science` | The lab data and the fit |
+| `science` | The lab data, its two sources and the fit |
 | `samples/ready` | Nine finished print files: two tests, a two-in-one plate, a QR code, a portrait, a snowflake, tags and coasters |
 | `docs/evidence` | Saved runs behind every number |
 
@@ -130,7 +139,7 @@ npm test                          # unit tests, broken files, and every number i
 npm run build                     # the site and the command line tool
 npm run check:app                 # opens every built page in Chrome and uses the tool
 npm run evidence -- --firmware    # all evidence, needs Docker
-npm run slices                    # 50 parts through Snapmaker Orca, needs Docker
+npm run slices -- --firmware      # 50 parts through Snapmaker Orca, needs Docker
 ```
 
 Ideas that need a printer: shades on different wood filaments, a smaller nozzle for finer detail, and a faster brush for large plates.

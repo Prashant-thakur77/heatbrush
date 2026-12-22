@@ -18,6 +18,15 @@
 
 ## 2. Is 300 °C hot enough?
 
+The heat model is built from two studies of wood-filled PLA:
+
+| Study | What HeatBrush takes from it |
+|---|---|
+| [Speed-Modulated Ironing: High-Resolution Shade and Texture Gradients in Single-Material 3D Printing](https://doi.org/10.1145/3654777.3676456). Ozdemir, AlAlawi, Dogan, Martinez Castro, Mueller and Doubrovski, UIST 2024 | How fast wood darkens when a second, empty nozzle passes over it at 340 °C, the darkest colour change, and the 1.3 mm contact width |
+| [3D printed pyrography: Using wood filament and dynamic control of nozzle temperature for embedding shades of color in objects](https://doi.org/10.1016/j.addma.2024.104064). Moon, Yi, Savage and Bianchi, Additive Manufacturing, 2024 | The colour of wood PLA at each nozzle temperature from 195 to 300 °C, its colour at five speeds, and the colour ranges used to check the fit |
+
+The values are in [published.json](../science/published.json). The second set gives the step from 340 °C down to 300 °C, which neither study tested for reheating wood.
+
 The reheating data was taken at 340 °C. A U1 head stops at 300 °C, where wood darkens at 0.39 of that rate. Overlapping rows give 2.55 times the heat of a single pass. Together that is 0.99, so on paper the U1 reaches the same shades. That holds only if the heat of overlapping rows adds up.
 
 | Speed | Predicted colour change (Delta E) |
@@ -38,7 +47,7 @@ In the worst case a picture would still show, but pale: light and mid browns ins
 **Limits.**
 - The width of the hot tip comes from the study. It has not been measured on a U1 nozzle.
 - Slow, very hot passes over PLA can roughen the surface or leave small holes. The model predicts colour only.
-- The nozzle grows by a few hundredths of a millimetre between print heat and 300 °C. Head 4 should be calibrated hot, and the five test lines cover the rest.
+- The nozzle grows by a few hundredths of a millimetre between print heat and 300 °C. The U1's own offset calibration comes first, and the five test lines show what is left.
 - The link between temperature and shade comes from a study of plastic being printed at different temperatures. HeatBrush uses it for wood that is printed first and heated again from above. That step is an assumption.
 - The model assumes the nozzle touches the wood. Head 4 a little too high would leave no mark, and a little too low would leave a groove. The test plate has five lines at five heights to find the right one.
 - The darkest colour in the published photos is 45.2. Anything darker is an estimate.
@@ -60,7 +69,7 @@ The printed layers and the brush step run through Snapmaker's published firmware
 | Time on the plate, in the motor steps and in the file | 3775.2 and 3759.7 seconds |
 | Head changes | one out, one back |
 
-Time matters as much as place, because a nozzle that lingers burns deeper. The check fails a file when the strokes come in another order, or when the brush stays on the plate more than 1.3 times as long as written.
+Time matters as much as place, because a nozzle that lingers burns deeper. The check fails a file when the strokes come in another order, when the brush stays on the plate more than 1.3 times as long as written, or when it spends more than 9 seconds on one spot. In the portrait the longest stay on one spot is 2.5 seconds.
 
 Two bad files were sent as a control. The firmware stopped both: one asked for too much heat, one went past the bed.
 
@@ -85,9 +94,11 @@ A part cancelled after brushing has started is still brushed. The firmware waits
 
 ## 4. Does the safety check catch bad files?
 
-It passes 8 of 8 good files and refuses 38 of 38 broken ones. Each broken file is a good file with one thing wrong.
+It passes 8 of 8 good files and refuses 42 of 42 broken ones. Each broken file is a good file with one thing wrong.
 
 The first version was too trusting. In a planned attack on it, commands written in an odd way got through: `E+5` pushes filament on the printer, but the check did not see it. The check now accepts only exact line forms, and those attacks are part of the test set.
+
+A second attack found four more gaps. A brush circling one corner or shaking on the spot stayed under the time limit. A file checked without its sliced original could hide a head at 350 °C, or a move after the brush step. All four are refused now. The same review found that a part with an accent in its name was refused for no good reason, and that a plate lying inside a ring was marked as the ring. Both work now.
 
 ## 5. Does it work with files it has never seen?
 
@@ -102,7 +113,7 @@ Snapmaker Orca sliced all of them with its own U1 profiles. Every part HeatBrush
 
 In version 2.4.3 it took 42 parts and turned down 8, each with a reason. The furthest the motors strayed in those files is 0.033 mm.
 
-The set also showed what HeatBrush failed to say. It took files set up for other nozzles, plates with a very thin top and ironed plates for shine without a word about them, and one refusal did not explain itself. It now warns about the first three and gives a clear reason for the last.
+The set also showed what HeatBrush failed to say. It took files set up for other nozzles, plates with a very thin top and ironed plates for shine without a word about them, and one refusal did not explain itself. With two parts of different heights, it brushed the taller one and said nothing about the other. It now warns about the first four cases and gives a clear reason for the refusal.
 
 **Limit.** The cases and the expected answers were written by the maker of this tool. Files from real U1 owners would be a harder test.
 
@@ -113,7 +124,7 @@ Shine has no model behind it. Ironing is a known way to make a top face smoother
 | Check | Result |
 |---|---|
 | Ready files that pass the safety check | 9 of 9 |
-| Broken shine files refused | 38 of 38 |
+| Broken shine files refused | 42 of 42 |
 | Filament steps on the brush head in the shine test | 0 |
 | Head swaps to the brush for six shiny tags | 1 |
 | Brush time for six shiny tags | 4 minutes |
@@ -146,6 +157,6 @@ For the QR check, five texts were planned at four sizes, with squares from 1.2 t
 npm ci
 npm run evidence                  # pictures, model and safety
 npm run evidence -- --firmware    # also the firmware runs, needs Docker
-npm run slices                    # 50 parts through Snapmaker Orca, needs Docker
+npm run slices -- --firmware      # 50 parts through Snapmaker Orca, needs Docker
 npm test                          # fails if a number on this page is out of date
 ```

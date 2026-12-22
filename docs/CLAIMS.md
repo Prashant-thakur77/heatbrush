@@ -1,6 +1,6 @@
 # Every published number and where it comes from
 
-`npm run evidence -- --firmware` writes the saved runs in `docs/evidence/`. `npm test` fails if a value here differs from the saved run, or if the README, the evaluation or a page of the site uses a number that is not on this page.
+`npm run evidence -- --firmware` writes the saved runs in `docs/evidence/`, and `npm run slices -- --firmware` writes the one about other people's parts. `npm test` fails if a value here differs from the saved run, or if the README, the evaluation or a page of the site uses a number that is not on this page.
 
 | Claim | Value | Saved in |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Quick mode: quickest picture, minutes | `6.6` | `pictures.quickMinutes.shortest` |
 | Quick mode: slowest picture, minutes | `23` | `pictures.quickMinutes.longest` |
 | Good files the safety check passes | `8 of 8` | `safety.goodFilesPassed` |
-| Broken files the safety check refuses | `38 of 38` | `safety.brokenFilesRefused` |
+| Broken files the safety check refuses | `42 of 42` | `safety.brokenFilesRefused` |
 | Brush moves found in the firmware's motor steps | `16728` | `firmware.runs.0.brush.contactMoves` |
 | Brush path in the motor steps, mm | `7670` | `firmware.runs.0.brush.lengthMm` |
 | Largest distance between the planned path and the motor steps, mm | `0.011` | `firmware.runs.0.brush.largestPathErrorMm` |
@@ -26,6 +26,7 @@
 | Strokes made in the order they are written | `true` | `firmware.runs.0.brush.inOrder` |
 | Time the brush touches the plate in the motor steps, seconds | `3775.2` | `firmware.runs.0.brush.secondsInContact` |
 | The same time as the file asks for, seconds | `3759.7` | `firmware.runs.0.brush.secondsWritten` |
+| Longest time the brush spends on one spot, seconds | `2.5` | `firmware.runs.0.brush.longestStaySeconds` |
 | Print speed set to half before brushing: seconds on the plate | `3775.2` | `firmware.people.half-speed.brush.secondsInContact` |
 | Print speed set to half in the middle of brushing: seconds on the plate | `3832.3` | `firmware.people.half-speed-midway.brush.secondsInContact` |
 | Control, speed never put back: seconds on the plate | `7528.8` | `firmware.people.half-speed-not-put-back.brush.secondsInContact` |
@@ -44,7 +45,7 @@
 | Test plate: largest path distance, mm | `0.028` | `firmware.runs.2.brush.largestPathErrorMm` |
 | Quick portrait: brush moves in the motor steps | `5952` | `firmware.runs.3.brush.contactMoves` |
 | Ready files that pass the safety check | `9 of 9` | `ready.passed` |
-| Broken shine files the safety check refuses | `38 of 38` | `ready.brokenShineFilesRefused` |
+| Broken shine files the safety check refuses | `42 of 42` | `ready.brokenShineFilesRefused` |
 | Shine: brush speed, mm/s | `20` | `ready.shine.speed` |
 | Shine: space between rows, mm | `0.2` | `ready.shine.rowsMm` |
 | Shine test: brush heat, °C | `220` | `ready.files.shine-test.temp` |
@@ -88,4 +89,4 @@
 
 ## Settings and machine facts
 
-These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle is taken to touch a circle 1.3 mm wide, which is the value from the lab study and has not been measured on a U1, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Slicer versions tested: Snapmaker Orca 2.4.2 and 2.4.3. The firmware check fails a file whose brush stays on the plate more than 1.3 times as long as written. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The file resets the print speed to 100% before each run and every minute. The lab data covers 195 to 340 °C. Shine works between 200 and 260 °C and at 10 to 45 mm/s, with 15 squares on its test plate. A new QR code gets 1.8 mm for each square. Where two shiny pictures overlap, the first gets stripes 2 mm wide and the second 1.2 mm. The shine test takes about 12 minutes in all. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.
+These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle is taken to touch a circle 1.3 mm wide, which is the value from the lab study and has not been measured on a U1, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above, and one of the broken test files heats a head to 350 °C. Firmware versions tested: 2.1.0 and 2.2.0. Slicer versions tested: Snapmaker Orca 2.4.2 and 2.4.3. The firmware check fails a file whose brush stays on the plate more than 1.3 times as long as written, or more than 9 seconds inside one circle of 1.3 mm. The safety check allows 8 seconds. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The file resets the print speed to 100% before each run and every minute. The lab data covers 195 to 340 °C and comes from two studies published in 2024: [Speed-Modulated Ironing](https://doi.org/10.1145/3654777.3676456) for reheating at 340 °C, its darkest colour change and the 1.3 mm contact width, and [3D printed pyrography](https://doi.org/10.1016/j.addma.2024.104064) for the colours from 195 to 300 °C and the range checks. Shine works between 200 and 260 °C and at 10 to 45 mm/s, with 15 squares on its test plate. A new QR code gets 1.8 mm for each square. Where two shiny pictures overlap, the first gets stripes 2 mm wide and the second 1.2 mm. The shine test takes about 12 minutes in all. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.
