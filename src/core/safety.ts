@@ -42,7 +42,7 @@ export const RULES: Record<string, string> = {
   back: "The print head is back and hot for the end, clear of the picture",
   cool: "Every other head is off while the brush works",
   off: "The brush head is switched off afterwards",
-  known: "Every line is one a brush step may use",
+  known: "The brush step holds only commands from a short safe list",
 };
 
 /**

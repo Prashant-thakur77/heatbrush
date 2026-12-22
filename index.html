@@ -54,7 +54,7 @@
 
 <section class="ch free on-deep" id="shine" data-ch="shine" data-name="Any PLA" style="--bg:#08343b;--glow:#3fb0a4"><div class="gleam">
   <div class="gleam-stage"><canvas id="gleam" width="560" height="560" role="img" aria-label="Preview: a blue plastic plate with a shiny snowflake that catches the light"></canvas></div>
-  <div><h2>No wood filament? Make it shine</h2><p class="lead">The same empty head, at normal print heat. It polishes a shape into any PLA, so the shape gleams on a matt plate. Six gift tags take about 4 minutes of brushing.</p>
+  <div><h2>No wood filament? Make it shine</h2><p class="lead">The same empty head, at normal print heat. It polishes a shape into any PLA, so the shape should gleam on a matt plate. Six gift tags take about 4 minutes of brushing.</p>
     <div class="gleam-pick" id="gleam-shapes" role="group" aria-label="Shape"></div><div class="gleam-paint" id="gleam-paints" role="group" aria-label="Filament colour"></div>
     <p class="acts"><a class="btn" id="gleam-go" href="./burn?finish=shine&amp;picture=snowflake">Polish this one</a><a class="btn ghost" href="./burn?plate=tags&amp;name=Maya,Leo,Zara,Sam,Ivy,Noor">Six names at once</a></p>
     <p class="small">A drawing of matt and shiny plastic, not a photo.</p></div>
@@ -71,14 +71,14 @@
 
 <section class="ch on-deep" id="heat" data-ch="heat" data-name="Heat adds up" style="--bg:#083a31"><div class="pin">
   <div class="say"><h2>Every stroke warms its neighbours</h2><p class="lead">The hot tip is wider than the space between rows. Set each speed on its own and edges smear. HeatBrush works out all the speeds together.</p></div>
-  <div class="dial"><p class="num">33%</p><p>less colour error over this whole dog, in our heat model. The average over eight pictures is 22%.</p>
+  <div class="dial"><p class="num">33%</p><p>closer to the wanted shades over this whole dog, in our heat model. The average over eight pictures is 22%.</p>
     <label for="split" class="ends"><span>Each speed alone</span><span>All together</span></label><input type="range" id="split" min="0" max="100" value="50">
     <label class="tick"><input type="checkbox" id="errors"> Show where the shade is wrong</label></div>
 </div></section>
 
 <section class="ch tall on-deep" id="path" data-ch="path" data-name="The path" style="--bg:#2a1150"><div class="pin">
   <div class="say"><h2>Fly over the burn</h2><p class="lead">This is the portrait as heat: the darker the wood, the higher the ridge. We ran the finished file through Snapmaker’s published firmware and read back every motor step. This is a computer check, not a print.</p></div>
-  <div class="dial"><p class="num">0.011</p><p>mm. The furthest the motors strayed from the plan, over 16728 strokes.</p>
+  <div class="dial"><p class="num">0.011</p><p>mm. The furthest the simulated motors strayed from the plan, over 16728 strokes.</p>
     <label for="zoom" class="ends"><span>Whole picture</span><span>A few strokes</span></label><input type="range" id="zoom" min="0" max="100" value="0"><p id="zoom-say" class="quiet"></p></div>
 </div></section>
 

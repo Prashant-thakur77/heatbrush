@@ -277,7 +277,7 @@ export function setFinish(to: "wood" | "shine", load = true): void {
   document.body.classList.toggle("shiny", shiny);
   document.querySelector<HTMLInputElement>(`input[name=finish][value=${to}]`)!.checked = true;
   $("burn-title").textContent = shiny ? "Polish a shape" : "Burn a picture";
-  $("burn-lead").textContent = shiny ? "The same empty head at normal print heat. It makes a shape glossy on a matt plate, in any PLA colour and in a few minutes." : "Pick a picture, add your sliced plate, download one print file. The plate you see is drawn from that file.";
+  $("burn-lead").textContent = shiny ? "The same empty head at normal print heat. It should make a shape glossy on a matt plate, in any PLA colour and in a few minutes." : "Pick a picture and download one print file. It starts with our sample plaque; add your own sliced plate in step 2.";
   canvas.setAttribute("aria-label", shiny ? "Preview of the plate with its polished parts, drawn from the finished print file" : "Preview of the burned plate, drawn from the finished print file");
   if (view !== "burned") { view = "burned"; document.querySelector<HTMLInputElement>("input[name=view][value=burned]")!.checked = true; }
   const b = bestShine.get(); if (b) { set("shine-speed", b.speed); set("shine-trim", b.trim); }

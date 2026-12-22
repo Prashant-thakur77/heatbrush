@@ -18,18 +18,18 @@
 
 <section class="ledger" aria-label="The short version"><ul>
   <li><b class="num">22%</b><p>less colour error than setting each speed on its own, in the planner’s own heat model. Better on 8 of 8 pictures.</p></li>
-  <li><b class="num">0.011</b><p>mm is the furthest the motors strayed from the plan, over 16728 strokes.</p></li>
+  <li><b class="num">0.011</b><p>mm is the furthest the simulated motors strayed from the plan, over 16728 strokes.</p></li>
   <li><b class="num">0</b><p>steps sent to the filament motor of the brush head.</p></li>
   <li><b class="num">42</b><p>broken files tried. The safety check refused every one, and passed 8 of 8 good ones.</p></li></ul>
 </section>
 
-<section class="band" id="pictures"><div class="tell"><h2>Eight pictures, planned twice</h2><p class="lead">Once the plain way, where each point gets the speed a big flat patch of its shade would need. Once with all speeds solved together.</p></div>
-  <p class="key"><span class="k before"></span><span>Plain</span><span class="k"></span><span>Planned</span></p><p>Each bar is the average colour error, in Delta E. Shorter is better.</p>
+<section class="band" id="pictures"><div class="tell"><h2>Eight pictures, planned twice</h2><p class="lead">Once the plain way, where each point gets a speed from a simple table. Once with all speeds worked out together, so each row allows for the heat of the next.</p></div>
+  <p class="key"><span class="k before"></span><span>Plain</span><span class="k"></span><span>Planned</span></p><p>Each bar shows how far the predicted shades are from the wanted ones, on average. The unit is Delta E, the usual measure of colour difference. Shorter is better.</p>
   <!--pictures-->
   <p class="limit"><strong>The limit.</strong> The planner and the score use the same heat model. This shows the maths does its job. It does not show that the model matches your wood.</p>
 </section>
 
-<section class="band on-deep" id="firmware" style="--bg:var(--night);--glow:#4a78ff"><div class="tell"><h2>The printer’s own code, run without a printer</h2><p class="lead">Snapmaker publishes the U1’s firmware source. The printed layers and the brush step run through it, versions 2.1.0 and 2.2.0, and every motor step is turned back into a nozzle position, in order and on the clock.</p></div>
+<section class="band on-deep" id="firmware" style="--bg:var(--night);--glow:#4a78ff"><div class="tell"><h2>The printer’s own code, run without a printer</h2><p class="lead">Snapmaker publishes the U1’s firmware source. The printed layers and the brush step run through it, versions 2.1.0 and 2.2.0, and we work back from every motor step to where the nozzle was, and when.</p></div>
   <table class="plain"><tbody>
   <tr><th scope="row">Path the brush draws, for the portrait at full size</th><td>7670 mm</td></tr>
   <tr><th scope="row">Lowest nozzle height, with the top face at 3.05 mm</th><td>3.05 mm</td></tr>

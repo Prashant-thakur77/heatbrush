@@ -33,7 +33,7 @@
       <button type="button" id="forget" class="link" hidden>Go back to the lab data</button>
     </div>
     <div class="steps">
-      <div class="intro"><h1 id="burn-title">Burn a picture</h1><p class="lead" id="burn-lead">Pick a picture, add your sliced plate, download one print file. The plate you see is drawn from that file.</p>
+      <div class="intro"><h1 id="burn-title">Burn a picture</h1><p class="lead" id="burn-lead">Pick a picture and download one print file. It starts with our sample plaque; add your own sliced plate in step 2.</p>
         <fieldset class="switch finish"><legend>Which filament do you have?</legend>
           <label><input type="radio" name="finish" value="wood" checked><span>Wood PLA<small>burns brown</small></span></label>
           <label><input type="radio" name="finish" value="shine"><span>Any other PLA<small>turns shiny</small></span></label>
@@ -106,7 +106,7 @@
             <label for="pitch">Row spacing</label><input type="range" id="pitch" min="0.3" max="0.8" step="0.1" value="0.4" data-unit=" mm"><output for="pitch"></output>
           </div>
         </details>
-        <p class="note"><strong>Not printed yet.</strong> The file runs through the U1's own firmware code in a simulator, but no real printer has made a plate so far. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide">guide</a> has every step.</p>
+        <p class="note"><strong>Not printed yet.</strong> Our ready files ran through the U1's own firmware code in a simulator, but no real printer has made a plate so far. Your own file gets the safety checks above. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide">guide</a> has every step.</p>
       </section>
       <div class="bar"><button type="button" class="mini" id="mini" hidden aria-label="Back to the plate"><canvas width="168" height="168"></canvas></button><dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl><div><p id="status" class="status" role="status"></p><button type="button" id="download" class="btn" disabled>Download the print file</button></div></div>
     </div>

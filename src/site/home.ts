@@ -317,10 +317,12 @@ function pace(gap: number): void {
 // Text stays where it is. It opens when its chapter has the floor and closes before the next one arrives.
 const ruler = $("scale"), steps = chapters.map((c) => { const l = document.createElement("a"); l.href = `#${c.key}`; l.innerHTML = `<span>${c.el.dataset.name}</span>`; ruler.append(l); return l; }), warm = document.createElement("b"); ruler.append(warm);
 let told = "";
+/** How near the next chapter may come before the text closes. Sooner when the plate slides under the text or rows cross it. */
+const stay = (key: string, i: number): number => (key === "heat" || !chapters[i + 1]?.pin ? 1.3 : 1.05);
 const foot = place(document.querySelector<HTMLElement>(".foot")!);
 function rooms(): void {
-  const vh = innerHeight, y = scrollY, clear = innerWidth > 900 ? -0.16 : -0.02; let now = 0;
-  chapters.forEach((c, i) => { const top = c.spot.top - y, next = top + c.spot.tall, on = top <= vh * (c.pin && i && !chapters[i - 1].pin ? clear : 0.36) && next > vh * (c.pin ? 1.3 : 0.2); if (top < vh * 0.5) now = i; if (c.pin) c.el.classList.toggle("on", on); });
+  const vh = innerHeight, y = scrollY, clear = innerWidth > 900 ? -0.1 : -0.02; let now = 0;
+  chapters.forEach((c, i) => { const top = c.spot.top - y, next = top + c.spot.tall, on = top <= vh * (c.pin && i && !chapters[i - 1].pin ? clear : 0.36) && next > vh * (c.pin ? stay(c.key, i) : 0.2); if (top < vh * 0.5) now = i; if (c.pin) c.el.classList.toggle("on", on); });
   const far = Math.min(1, scrollY / Math.max(1, foot.top - vh)), heat = `${Math.round(20 + far * 280)}°`;
   const end = foot.top - scrollY, gone = vh * 0.75 > end, ending = vh * 0.6 > end, next = `${heat} ${now} ${gone} ${ending}`;
   if (next === told) return; told = next; document.body.dataset.now = chapters[now].key; warm.textContent = heat; ruler.style.setProperty("--far", String(far)); steps.forEach((l, i) => { if (i === now) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
@@ -399,7 +401,7 @@ $("again").addEventListener("click", () => { hero.again(); $("hint").hidden = fa
 for (const b of document.querySelectorAll<HTMLButtonElement>("#stops button")) b.addEventListener("click", () => { const el = chapters.find((c) => c.key === "swap")!.el; glide(el.offsetTop + Number(b.dataset.to) * (el.offsetHeight - innerHeight - chapters.find((c) => c.key === "swap")!.pad)); });
 
 // ---------- the owl ----------
-const BREAKS: [string, string][] = [["the brush is set to 320 °C", "Make it too hot"], ["a stroke digs 0.3 mm in", "Dig into the wood"], ["the brush pushes filament", "Push filament"], ["filament hidden behind a plus sign", "Hide filament behind a plus"], ["a stroke runs off the plate", "Run off the plate"], ["the brush waits on the wood", "Stop and wait on the wood"], ["the brush head is left on", "Leave the heater on"], ["an unknown command slips in", "Slip in a strange command"]];
+const BREAKS: [string, string][] = [["the brush is set to 320 °C", "Make it too hot"], ["a stroke digs 0.3 mm in", "Dig into the wood"], ["the brush pushes filament", "Push filament"], ["filament hidden behind a plus sign", "Hide a filament push"], ["a stroke runs off the plate", "Run off the plate"], ["the brush waits on the wood", "Stop and wait on the wood"], ["the brush head is left on", "Leave the heater on"], ["an unknown command slips in", "Slip in a strange command"]];
 let files: Promise<string[]> | undefined, refused = 0;
 for (const [name, text] of BREAKS) {
   const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.setAttribute("aria-pressed", "false");

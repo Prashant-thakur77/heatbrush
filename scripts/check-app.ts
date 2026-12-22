@@ -45,6 +45,11 @@ await step("wanted and speed views", async () => {
   await page.getByText("Wanted", { exact: true }).click(); await page.screenshot({ path: "out/app/wanted.png" }); await page.getByText("Burned", { exact: true }).click();
 });
 await step("a typed name", async () => { await page.fill("#words", "Maya"); await page.click("#words-form button"); await page.waitForTimeout(300); await ready(page); expect(!(await page.locator("#oval").isChecked()), "the oval cuts the ends off a name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/name.png" }); });
+await step("the test plate link opens at the top, from any depth", async () => {
+  await page.mouse.move(1000, 500); for (let i = 0; i < 5; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(60); }
+  await page.click('.note a[href="#test"]'); await page.waitForTimeout(700); expect((await page.evaluate(() => scrollY)) < 5, "the page stayed further down");
+  await page.click('#tabs a[href="#burn"]'); await page.waitForTimeout(200);
+});
 await step("your own picture", async () => { await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(300); await ready(page); });
 await step("a broken picture is refused with a reason", async () => { await page.setInputFiles("#picture-file", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("nope") }); await page.getByText("could not be opened").waitFor(); });
 }
