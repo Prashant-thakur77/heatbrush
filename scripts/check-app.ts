@@ -93,7 +93,7 @@ await step("a swipe over a slider or the stamp plate scrolls and changes nothing
     const b = (await p.locator(id).boundingBox())!, x = b.x + b.width * 0.25, y = b.y + Math.min(b.height / 2, 120), from = await p.evaluate(() => scrollY);
     await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     for (let i = 1; i <= 12; i++) { await p.waitForTimeout(16); await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - i * 18 }] }); }
-    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForTimeout(400); expect((await p.evaluate(() => scrollY)) - from > 60, `${id} holds the page still`);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForFunction((y) => scrollY - y > 60, from, { timeout: 5000 }).catch(() => { throw new Error(`${id} holds the page still`); }); await p.waitForTimeout(400);
   };
   await p.goto(url); await ready(p); const was = await p.inputValue("#size"); await swipe("#size"); expect((await p.inputValue("#size")) === was, "the width changed");
   await p.goto(`${root}play`); await p.waitForTimeout(900); const look = () => p.locator("#stamp-plate").evaluate((e) => (e as HTMLCanvasElement).toDataURL().length), settled = async () => { let a = await look(); for (let n = 0; n < 20; n++) { await p.waitForTimeout(400); const b = await look(); if (b === a) break; a = b; } return a; }, plain = await settled(); await swipe("#stamp-plate"); expect((await look()) === plain, "the swipe left a stamp"); await c.close();
