@@ -5,3 +5,5 @@ out/
 *.tsbuildinfo
 .env
 .DS_Store
+.design/
+.design-refs/
