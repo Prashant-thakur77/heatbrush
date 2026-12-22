@@ -1,6 +1,6 @@
 import { ask } from "./ask";
 import { Board, Playback } from "./board";
-import { $, calm, fileBox, minutes, readPictureFile, save } from "./dom";
+import { $, calm, fileBox, minutes, readPictureFile, save, textPicture } from "./dom";
 import { profile, samplePlate } from "./state";
 import { sliceText } from "../core/threemf";
 import { plateStl, type Shape } from "../core/plate";
@@ -11,8 +11,8 @@ import type { BurnResult, PlateInfo } from "./worker";
 const PICTURES = import.meta.glob<string>("../../samples/*.jpg", { query: "?url", import: "default", eager: true });
 const THUMBS = import.meta.glob<string>("../../samples/thumbs/*.webp", { query: "?url", import: "default", eager: true });
 const SAMPLES: [string, string][] = [
-  ["pearl", "Girl with a Pearl Earring"], ["dog", "A dog"], ["wave", "The Great Wave"], ["hare", "Young Hare"],
-  ["mona", "Mona Lisa"], ["vangogh", "Van Gogh"], ["lincoln", "Abraham Lincoln"], ["earth", "Earth from space"],
+  ["pearl", "Girl with a Pearl Earring"], ["dog", "A good dog"], ["wave", "The Great Wave"], ["hare", "Young Hare"],
+  ["mona", "Mona Lisa"], ["vangogh", "Van Gogh"], ["lincoln", "Abraham Lincoln"], ["earth", "Earth from the Moon"],
 ];
 
 type View = "burned" | "wanted" | "speeds";
@@ -165,20 +165,6 @@ async function takePlate(load: () => Promise<PlateInfo>, name: string): Promise<
   } catch (e) { say((e as Error).message, "bad"); }
 }
 
-/** Draws a name or a short line of text as a picture. */
-function textPicture(text: string): Picture {
-  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true })!;
-  const font = getComputedStyle($("words")).getPropertyValue("--burn-font") || "Georgia, serif";
-  g.font = `600 200px ${font}`;
-  const w = g.measureText(text).width;
-  c.width = Math.ceil(w + 60);
-  c.height = 300;
-  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = "#000"; g.font = `600 200px ${font}`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText(text, c.width / 2, 150);
-  return g.getImageData(0, 0, c.width, c.height);
-}
-
 const set = (id: string, value: number) => { const i = $<HTMLInputElement>(id); i.value = String(value); label(i); };
 
 function label(input: HTMLInputElement): void {
@@ -200,7 +186,7 @@ export function startBurn(): void {
   $("words-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const t = $<HTMLInputElement>("words").value.trim();
-    if (t) setPicture(textPicture(t), t, "line");
+    if (t) void textPicture(t).then((p) => setPicture(p, t, "line"));
   });
   fileBox($("plate-box"), $<HTMLInputElement>("plate-file"), (f) => void takePlate(async () => ask("sliced", { text: sliceText(new Uint8Array(await f.arrayBuffer()), f.name) }), f.name));
   $("plate-sample").addEventListener("click", () => void takePlate(samplePlate, "Sample plaque"));
@@ -229,6 +215,8 @@ export function startBurn(): void {
   profile.watch(() => { facts(); replan(0); });
   void (async () => {
     await takePlate(samplePlate, "Sample plaque");
-    document.querySelector<HTMLButtonElement>("#samples button")!.click();
+    const q = new URLSearchParams(location.search), name = q.get("name")?.trim().slice(0, 24), key = q.get("picture");
+    if (name) { $<HTMLInputElement>("words").value = name; setPicture(await textPicture(name), name, "line"); }
+    else document.querySelectorAll<HTMLButtonElement>("#samples button")[Math.max(0, SAMPLES.findIndex(([k]) => k === key))].click();
   })();
 }

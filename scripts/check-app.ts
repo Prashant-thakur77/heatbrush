@@ -4,7 +4,8 @@ import { checkFile } from "../src/core/safety";
 import { launch, serve } from "./browser";
 
 /** Uses the built app like a person would. Run `npm run build` first. Pictures go to out/app. */
-const { url, server } = await serve();
+const { url: root, server } = await serve();
+const url = `${root.replace(/\/$/, "")}/burn.html`;
 const browser = await launch();
 mkdirSync("out/app", { recursive: true });
 let failed = 0;
@@ -21,7 +22,7 @@ async function visitor(): Promise<Page> {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  page.on("request", (r) => { if (!r.url().startsWith(url) && !r.url().startsWith("blob:")) errors.push(`outside request: ${r.url()}`); });
+  page.on("request", (r) => { if (!r.url().startsWith(root) && !r.url().startsWith("blob:")) errors.push(`outside request: ${r.url()}`); });
   return page;
 }
 
@@ -53,7 +54,7 @@ await page.goto(url); await ready(page);
 await step("your own sliced file", async () => { await page.setInputFiles("#plate-file", "tests/fixtures/coaster-90-ironed.gcode"); await page.locator("#plate-name", { hasText: "coaster-90" }).waitFor(); await ready(page); expect((await text(page, "#plate-name")).includes("coaster-90"), "name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/coaster.png" }); });
 await step("a file for another printer is refused with a reason", async () => { await page.setInputFiles("#plate-file", { name: "a.gcode", mimeType: "text/plain", buffer: Buffer.from(plaque.replaceAll("Snapmaker U1", "Other")) }); await page.getByText("not a Snapmaker U1 file").waitFor(); });
 await step("burn by hand, then make a file from it", async () => {
-  await page.getByRole("link", { name: "Try it by hand" }).click();
+  await page.locator("#tabs").getByRole("link", { name: "By hand" }).click();
   await page.waitForTimeout(500);
   const b = (await page.locator("#hand-board").boundingBox())!;
   await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.5); await page.mouse.down();
@@ -68,13 +69,13 @@ async function testPlate(): Promise<void> {
 const page = await visitor();
 await page.goto(url);
 await step("test plate: file, practice photo, saved shades", async () => {
-  await page.getByRole("link", { name: "Test plate", exact: true }).click();
+  await page.locator("#tabs").getByRole("link", { name: "Test plate" }).click();
   const [d] = await Promise.all([page.waitForEvent("download"), page.click("#test-sample")]);
   expect(checkFile(readFileSync((await d.path())!, "utf8"), readFileSync("tests/fixtures/test-plate.gcode", "utf8")).safe, "unsafe");
   await page.click("#photo-sample"); await page.getByText("real shades").waitFor(); await page.screenshot({ path: "out/app/test.png", fullPage: true });
   await page.locator(".pin").first().focus(); await page.keyboard.press("ArrowRight");
   await page.fill("#profile-name", "Oak"); await page.click("#use-profile");
-  await page.getByRole("link", { name: "Burn a picture" }).click(); await ready(page); expect((await text(page, "#source")).includes("Oak"), "profile not used"); await page.click("#forget");
+  await page.locator("#tabs").getByRole("link", { name: "From a picture" }).click(); await ready(page); expect((await text(page, "#source")).includes("Oak"), "profile not used"); await page.click("#forget");
 });
 }
 

@@ -3,145 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HeatBrush: burn pictures into wood prints on the Snapmaker U1</title>
-<meta name="description" content="Turn an empty head on your Snapmaker U1 into a wood-burning pen. Print a wood plate, then burn a photo, a name or a drawing into it.">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f6f3ee">
+<title>HeatBrush: burn pictures into wood with your Snapmaker U1</title>
+<meta name="description" content="Your Snapmaker U1 prints a plain wood plate. Then its empty fourth head, hot, draws your photo into the top. One spool, one swap.">
+<!--head-->
 </head>
-<body>
-<a class="skip" href="#main">Skip to the tool</a>
-<header>
-  <p class="brand">HeatBrush</p>
-  <nav aria-label="Pages"><a href="#burn">Burn a picture</a><a href="#hand">Try it by hand</a><a href="#test">Test plate</a></nav>
-</header>
+<body class="home">
+<!--header-->
+<div id="stage" aria-hidden="true"><canvas></canvas></div>
+<div id="pad" hidden></div>
 <main id="main">
-<section id="burn" aria-labelledby="burn-title">
-  <div class="intro">
-    <h1 id="burn-title">Burn a picture into a wood print</h1>
-    <p>Your Snapmaker U1 prints a wood plate. Then it picks up an empty, hot head and draws on the plate: slow for dark, fast for light. One spool, one swap.</p>
+<section class="ch hero" data-ch="hero"><div class="pin">
+  <div class="say">
+    <h1>Burn a picture with the head you’re not using</h1>
+    <p class="lead">Your Snapmaker U1 prints a plain wood plate. Then its empty fourth head, hot, draws your photo into the top.</p>
+    <p class="acts"><a class="btn" href="./burn.html">Burn your own picture</a><button type="button" class="btn ghost" id="again" hidden>Start over</button></p>
   </div>
-  <div class="bench">
-    <div class="stage">
-      <p class="badge">Preview, not a photo</p>
-      <canvas id="board" width="1000" height="1000" role="img" aria-label="Preview of the burned plate, drawn from the finished print file"></canvas>
-      <div id="timeline" class="timeline">
-        <button type="button" id="play">Play</button>
-        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Move through the burn">
-      </div>
-      <p id="clock" class="clock"></p>
-      <fieldset class="switch"><legend class="hide">What to show</legend>
-        <label><input type="radio" name="view" value="burned" checked><span>Burned</span></label>
-        <label><input type="radio" name="view" value="wanted"><span>Wanted</span></label>
-        <label><input type="radio" name="view" value="speeds"><span>Speed</span></label>
-      </fieldset>
-      <p id="legend" class="legend" hidden><span>1 mm/s, dark</span><i></i><span>40 mm/s, light</span></p>
-      <p id="source" class="note"></p>
-      <button type="button" id="forget" class="link" hidden>Go back to the lab data</button>
-    </div>
-    <div class="steps">
-      <section aria-labelledby="s1">
-        <h2 id="s1">1. Pick a picture</h2>
-        <div id="samples" class="samples"></div>
-        <div id="picture-box" class="drop"><label class="button" for="picture-file">Choose a picture</label><input class="hide" type="file" id="picture-file" accept="image/*"><span>or drop one here. It stays on your device.</span></div>
-        <form id="words-form" class="row"><label for="words">Or write a name</label><input id="words" type="text" maxlength="24" autocomplete="off" placeholder="Maya"><button type="submit">Use it</button></form>
-        <div class="sliders">
-          <label for="size">Width</label><input type="range" id="size" min="15" max="70" value="60" data-unit=" mm"><output for="size"></output>
-          <label for="brightness">Lighter or darker</label><input type="range" id="brightness" min="-100" max="100" value="0"><output for="brightness"></output>
-          <label for="contrast">Contrast</label><input type="range" id="contrast" min="-100" max="100" value="0"><output for="contrast"></output>
-        </div>
-        <fieldset class="switch"><legend class="hide">Kind of picture</legend>
-          <label><input class="plan-input" type="radio" name="mode" id="photo" checked><span>Photo</span></label>
-          <label><input class="plan-input" type="radio" name="mode" id="line"><span>Line art</span></label>
-        </fieldset>
-        <p class="ticks"><label><input class="plan-input" type="checkbox" id="oval" checked> Oval, with bare corners</label></p>
-        <details><summary>More picture settings</summary>
-          <div class="sliders">
-            <label for="left">Left or right</label><input type="range" id="left" min="-60" max="60" value="0" data-unit=" mm"><output for="left"></output>
-            <label for="up">Down or up</label><input type="range" id="up" min="-60" max="60" value="0" data-unit=" mm"><output for="up"></output>
-          </div>
-          <div class="ticks">
-            <label><input class="plan-input" type="checkbox" id="even" checked> Even out light and dark areas</label>
-            <label><input class="plan-input" type="checkbox" id="sharpen" checked> Sharpen edges for the wide nozzle</label>
-            <label><input class="plan-input" type="checkbox" id="invert"> Swap light and dark</label>
-            <label><input class="plan-input" type="checkbox" id="fade"> Fade out at the border</label>
-          </div>
-        </details>
-      </section>
-      <section aria-labelledby="s2">
-        <h2 id="s2">2. Add your plate</h2>
-        <p id="plate-name" class="plate-name"></p>
-        <ul id="warnings" class="warnings"></ul>
-        <div id="plate-box" class="drop"><label class="button" for="plate-file">Choose your sliced file</label><input class="hide" type="file" id="plate-file" accept=".gcode,.3mf"><span>A .gcode or sliced .3mf from Snapmaker Orca.</span></div>
-        <button type="button" id="plate-sample" class="link">Use the sample plaque</button>
-        <details><summary>Need a plate? Make one here</summary>
-          <div class="row"><label for="shape">Shape</label><select id="shape"><option value="plaque">Square plaque</option><option value="coaster">Round coaster</option><option value="tag">Name tag</option><option value="heart">Heart</option></select></div>
-          <div class="sliders"><label for="plate-size">Width</label><input type="range" id="plate-size" min="30" max="200" step="5" value="70" data-unit=" mm"><output for="plate-size"></output></div>
-          <button type="button" id="stl">Download the plate (STL)</button>
-          <ol class="how"><li>Open it in Snapmaker Orca with the U1 selected.</li><li>Choose a wood PLA. Print it with head 1, 2 or 3.</li><li>Keep head 4 empty, with a clean 0.4 mm nozzle. Calibrate the head offsets first.</li><li>Slice, export the G-code, and add it above.</li></ol>
-        </details>
-      </section>
-      <section aria-labelledby="s3">
-        <h2 id="s3">3. Check and download</h2>
-        <dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl>
-        <button type="button" id="quick">Make it quicker: smaller and lighter</button>
-        <p id="status" class="status" role="status"></p>
-        <button type="button" id="download" class="main" disabled>Download the print file</button>
-        <details><summary id="check-title">Safety checks</summary><ul id="checks" class="checks"></ul></details>
-        <details><summary>Brush settings</summary>
-          <div class="sliders">
-            <label for="temp">Brush heat</label><input type="range" id="temp" min="240" max="300" step="5" value="300" data-unit=" °C"><output for="temp"></output>
-            <label for="slowest">Slowest speed</label><input type="range" id="slowest" min="1" max="5" step="0.5" value="1.5" data-unit=" mm/s"><output for="slowest"></output>
-            <label for="trim">Brush height</label><input type="range" id="trim" min="-0.1" max="0.1" step="0.05" value="0" data-unit=" mm"><output for="trim"></output>
-            <label for="pitch">Row spacing</label><input type="range" id="pitch" min="0.3" max="0.8" step="0.1" value="0.4" data-unit=" mm"><output for="pitch"></output>
-          </div>
-        </details>
-        <p class="note"><strong>Not printed yet.</strong> The file runs through the U1's own firmware code in a simulator, but no real printer has burned a plate so far. Start with the <a href="#test">test plate</a> and stay with the printer.</p>
-      </section>
-    </div>
-  </div>
-</section>
-<section id="hand" aria-labelledby="hand-title" hidden>
-  <div class="intro"><h1 id="hand-title">Be the nozzle</h1><p>Press on the wood and drag. Slow down for dark, speed up for light. This uses the same heat maths as the planner, ten times faster than the printer.</p></div>
-  <div class="hand">
-    <canvas id="hand-board" width="1000" height="1000" tabindex="0" role="application" aria-label="Wood plate to burn by hand. Space puts the nozzle down or lifts it. Arrow keys move it."></canvas>
-    <p class="clock"><span id="hand-clock" role="status"></span> <strong id="hand-speed">0.0 mm/s</strong></p>
-    <div class="row"><button type="button" id="hand-use" class="main">Make a print file from this</button><button type="button" id="hand-clear">Clear the wood</button></div>
-  </div>
-</section>
-<section id="test" aria-labelledby="test-title" hidden>
-  <div class="intro"><h1 id="test-title">Match your own wood</h1><p>Every wood filament burns a little differently. One small plate and one photo tell HeatBrush how yours behaves.</p></div>
-  <div class="two">
-    <section aria-labelledby="t1">
-      <h2 id="t1">1. Burn the test plate</h2>
-      <ol class="how"><li>Download the plate and slice it for the U1. Keep the long side left to right.</li><li>Add the sliced file. You get it back with seven patches, seven pairs of lines and five height lines to burn.</li><li>Print it. Keep head 4 empty and clean.</li></ol>
-      <button type="button" id="test-stl">Download the test plate (STL)</button>
-      <div class="sliders"><label for="test-temp">Brush heat</label><input type="range" id="test-temp" min="240" max="300" step="5" value="300"><output for="test-temp">300 °C</output></div>
-      <div id="test-box" class="drop"><label class="button" for="test-file">Choose the sliced test plate</label><input class="hide" type="file" id="test-file" accept=".gcode,.3mf"><span>The file with the brush step downloads right away.</span></div>
-      <button type="button" id="test-sample" class="link">Use the sliced sample</button>
-    </section>
-    <section aria-labelledby="t2">
-      <h2 id="t2">2. Read it from a photo</h2>
-      <p>Take the photo from straight above, in daylight, without flash.</p>
-      <div id="photo-drop" class="drop"><label class="button" for="photo-file">Choose the photo</label><input class="hide" type="file" id="photo-file" accept="image/*"><span>It stays on your device.</span></div>
-      <button type="button" id="photo-sample" class="link">Try a practice photo</button>
-      <p id="test-status" class="status" role="status"></p>
-      <div id="photo-box" class="photo" hidden><canvas id="photo-view" role="img" aria-label="Your photo of the test plate"></canvas></div>
-      <p id="photo-note" class="note"></p>
-      <div id="reading" hidden>
-        <p id="verdict" class="verdict"></p>
-        <ul id="swatches" class="swatches"></ul>
-        <ul id="reading-notes" class="warnings"></ul>
-        <fieldset class="lines"><legend>Look at the five short lines at the bottom of your plate. Which one is dark but leaves no groove?</legend>
-          <label><input type="radio" name="line" value="0.1"> 1</label><label><input type="radio" name="line" value="0.05"> 2</label><label><input type="radio" name="line" value="0"> 3</label><label><input type="radio" name="line" value="-0.05"> 4</label><label><input type="radio" name="line" value="-0.1"> 5</label><label><input type="radio" name="line" value="0" checked> Not sure</label>
-        </fieldset>
-        <div class="row"><label for="profile-name">Name this filament</label><input id="profile-name" type="text" maxlength="40" autocomplete="off" placeholder="My wood filament"></div>
-        <div class="row"><button type="button" id="use-profile" class="main">Use these shades</button><button type="button" id="save-profile">Save as a file</button></div>
-      </div>
-      <p class="ticks"><label class="button" for="load-profile">Use someone else's profile</label><input class="hide" type="file" id="load-profile" accept=".json"></p>
-    </section>
-  </div>
-</section>
+  <p class="hint" id="hint">Drag across the wood. Slow burns dark.</p>
+  <img class="poster" src="/src/site/data/poster.webp" width="900" height="900" alt="Preview: a hot nozzle burns a portrait into a wooden plate, row by row" fetchpriority="high">
+</div></section>
+
+<section class="ch on-deep" data-ch="slow" style="--bg:var(--deep)"><div class="pin">
+  <div class="say"><h2>Slow burns dark. Fast burns light.</h2><p class="lead">Wood browns with the heat it has had. A slow tip stays longer, so it leaves a darker line. Speed is the only paint there is.</p></div>
+  <div class="dial"><p class="num"><output id="v-out" for="v">3</output></p><p>mm per second, sped up 60 times</p>
+    <div class="race"><canvas data-art="snail" data-rows="30" aria-hidden="true"></canvas><input type="range" id="v" min="0" max="100" value="30" aria-label="Speed of the brush"><canvas data-art="hare" data-rows="30" aria-hidden="true"></canvas></div>
+    <p id="v-say" class="quiet" role="status"></p></div>
+</div></section>
+
+<section class="ch tall" data-ch="swap" style="--bg:var(--inset)"><div class="pin">
+  <div class="say"><h2>Three heads print. The fourth one draws.</h2><p class="lead" id="swap-say">Head 1 prints the plate from one spool of wood filament.</p></div>
+  <ol class="stops" id="stops"><li><button type="button" data-to="0.1">Print</button></li><li><button type="button" data-to="0.46">Park</button></li><li><button type="button" data-to="0.6">Heat</button></li><li><button type="button" data-to="1">Burn</button></li></ol>
+</div></section>
+
+<section class="ch on-deep" data-ch="heat" style="--bg:var(--mid)"><div class="pin">
+  <div class="say"><h2>Every stroke warms its neighbours</h2><p class="lead">The hot tip is wider than the space between rows. Set each speed on its own and edges smear. HeatBrush works out all the speeds together.</p></div>
+  <div class="dial"><p class="num">33%</p><p>less colour error on this dog. The average over eight pictures is 22%.</p>
+    <label for="split" class="ends"><span>Each speed alone</span><span>All together</span></label><input type="range" id="split" min="0" max="100" value="50">
+    <label class="tick"><input type="checkbox" id="errors"> Show where the shade is wrong</label></div>
+</div></section>
+
+<section class="ch on-deep" data-ch="path" style="--bg:var(--deeper)"><div class="pin"><canvas id="path" aria-hidden="true"></canvas>
+  <div class="say"><h2>The U1’s firmware walks the path</h2><p class="lead">We ran the finished file through Snapmaker’s published firmware and read back every motor step. This is a computer check, not a print.</p></div>
+  <div class="dial"><p class="num">0.011</p><p>mm. The furthest the motors strayed from the plan, over 16728 strokes.</p>
+    <label for="zoom" class="ends"><span>Whole picture</span><span>One stroke</span></label><input type="range" id="zoom" min="0" max="100" value="0"><p id="zoom-say" class="quiet"></p></div>
+</div></section>
+
+<section class="ch free" data-ch="owl"><div class="owl">
+  <div class="owl-art"><canvas data-art="owl" data-rows="64" aria-hidden="true"></canvas></div>
+  <div><h2>Try to get a bad file past the owl</h2><p class="lead">A hot nozzle deserves a second reader. Break a real print file here and the real check reads all of it again.</p>
+    <div class="breaks" id="breaks"></div>
+    <div class="verdict" id="verdict" role="status"><p><strong>Pick a way to break it.</strong></p><p>So far it has refused 34 of 34 broken files and passed 8 of 8 good ones.</p></div></div>
+</div></section>
+
+<section class="ch free" data-ch="pictures"><div class="list">
+  <h2>Eight pictures, one spool</h2><p class="lead">Dark pictures take longer, because dark is slow. Pick one to open it in the tool.</p>
+  <ul id="pictures"></ul><p class="small quiet">Brushing time only, at full size and darkness. Quick mode takes 6.6 to 23 minutes: smaller and lighter.</p>
+</div></section>
+
+<section class="ch free on-wood" data-ch="wood" style="--bg:var(--wood)"><div class="honest">
+  <div><h2>Not printed yet</h2><p class="lead">No real U1 has burned a plate with this. The shades come from published lab data, and the first real plate will change them.</p><p>That is what the test plate is for. Seven patches at seven speeds, about 10 minutes of brushing, one photo. Then HeatBrush knows your wood.</p>
+  <p class="acts"><a class="btn" href="./testers.html">Print the test plate</a><a class="btn ghost" href="./proof.html">See what was checked</a></p></div>
+  <img src="/src/site/data/test-plate.webp" width="960" height="384" loading="lazy" alt="Preview of the test plate: seven squares from dark to pale, seven pairs of lines and five short lines">
+</div></section>
+
+<section class="ch on-deep" data-ch="you" style="--bg:var(--deep)"><div class="pin">
+  <div class="say"><h2>Now you</h2><p class="lead">Write a name. It gets planned, burned and checked on your own device, and you leave with a real print file.</p>
+    <form id="name-form" class="name"><label class="hide" for="name">A name to burn</label><input id="name" type="text" maxlength="14" autocomplete="off" placeholder="A name"><button type="submit" class="btn">Burn it</button></form>
+    <p id="name-say" role="status" class="quiet">Or draw on the wood with your finger or mouse.</p>
+    <p class="acts" id="name-done" hidden><button type="button" class="btn" id="name-save">Download the print file</button><a class="btn ghost" id="name-open" href="./burn.html">Change the settings</a></p></div>
+</div></section>
 </main>
-<script type="module" src="/src/app/main.ts"></script>
+<!--footer-->
+<script type="module" src="/src/site/home.ts"></script>
 </body>
 </html>

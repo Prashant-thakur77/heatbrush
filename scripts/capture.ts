@@ -6,7 +6,7 @@ const frames = Number(process.argv[2] ?? 40), size = Number(process.argv[3] ?? 4
 const { url, server } = await serve();
 const browser = await launch();
 const page = await browser.newPage({ reducedMotion: "reduce" });
-await page.goto(url);
+await page.goto(new URL("burn.html", url).href);
 await page.locator("#download:not([disabled])").waitFor();
 mkdirSync("out/frames", { recursive: true });
 for (let i = 0; i <= frames; i++) {

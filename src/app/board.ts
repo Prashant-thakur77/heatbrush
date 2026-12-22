@@ -16,13 +16,13 @@ export class Board {
   private table = new Uint8ClampedArray((STEPS + 1) * 3);
   private doseTop = 1.05;
 
-  constructor(readonly canvas: HTMLCanvasElement, private mask: Grid, private profile: Profile) {
+  constructor(readonly canvas: HTMLCanvasElement, private mask: Grid, private profile: Profile, grain?: Float32Array) {
     this.dose = likeGrid(mask);
     this.buffer = document.createElement("canvas");
     this.buffer.width = mask.w;
     this.buffer.height = mask.h;
     this.image = new ImageData(mask.w, mask.h);
-    this.grain = woodGrain(mask);
+    this.grain = grain ?? woodGrain(mask);
     this.setProfile(profile);
   }
 
@@ -66,7 +66,7 @@ export class Board {
   /** Shows how fast the nozzle moves: dark where it is slow. */
   speeds(s: WrittenStrokes, count: number): void {
     const { w, h, cell, x0, y0, data: m } = this.mask, px = this.image.data;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = ((h - 1 - j) * w + i) * 4; px[o] = 240; px[o + 1] = 233; px[o + 2] = 222; px[o + 3] = m[j * w + i] ? 255 : 0; }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = ((h - 1 - j) * w + i) * 4; px[o] = 243; px[o + 1] = 246; px[o + 2] = 249; px[o + 3] = m[j * w + i] ? 255 : 0; }
     for (let n = 0; n < count; n++) {
       const [x1, y1, x2, y2, v] = s.data.subarray(n * 5, n * 5 + 5);
       const [r, g, b] = speedColour(v), steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / cell));
@@ -121,7 +121,7 @@ export class Board {
 /** Slow is dark, fast is pale, on a log scale from 1 to 40 mm/s. */
 export function speedColour(v: number): RGB {
   const t = Math.min(1, Math.max(0, Math.log(v) / Math.log(40)));
-  const stops: RGB[] = [[74, 20, 8], [190, 62, 18], [240, 154, 78], [250, 224, 196]];
+  const stops: RGB[] = [[14, 38, 71], [43, 91, 158], [130, 166, 205], [211, 222, 232]];
   const i = Math.min(2, Math.floor(t * 3)), f = t * 3 - i;
   return stops[i].map((c, k) => c + (stops[i + 1][k] - c) * f) as RGB;
 }
@@ -173,7 +173,7 @@ export class Playback {
 }
 
 /** Soft streaks along the plate, a few percent light and dark. */
-function woodGrain(g: Grid): Float32Array {
+export function woodGrain(g: Grid): Float32Array {
   const out = new Float32Array(g.w * g.h);
   const rand = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
   const noise = (x: number, y: number) => {

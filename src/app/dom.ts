@@ -45,3 +45,17 @@ export async function readPictureFile(f: Blob): Promise<ImageData> {
   bmp.close();
   return g.getImageData(0, 0, c.width, c.height);
 }
+
+/** Draws a name or a short line of text as a picture. */
+export async function textPicture(text: string): Promise<ImageData> {
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true })!, font = "880 200px Archivo, sans-serif";
+  await document.fonts.load(font, text).catch(() => []);
+  g.font = font;
+  const m = g.measureText(text), pad = 26;
+  c.width = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight + pad * 2);
+  c.height = Math.ceil(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + pad * 2);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#000"; g.font = font;
+  g.fillText(text, m.actualBoundingBoxLeft + pad, m.actualBoundingBoxAscent + pad);
+  return g.getImageData(0, 0, c.width, c.height);
+}
