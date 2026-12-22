@@ -14,7 +14,7 @@ import { DARKEST_PUBLISHED, overlapGain, publishedProfile, rate } from "../src/c
 import { planTestPlate } from "../src/core/testplate";
 import { writeBrushed } from "../src/core/block";
 import { readPicture } from "../src/cli/files";
-import { broken } from "./broken-files";
+import { broken } from "../src/core/broken";
 
 const root = new URL("..", import.meta.url).pathname;
 const dir = `${root}docs/evidence/`;

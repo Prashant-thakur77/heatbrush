@@ -1,7 +1,7 @@
-import type { Answer, Ask, BurnResult, PlateInfo } from "./worker";
+import type { Answer, Ask, BreakResult, BurnResult, PlateInfo } from "./worker";
 import type { Reading } from "../core/calibrate";
 
-type Kinds = { sliced: PlateInfo; burn: BurnResult; "test-plate": BurnResult; photo: Reading };
+type Kinds = { sliced: PlateInfo; burn: BurnResult; "test-plate": BurnResult; photo: Reading; break: BreakResult };
 type Body<K extends Ask["kind"]> = Omit<Extract<Ask, { kind: K }>, "id" | "kind">;
 
 let worker: Worker | undefined;

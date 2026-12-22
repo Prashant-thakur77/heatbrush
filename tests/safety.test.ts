@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkFile } from "../src/core/safety";
 import { burn } from "../src/core/job";
-import { broken } from "../scripts/broken-files";
+import { broken } from "../src/core/broken";
 import { card, fixture } from "./util";
 
 describe("safety check", () => {

@@ -9,22 +9,26 @@ import { loadProfile, readTestPhoto, type Point, type Reading, type SavedProfile
 import { planTestPlate } from "../core/testplate";
 import { writeBrushed } from "../core/block";
 import type { Grid } from "../core/grid";
+import { broken } from "../core/broken";
 
 export interface PlateInfo { topZ: number; tool: number; filament: string; nozzleTemp: number; warnings: string[]; mask: Grid; x: number; y: number; width: number; height: number }
 export interface BurnResult { output: string; strokes: WrittenStrokes; want: Grid; darkest: number; contactMm: number; safety: SafetyReport }
+/** What the check said about a good file with one thing broken in it */
+export interface BreakResult { safety: SafetyReport; line: number; was: string; now: string }
 export type Ask =
   | { id: number; kind: "sliced"; text: string; /** Only look: keep the file that is loaded now */ peek?: boolean }
   | { id: number; kind: "burn"; picture: Picture; look: Partial<PictureSettings>; brush: Partial<Omit<BrushSettings, "profile">>; profile?: SavedProfile }
   | { id: number; kind: "test-plate"; text: string; temp: number }
+  | { id: number; kind: "break"; good: string; sliced: string; name: string }
   | { id: number; kind: "photo"; photo: Picture; corners: Point[] };
-export type Answer = { id: number; ok: true; value: PlateInfo | BurnResult | Reading } | { id: number; ok: false; message: string };
+export type Answer = { id: number; ok: true; value: PlateInfo | BurnResult | Reading | BreakResult } | { id: number; ok: false; message: string };
 
 let print: SlicedPrint | undefined;
 let source = "";
 
 const info = (p: SlicedPrint): PlateInfo => ({ topZ: p.topZ, tool: p.tool, filament: p.filament, nozzleTemp: p.nozzleTemp, warnings: p.warnings, mask: p.mask, ...centre(p.mask) });
 
-function handle(ask: Ask): PlateInfo | BurnResult | Reading {
+function handle(ask: Ask): PlateInfo | BurnResult | Reading | BreakResult {
   switch (ask.kind) {
     case "sliced": { const p = readSliced(ask.text); if (!ask.peek) { print = p; source = ask.text; } return info(p); }
     case "burn": {
@@ -36,6 +40,11 @@ function handle(ask: Ask): PlateInfo | BurnResult | Reading {
       const p = readSliced(ask.text), plan = planTestPlate(p, { temp: ask.temp });
       const output = writeBrushed(p, plan, VERSION);
       return { output, strokes: strokesFromFile(output), want: p.mask, darkest: plan.darkest, contactMm: plan.contactMm, safety: checkFile(output, ask.text) };
+    }
+    case "break": {
+      const bad = broken(ask.good).find((b) => b.name === ask.name)!, a = ask.good.split("\n"), b = bad.text.split("\n");
+      const at = b.findIndex((l, i) => l !== a[i]);
+      return { safety: checkFile(bad.text, ask.sliced), line: at + 1, was: a[at], now: b[at] };
     }
     case "photo": return readTestPhoto(ask.photo, ask.corners);
   }
