@@ -76,9 +76,9 @@ function overlap(): void {
     g.clearRect(0, 0, W, H);
     // What it would burn, seen from above, and as a filled shape.
     for (let p = 0; p < W; p += 2) { const q = (p / W) * 2 * SPAN - SPAN, s = got(q); g.fillStyle = `rgb(${P.colour(s).map(Math.round).join()})`; g.fillRect(p, base + 8 * k, 3, 46 * k); g.fillRect(p, Y(s), 3, base - Y(s)); }
-    g.strokeStyle = "#14335f"; g.lineWidth = 3 * k; g.setLineDash([10 * k, 7 * k]); g.beginPath();
+    g.strokeStyle = "#1e1238"; g.lineWidth = 3 * k; g.setLineDash([10 * k, 7 * k]); g.beginPath();
     for (let p = 0; p <= W; p += 2) { const v = Y(wanted((p / W) * 2 * SPAN - SPAN)); if (p) g.lineTo(p, v); else g.moveTo(p, v); } g.stroke(); g.setLineDash([]);
-    g.fillStyle = "#14335f"; g.font = `650 ${16 * k}px Hanken`; g.textAlign = "center"; g.fillText("wanted", X(0), Y(0.5) - 12 * k);
+    g.fillStyle = "#1e1238"; g.font = `650 ${16 * k}px Hanken`; g.textAlign = "center"; g.fillText("wanted", X(0), Y(0.5) - 12 * k);
     const near = miss(speeds) < least * 1.12, pale = got(0) < 0.42, soft = got(0.75) > 0.13;
     say.textContent = `Average miss: ${(off() * 100).toFixed(1)} in 100. ${near ? "About as close as this nozzle can get." : pale ? `The line is too pale${soft ? " and soft at its edges" : ""}.` : soft ? "The line spills over its edges." : "Getting there."}`;
   };

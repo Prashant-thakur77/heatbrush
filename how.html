@@ -10,7 +10,7 @@
 <body class="page ">
 <!--header-->
 <main id="main">
-<section class="open">
+<section class="open on-paint" style="--bg:var(--yellow)">
   <h1>One print file goes in. One comes out.</h1>
   <canvas data-art="spool" data-rows="64" aria-hidden="true"></canvas>
   <p class="lead">You slice a plain wood plate as always. HeatBrush reads that file, works out where to burn and how fast, and adds one step at the end.</p>
@@ -22,7 +22,7 @@
   <div class="show layers" id="layers" aria-hidden="true"></div>
 </section>
 
-<section class="step on-deep" id="shades">
+<section class="step on-deep" id="shades" style="--bg:var(--ember)">
   <div class="tell"><h2>Pick the shades</h2><p class="lead">Wood only goes one way, from pale to dark. Your photo is turned into those browns, with edges sharpened to make up for a wide nozzle.</p>
     <label for="wipe" class="ends"><span>Your photo</span><span>In browns</span></label><input type="range" id="wipe" min="0" max="100" value="50">
     <p class="chips" id="chips"></p></div>
@@ -36,7 +36,7 @@
     <p class="acts"><button type="button" class="btn" id="together">Solve them together</button><button type="button" class="btn ghost" id="alone">Each speed on its own</button></p><p id="overlap-say" class="say-now" role="status"></p></div>
 </section>
 
-<section class="step on-deep" id="add" style="--bg:var(--deeper)">
+<section class="step on-deep" id="add" style="--bg:var(--night);--glow:#4a78ff">
   <div class="tell"><h2>Add one step</h2><p class="lead">Everything from your slicer stays exactly as it was. The brush step goes in after the last printed layer and before the end of the print.</p><p class="quiet">These lines are from a real file: the quick portrait in the samples folder.</p></div>
   <div class="show"><dl class="file">
     <div class="old"><dt>G1 X167.484 Y102.117 E-.00464</dt><dd>Your slicer’s last printed line</dd></div>
@@ -56,7 +56,7 @@
 </section>
 
 <section class="step" id="check">
-  <div class="tell"><h2>Check it</h2><p class="lead">A second reader opens the finished file from scratch. It does not trust the part that wrote it. One broken rule and there is no download.</p><p><a class="btn ghost" href="./proof.html#refused">See the files it refused</a></p></div>
+  <div class="tell"><h2>Check it</h2><p class="lead">A second reader opens the finished file from scratch. It does not trust the part that wrote it. One broken rule and there is no download.</p><p><a class="btn ghost" href="./proof#refused">See the files it refused</a></p></div>
   <div class="show"><!--rules--></div>
 </section>
 
@@ -69,7 +69,7 @@
   <tr><th scope="row">Published firmware source</th><td>A file can be tested on the real firmware code first.</td></tr>
   <tr><th scope="row">Wood PLA profiles in Snapmaker Orca</th><td>The plate slices with stock settings.</td></tr></tbody></table>
 </section>
-<!--next:proof.html-->
+<!--next:proof-->
 </main>
 <!--footer-->
 <script type="module" src="/src/site/page.ts"></script>

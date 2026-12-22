@@ -10,7 +10,7 @@
 <body class="page ">
 <!--header-->
 <main id="main">
-<section class="open on-wood" style="--bg:var(--wood)">
+<section class="open on-deep" style="--bg:var(--blue);--glow:#7fb0ff">
   <h1>Your first burn, step by step</h1>
   <canvas data-art="head" data-rows="64" aria-hidden="true"></canvas>
   <p class="lead">You need a U1, one spool of wood-filled PLA, and one empty head with a clean 0.4 mm nozzle in position 4. No real U1 has done this yet, so start with the test plate.</p>
@@ -31,7 +31,7 @@
   <p>PLA softens long before it melts, and the brush is far hotter. The plate may turn shiny, sink a little or curl at the edges. Expect surprises on the first one.</p>
 </section>
 <section id="burn"><h2>Burn a picture</h2>
-  <ol class="big"><li><h3>Get a plate</h3><p>Download one from <a href="./burn.html">the tool</a>, or use your own model. The picture goes on the highest flat face.</p></li>
+  <ol class="big"><li><h3>Get a plate</h3><p>Download one from <a href="./burn">the tool</a>, or use your own model. The picture goes on the highest flat face.</p></li>
   <li><h3>Slice it</h3><p>Open it in Snapmaker Orca with the U1 and a wood PLA profile. Ironing the top face gives a smoother plate. Leave the start and end G-code as they are.</p></li>
   <li><h3>Export</h3><p>Save the G-code, or the sliced 3MF.</p></li>
   <li><h3>Choose a picture</h3><p>A photo, a name, or your own drawing. A clear face or shape works best. Fine detail is lost, because the hot tip is 1.3 mm wide.</p></li>
@@ -43,7 +43,7 @@
 <section id="match"><h2>Match your own spool</h2>
   <p class="lead">Every wood filament burns differently. One small plate and one photo sort that out.</p>
   <img class="wide" src="/src/site/data/test-plate.webp" width="960" height="384" loading="lazy" alt="Preview of the test plate: seven squares, seven pairs of lines and five short lines">
-  <ol><li>Open <a href="./burn.html#test">Test plate</a> in the tool and download the 80 by 32 mm plate. Slice it with the long side left to right.</li><li>Add the sliced file. You get it back with the brush step in it.</li><li>Print it. The brush part takes about 10 minutes.</li><li>Take a photo from straight above, in daylight, without flash, and put the four pins on the corners.</li><li>Look at the five short lines on the plate. Pick the one that is dark and leaves no groove. That sets the brush height.</li><li>Choose “Use these shades”. New pictures now use your own wood.</li></ol>
+  <ol><li>Open <a href="./burn#test">Test plate</a> in the tool and download the 80 by 32 mm plate. Slice it with the long side left to right.</li><li>Add the sliced file. You get it back with the brush step in it.</li><li>Print it. The brush part takes about 10 minutes.</li><li>Take a photo from straight above, in daylight, without flash, and put the four pins on the corners.</li><li>Look at the five short lines on the plate. Pick the one that is dark and leaves no groove. That sets the brush height.</li><li>Choose “Use these shades”. New pictures now use your own wood.</li></ol>
 </section>
 <section id="looks"><h2>Something looks wrong</h2><p class="lead">Cancel the print first. Then pick what you see.</p>
   <div class="fix"><div class="chips" id="fixes" role="group" aria-label="What do you see?"></div><canvas id="fix-view" aria-hidden="true"></canvas><p id="fix-say" class="lead" role="status"></p></div>
@@ -61,7 +61,7 @@
   <p>“check” ends with an error code when a file is unsafe, so your scripts can stop on it.</p>
 </section>
 </div></div>
-<!--next:questions.html-->
+<!--next:questions-->
 </main>
 <!--footer-->
 <script type="module" src="/src/site/page.ts"></script>

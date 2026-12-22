@@ -10,7 +10,7 @@
 <body class="page ">
 <!--header-->
 <main id="main">
-<section class="open on-deep" style="--bg:var(--deeper)">
+<section class="open on-deep" style="--bg:var(--green);--glow:#4fd09a">
   <h1>Checked by computers. Not by a printer yet.</h1>
   <canvas data-art="owl" data-rows="64" aria-hidden="true"></canvas>
   <p class="lead">No U1 was available, so nothing here has been printed. What could be tested without one, was. You can run all of it again.</p>
@@ -29,7 +29,7 @@
   <p class="limit"><strong>The limit.</strong> The planner and the score use the same heat model. This shows the maths does its job. It does not show that the model matches your wood.</p>
 </section>
 
-<section class="band on-deep" id="firmware"><div class="tell"><h2>The printer’s own code, run without a printer</h2><p class="lead">Snapmaker publishes the U1’s firmware source. The printed layers and the brush step run through it, versions 2.1.0 and 2.2.0, and every motor step is turned back into a nozzle position.</p></div>
+<section class="band on-deep" id="firmware" style="--bg:var(--night);--glow:#4a78ff"><div class="tell"><h2>The printer’s own code, run without a printer</h2><p class="lead">Snapmaker publishes the U1’s firmware source. The printed layers and the brush step run through it, versions 2.1.0 and 2.2.0, and every motor step is turned back into a nozzle position.</p></div>
   <table class="plain"><tbody>
   <tr><th scope="row">Path the brush draws</th><td>7670 mm</td></tr>
   <tr><th scope="row">Lowest nozzle height, with the top face at 3.05 mm</th><td>3.05 mm</td></tr>
@@ -53,11 +53,11 @@
   <li><h3>There was no height setting</h3><p>A small error in head 4 would have ruined a picture. The brush now has its own height, and the test plate finds it.</p></li></ul>
 </section>
 
-<section class="band on-deep"><div class="tell"><h2>Run it yourself</h2><p class="lead">You need Node 22 or newer. The firmware run also needs Docker. A test fails if any number on this site is out of date.</p></div>
+<section class="band on-deep" style="--bg:var(--plum);--glow:#ff5fa0"><div class="tell"><h2>Run it yourself</h2><p class="lead">You need Node 22 or newer. The firmware run also needs Docker. A test fails if any number on this site is out of date.</p></div>
   <div class="cmds"><p><code>npm ci</code><button type="button" class="copy">Copy</button></p><p><code>npm run evidence</code><button type="button" class="copy">Copy</button></p><p><code>npm run evidence -- --firmware</code><button type="button" class="copy">Copy</button></p><p><code>npm test</code><button type="button" class="copy">Copy</button></p></div>
   <p><a href="https://github.com/Prashant-thakur77/heatbrush/blob/main/docs/CLAIMS.md">Every number and the file it comes from</a></p>
 </section>
-<!--next:guide.html-->
+<!--next:guide-->
 </main>
 <!--footer-->
 <script type="module" src="/src/site/page.ts"></script>
