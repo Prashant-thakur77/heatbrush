@@ -6,7 +6,7 @@ usage: run.py file.gcode [report.json]
 What is real here: the firmware's G-code reader, macros, limits, tool-change moves, look-ahead and step timing.
 What is not: heat, sensors, the dock catching a head, and plastic. The report says so too.
 """
-import json, os, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.spatial import cKDTree
@@ -39,11 +39,11 @@ def write_config():
         open(f"{WORK}/{name}", "w", encoding="utf-8").writelines(out)
     with open(f"{WORK}/printer.cfg", "a", encoding="utf-8") as f:
         f.write("\n" + open("/check/overrides.cfg", encoding="utf-8").read())
+    shutil.copy("/check/check_printing.py", f"{FIRMWARE}/klippy/extras/")
 
 
-def write_gcode(path):
+def write_gcode(lines):
     """Swaps the start sequence for a stand-in: it probes the bed, which needs sensors, and nothing is on the bed yet."""
-    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
     first = next((i for i, l in enumerate(lines) if l.startswith(";LAYER_CHANGE")), None)
     if first is None:
         sys.exit("No ;LAYER_CHANGE line, so this does not look like a Snapmaker Orca file.")
@@ -52,9 +52,8 @@ def write_gcode(path):
         if re.match(r"T\d\s*(;|$)", l): tool = l
     keep = re.compile(r"(M82|M83|G90|G91|G92|M204|SET_VELOCITY_LIMIT|EXCLUDE_OBJECT_DEFINE)\b")
     body = [l for l in lines[:first] if keep.match(l)] + lines[first:]
-    text = "\n".join(["CHECK_HOME", tool, temp] + body)
+    text = "\n".join(["CHECK_HOME", tool, temp] + ["CHECK_PRINTING"] + body)
     open(f"{WORK}/in.gcode", "w").write(text.encode("ascii", "replace").decode() + "\n")
-    return lines
 
 
 def run_firmware():
@@ -157,7 +156,7 @@ def last_push(track):
 
 
 def brush_moves(lines):
-    """The contact moves written in the file: x1 y1 x2 y2 speed, and their height."""
+    """The contact moves written in the file: x1 y1 x2 y2 speed and the number of the stroke, and their heights. Cancelled parts are left out."""
     try:
         a, b = lines.index("; brushing"), lines.index("; brushing done")
     except ValueError:
@@ -165,16 +164,45 @@ def brush_moves(lines):
     x = y = f = 0.0
     z = 1000.0  # above everything until the first landing
     top = min(float(m) for l in lines[a:b] for m in re.findall(r" Z([\d.]+)", l))
-    out, heights = [], set()
+    out, heights, stroke, down, skip = [], set(), -1, False, False
+    cancelled = {l.split("NAME=")[1].strip().upper() for l in lines[:a] if l.startswith("EXCLUDE_OBJECT NAME=")}
     for l in lines[a:b]:
+        if l.startswith("EXCLUDE_OBJECT_START"): skip = l.split("NAME=")[1].strip().upper() in cancelled
+        if l.startswith("EXCLUDE_OBJECT_END"): skip = False
         if not l.startswith("G1"): continue
         w = {k: float(v) for k, v in re.findall(r"([XYZF])(-?[\d.]+)", l)}
         nx, ny, nz = w.get("X", x), w.get("Y", y), w.get("Z", z)
         f = w.get("F", f)
         if z < top + 0.25 and nz < top + 0.25:  # travel is 0.8 mm up; the test plate brushes at a few heights
-            out.append((x, y, nx, ny, f / 60)); heights.add(z)
+            heights.add(z)
+            if not skip:
+                if not down: stroke += 1
+                out.append((x, y, nx, ny, f / 60, stroke))
+            down = True
+        else: down = False
         x, y, z = nx, ny, nz
     return np.array(out), sorted(heights)
+
+
+def follows(moves, t, x, y):
+    """Walks along the written line with the motors: every reading must be a little further on, stroke by stroke, to the end."""
+    done = np.split(np.arange(len(t)), np.flatnonzero(np.diff(t) > 0.015) + 1)
+    done = [d for d in done if len(d) > 1]
+    written = np.split(moves, np.flatnonzero(np.diff(moves[:, 5])) + 1)
+    if len(done) != len(written): return {"strokes": len(written), "strokesMade": len(done), "inOrder": False}
+    slack = moves[:, 4].max() * 0.02 + 0.3  # one reading is 0.01 s; the slopes at both ends of a stroke are left out
+    ahead = int(slack / 0.02)
+    ok = True
+    for d, w in zip(done, written):
+        line = np.concatenate([np.linspace((m[0], m[1]), (m[2], m[3]), max(2, int(np.hypot(m[2] - m[0], m[3] - m[1]) / 0.02) + 1)) for m in w])
+        at_now = 0
+        for px, py in zip(x[d], y[d]):
+            near = line[at_now:at_now + 2 * ahead]
+            gap = (near[:, 0] - px) ** 2 + (near[:, 1] - py) ** 2
+            k = int(gap.argmin()); at_now += k
+            if gap[k] > 0.15 ** 2: ok = False; break
+        ok = ok and len(line) - at_now < 2 * ahead
+    return {"strokes": len(written), "strokesMade": len(done), "inOrder": bool(ok)}
 
 
 def docked(tracks, seconds):
@@ -193,8 +221,9 @@ def docked(tracks, seconds):
 
 
 def report(path):
+    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
     write_config()
-    lines = write_gcode(path)
+    write_gcode(lines)
     code, log = run_firmware()
     # A refused command stops the run. The reason is the last thing logged before the echo of the next line.
     said = [l.split(":", 3)[-1] for l in log.splitlines() if re.match(r"\d\d-\d\d \d\d:", l)]
@@ -202,7 +231,7 @@ def report(path):
     r = {
         "file": os.path.basename(path),
         "firmwareCommit": subprocess.run(["git", "-C", FIRMWARE, "log", "-1", "--format=%h %s"], capture_output=True, text=True).stdout.strip(),
-        "accepted": code == 0, "reason": "" if code == 0 else said[-1] if said else "no message",
+        "accepted": code == 0, "reason": "" if code == 0 else "it did not finish in 10 minutes" if code == "timed out" else said[-1] if said else "no message",
         "notChecked": ["real temperatures", "sensors", "the dock catching a head", "plastic, colour or damage"],
     }
     m = re.search(r"Exiting \(print time ([\d.]+)s\)", log)
@@ -226,6 +255,11 @@ def report(path):
         return r
     picked = dock4[0]
     end = dock4[-1]
+    lowest = round(float((HOME[2] + at(tracks["z"], np.arange(picked, end, 0.01))).min()), 3)
+    if not len(moves):  # every part was cancelled: the head must stay up
+        r["brush"] = {"contactMoves": 0, "lowestHeightMm": lowest}
+        if lowest < min(heights) + 0.25: r["accepted"], r["reason"] = False, "the brush comes down although every part was cancelled"
+        return r
     t = np.arange(picked, end, 0.01)
     z = HOME[2] + at(tracks["z"], t)
     low = np.min([np.abs(z - h) for h in heights], axis=0) < 0.003
@@ -234,7 +268,7 @@ def report(path):
     a, b = at(tracks["x"], t), at(tracks["y"], t)
     x, y = HOME[0] + (a + b) / 2, HOME[1] + (a - b) / 2
     pts = []
-    for x1, y1, x2, y2, _ in moves:
+    for x1, y1, x2, y2, *_ in moves:
         n = max(2, int(np.hypot(x2 - x1, y2 - y1) / 0.02) + 1)
         pts.append(np.column_stack([np.linspace(x1, x2, n), np.linspace(y1, y2, n)]))
     off = cKDTree(np.concatenate(pts)).query(np.column_stack([x, y]))[0]
@@ -251,10 +285,15 @@ def report(path):
         "largestUnvisitedGapMm": round(float(covered.max()), 3),
         "secondsInContact": round(float(gap.sum() * 0.01), 1), "secondsWritten": round(float((length / moves[:, 4]).sum()), 1),
         "slowestSpeedMmPerS": round(float(path_len.min()), 2),
-        "lowestHeightMm": round(float((HOME[2] + at(tracks["z"], np.arange(picked, end, 0.01))).min()), 3),
+        "lowestHeightMm": lowest,
         "filamentPushedAfterPickup": any(last_push(tracks[h]) > picked for h in HEADS),
         "brushHeadFilamentSteps": tracks["e3"]["steps"],
+        **follows(moves, t, x, y),
     }
+    # The firmware is happy with any speed. The wood is not, so a slow or shuffled brush does not pass here.
+    b = r["brush"]
+    if b["secondsInContact"] > 1.3 * b["secondsWritten"]: r["accepted"], r["reason"] = False, f"the brush takes {b['secondsInContact']} s on the plate, the file says {b['secondsWritten']} s"
+    elif not b["inOrder"]: r["accepted"], r["reason"] = False, "the brush does not follow the line in the order of the file"
     return r
 
 

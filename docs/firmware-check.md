@@ -14,21 +14,33 @@ It needs Docker. The first run builds the image in about 3 minutes. After that i
 1. Docker downloads Snapmaker's `u1-klipper` source at a fixed commit and builds its motion code.
 2. The U1's own configuration files are loaded. Sections for parts that need real electronics are switched off. The head pick-up and drop-off macros stay on.
 3. The start of the file is replaced with a short stand-in, because homing, levelling and loading need sensors. Unloading filament at the end is skipped for the same reason. Everything between them runs as written.
-4. The firmware reads the print file in batch mode and writes every motor step.
-5. `firmware-check/run.py` turns those steps back into nozzle positions and compares each brush stroke with the file.
+4. A small stand-in, `check_printing.py`, tells the firmware that a print is running and that every heater is as hot as asked. Without it, the firmware would ignore parts cancelled on the screen, and a file with three filaments would wait forever for heat.
+5. The firmware reads the print file in batch mode and writes every motor step.
+6. `firmware-check/run.py` turns those steps back into nozzle positions. It follows the motors along each written stroke, one after the other, and times how long the brush touches the plate.
 
 ## What the report tells you
 
 | Field | Meaning |
 |---|---|
-| `accepted` | The firmware read the whole file without an error |
-| `reason` | The firmware's own words when it stops |
+| `accepted` | The firmware read the whole file without an error, the strokes come in the written order, and the brush does not stay on the plate more than 1.3 times as long as written |
+| `reason` | The firmware's own words when it stops, or what this check found |
 | `contactMoves`, `lengthMm` | Brush strokes found in the motor steps |
 | `largestPathErrorMm` | Largest distance between a stroke in the file and the motor steps |
+| `strokes`, `strokesMade`, `inOrder` | Strokes in the file, strokes the motors made, and whether they came in the same order |
+| `secondsInContact`, `secondsWritten` | Time the brush touches the plate, in the motor steps and in the file |
 | `heightsMm` | Heights the brush works at. The test plate uses five |
 | `lowestHeightMm` | Lowest nozzle height while brushing |
 | `brushHeadFilamentSteps` | Must be 0: the brush head never pushes filament |
 
 ## What it cannot tell you
 
-Heaters report the temperature they were asked for. Homing, levelling, sensors, the dock, fans and plastic are not simulated. A file that passes can still fail on a real machine, so stay with the printer.
+| Part of the real printer | In this check |
+|---|---|
+| Heaters | Report the asked temperature at once. No waiting, no overshoot |
+| Homing and bed levelling | Replaced with a stand-in. The bed is perfectly flat |
+| Loading and unloading filament | Left out |
+| Picking up and parking heads | The moves are real, the latch and its sensors are not |
+| Filament and camera checks | Off |
+| Fans, plastic, colour, smoke | Not there |
+
+A file that passes can still fail on a real machine, so stay with the printer.

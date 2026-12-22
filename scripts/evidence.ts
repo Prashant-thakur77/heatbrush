@@ -6,11 +6,11 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
-import { burn, make, QUICK, VERSION, type Finish } from "../src/core/job";
+import { burn, make, QUICK, shine, VERSION, type Finish } from "../src/core/job";
 import { readSliced } from "../src/core/gcode";
 import { checkFile } from "../src/core/safety";
 import { rmsError, shadesFrom } from "../src/core/render";
-import { DARKEST_PUBLISHED, overlapGain, publishedProfile, rate } from "../src/core/heat";
+import { CONTACT, DARKEST_PUBLISHED, overlapGain, publishedProfile, rate } from "../src/core/heat";
 import { planTestPlate } from "../src/core/testplate";
 import { writeBrushed } from "../src/core/block";
 import { readPicture } from "../src/cli/files";
@@ -67,7 +67,7 @@ const bad = broken(good).map((b) => { const r = checkFile(b.text, sliced); retur
 save("safety", { goodFilesPassed: `${pictures.filter((p) => p.safe).length} of ${pictures.length}`, brokenFilesRefused: `${bad.filter((b) => b.refused && b.reason).length} of ${bad.length}`, brokenFiles: bad });
 
 // 3. The heat model at the U1's limit
-const reach = (v: number) => round(P.shade((rate(300) * overlapGain(0.4)) / v) * P.maxDeltaE, 1);
+const reach = (v: number, gain = overlapGain(0.4)) => round(P.shade((rate(300) * gain) / v) * P.maxDeltaE, 1);
 const testSliced = readFileSync(`${root}tests/fixtures/test-plate.gcode`, "utf8");
 const testPlan = planTestPlate(readSliced(testSliced));
 writeFileSync(`${root}samples/ready/test-plate.gcode`, writeBrushed(readSliced(testSliced), testPlan, VERSION));
@@ -75,6 +75,8 @@ save("model", {
   what: "What the published data predicts for a U1 head at 300 C with rows 0.4 mm apart. A prediction, not a measurement.",
   heatRateAt300ComparedWith340: round(rate(300)), overlapGain: round(overlapGain(0.4)), together: round(rate(300) * overlapGain(0.4)),
   predictedDeltaE: Object.fromEntries([1, 1.5, 2, 3, 5, 10, 40].map((v) => [`${v} mm/s`, reach(v)])),
+  // How much rests on two things nobody has measured on a U1.
+  ifHeatFromRowsDoesNotAddUp: Object.fromEntries([1, 1.5].map((v) => [`${v} mm/s`, reach(v, 1)])), ifTheHotTipIs1mmWide: Object.fromEntries([1, 1.5].map((v) => [`${v} mm/s`, reach(v, overlapGain(0.4) / CONTACT)])),
   darkestPublishedColourDeltaE: round(DARKEST_PUBLISHED, 1), testPlateBrushMinutes: round(testPlan.brushSeconds / 60, 1),
   fit: JSON.parse(readFileSync(`${root}science/fit.json`, "utf8")),
 });
@@ -133,15 +135,23 @@ if (process.argv.includes("--firmware")) {
   const lines = good.split("\n");
   writeFileSync(`${root}out/too-hot.gcode`, good.replace(/^(M10[49]) S300 T3 A0/gm, "$1 S320 T3 A0"));
   writeFileSync(`${root}out/off-bed.gcode`, [...lines.slice(0, lines.indexOf("; brushing") + 1), "G1 X290 Y140 F6000", ...lines.slice(lines.indexOf("; brushing") + 1)].join("\n"));
+  // What someone may do at the screen during the print: change the speed, or cancel a part.
+  const insert = (text: string, at: (l: string[]) => number, ...add: string[]) => { const l = text.split("\n"), i = at(l); return [...l.slice(0, i), ...add, ...l.slice(i)].join("\n"); };
+  const early = (l: string[]) => l.flatMap((t, i) => (t.startsWith(";LAYER_CHANGE") ? [i] : []))[4], midway = (l: string[]) => { const a = l.indexOf("; brushing"); return a + Math.round((l.indexOf("; brushing done") - a) / 4); };
+  const three = shine(shapes[1], readFileSync(`${root}tests/fixtures/three-tags.gcode`, "utf8")).output, names = readSliced(three.replace(/; HEATBRUSH BLOCK START[\s\S]*?; HEATBRUSH BLOCK END\n/, "")).objects.map((o) => `EXCLUDE_OBJECT NAME=${o.name}`);
+  const people = { "half-speed": insert(good, early, "M220 S50"), "half-speed-midway": insert(good, midway, "M220 S50"), "half-speed-not-put-back": insert(good, early, "M220 S50").replace(/^M220 S100\n/gm, ""), "three-tags": three, "one-tag-cancelled": insert(three, early, names[1]), "all-tags-cancelled": insert(three, early, ...names) };
+  for (const [name, text] of Object.entries(people)) writeFileSync(`${root}out/${name}.gcode`, text);
   const run = async (name: string, version: string) => {
     const { stdout } = await promisify(execFile)(`${root}scripts/firmware.sh`, [`${root}${name}.gcode`, version]).catch((e: { stdout: string }) => e);
     return JSON.parse(stdout) as object;
   };
   const jobs = [["out/pearl", "2.2.0"], ["out/pearl", "2.1.0"], ["samples/ready/test-plate", "2.2.0"], ["samples/ready/quick-portrait", "2.2.0"], ["out/too-hot", "2.2.0"], ["out/off-bed", "2.2.0"],
-    ["samples/ready/shine-test", "2.2.0"], ["samples/ready/shine-snowflake", "2.2.0"], ["samples/ready/shine-tags", "2.2.0"], ["samples/ready/wood-tags", "2.2.0"], ["samples/ready/wood-coasters", "2.2.0"], ["samples/ready/shine-two", "2.2.0"], ["samples/ready/wood-qr", "2.2.0"]] as const;
+    ["samples/ready/shine-test", "2.2.0"], ["samples/ready/shine-snowflake", "2.2.0"], ["samples/ready/shine-tags", "2.2.0"], ["samples/ready/wood-tags", "2.2.0"], ["samples/ready/wood-coasters", "2.2.0"], ["samples/ready/shine-two", "2.2.0"], ["samples/ready/wood-qr", "2.2.0"],
+    ...Object.keys(people).map((n) => [`out/${n}`, "2.2.0"] as const)] as const;
   const results: object[] = [];
   // Two at a time: each run needs about 1 GB of memory.
   for (let i = 0; i < jobs.length; i += 2) results.push(...(await Promise.all(jobs.slice(i, i + 2).map(([n, v]) => run(n, v)))));
-  save("firmware", { what: "Files run through Snapmaker's u1-klipper source in batch mode. Brush numbers come from the decoded motor steps.", runs: jobs.map(([, version], i) => ({ version, ...results[i] })) });
+  save("firmware", { what: "Files run through Snapmaker's u1-klipper source in batch mode. Brush numbers come from the decoded motor steps.", runs: jobs.slice(0, -Object.keys(people).length).map(([, version], i) => ({ version, ...results[i] })),
+    people: Object.fromEntries(Object.keys(people).map((n, i) => [n, results[jobs.length - Object.keys(people).length + i]])) });
 }
 for (const f of readdirSync(dir)) console.log(`docs/evidence/${f}`, JSON.stringify(JSON.parse(readFileSync(dir + f, "utf8"))).slice(0, 380));

@@ -13,7 +13,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 4612.415,
+      "simulatedSeconds": 4610.049,
       "filamentMotorSteps": {
         "head 1": 2624277,
         "head 2": 0,
@@ -22,10 +22,10 @@
       },
       "dockVisits": [
         "810.6 s: head 1",
-        "811.8 s: head 4",
-        "4592.9 s: head 4",
+        "811.9 s: head 4",
+        "4593.0 s: head 4",
         "4594.2 s: head 1",
-        "4607.0 s: head 1"
+        "4604.6 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -35,13 +35,16 @@
         "lengthMm": 7670,
         "largestPathErrorMm": 0.011,
         "meanPathErrorMm": 0.0052,
-        "largestUnvisitedGapMm": 0.195,
+        "largestUnvisitedGapMm": 0.2,
         "secondsInContact": 3775.2,
         "secondsWritten": 3759.7,
         "slowestSpeedMmPerS": 1.5,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 1,
+        "strokesMade": 1,
+        "inOrder": true
       }
     },
     {
@@ -56,7 +59,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 4612.415,
+      "simulatedSeconds": 4610.049,
       "filamentMotorSteps": {
         "head 1": 2624277,
         "head 2": 0,
@@ -65,10 +68,10 @@
       },
       "dockVisits": [
         "810.6 s: head 1",
-        "811.8 s: head 4",
-        "4592.9 s: head 4",
+        "811.9 s: head 4",
+        "4593.0 s: head 4",
         "4594.2 s: head 1",
-        "4607.0 s: head 1"
+        "4604.6 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -78,13 +81,16 @@
         "lengthMm": 7670,
         "largestPathErrorMm": 0.011,
         "meanPathErrorMm": 0.0052,
-        "largestUnvisitedGapMm": 0.195,
+        "largestUnvisitedGapMm": 0.2,
         "secondsInContact": 3775.2,
         "secondsWritten": 3759.7,
         "slowestSpeedMmPerS": 1.5,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 1,
+        "strokesMade": 1,
+        "inOrder": true
       }
     },
     {
@@ -99,7 +105,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 1130.025,
+      "simulatedSeconds": 1128.223,
       "filamentMotorSteps": {
         "head 1": 1418798,
         "head 2": 0,
@@ -108,10 +114,10 @@
       },
       "dockVisits": [
         "509.2 s: head 1",
-        "510.5 s: head 4",
+        "510.4 s: head 4",
         "1111.1 s: head 4",
         "1112.4 s: head 1",
-        "1124.6 s: head 1"
+        "1122.8 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -123,15 +129,18 @@
         ],
         "contactMoves": 306,
         "lengthMm": 1366,
-        "largestPathErrorMm": 0.027,
+        "largestPathErrorMm": 0.028,
         "meanPathErrorMm": 0.005,
-        "largestUnvisitedGapMm": 0.297,
-        "secondsInContact": 585.4,
+        "largestUnvisitedGapMm": 0.275,
+        "secondsInContact": 585.3,
         "secondsWritten": 582,
         "slowestSpeedMmPerS": 1,
         "lowestHeightMm": 2.95,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 26,
+        "strokesMade": 26,
+        "inOrder": true
       }
     },
     {
@@ -146,7 +155,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 1767.69,
+      "simulatedSeconds": 1765.325,
       "filamentMotorSteps": {
         "head 1": 2624277,
         "head 2": 0,
@@ -155,10 +164,10 @@
       },
       "dockVisits": [
         "810.6 s: head 1",
-        "811.8 s: head 4",
+        "811.9 s: head 4",
         "1748.2 s: head 4",
-        "1749.4 s: head 1",
-        "1762.3 s: head 1"
+        "1749.5 s: head 1",
+        "1759.9 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -166,15 +175,18 @@
         ],
         "contactMoves": 5952,
         "lengthMm": 2668,
-        "largestPathErrorMm": 0.029,
+        "largestPathErrorMm": 0.033,
         "meanPathErrorMm": 0.0051,
-        "largestUnvisitedGapMm": 0.183,
+        "largestUnvisitedGapMm": 0.212,
         "secondsInContact": 929.8,
         "secondsWritten": 921.2,
-        "slowestSpeedMmPerS": 2,
+        "slowestSpeedMmPerS": 1.99,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 4,
+        "strokesMade": 4,
+        "inOrder": true
       }
     },
     {
@@ -215,19 +227,19 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 721.828,
+      "simulatedSeconds": 719.985,
       "filamentMotorSteps": {
-        "head 1": 1439930,
+        "head 1": 1439928,
         "head 2": 0,
         "head 3": 0,
         "head 4": 0
       },
       "dockVisits": [
-        "468.4 s: head 1",
+        "468.3 s: head 1",
         "469.6 s: head 4",
-        "703.0 s: head 4",
-        "704.2 s: head 1",
-        "716.4 s: head 1"
+        "702.9 s: head 4",
+        "704.1 s: head 1",
+        "714.5 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -239,13 +251,16 @@
         "lengthMm": 3885,
         "largestPathErrorMm": 0.027,
         "meanPathErrorMm": 0.0056,
-        "largestUnvisitedGapMm": 0.232,
-        "secondsInContact": 220.9,
+        "largestUnvisitedGapMm": 0.233,
+        "secondsInContact": 221,
         "secondsWritten": 211.5,
         "slowestSpeedMmPerS": 9.69,
         "lowestHeightMm": 2.95,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 15,
+        "strokesMade": 15,
+        "inOrder": true
       }
     },
     {
@@ -260,7 +275,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 997.698,
+      "simulatedSeconds": 995.236,
       "filamentMotorSteps": {
         "head 1": 2645552,
         "head 2": 0,
@@ -268,11 +283,11 @@
         "head 4": 0
       },
       "dockVisits": [
-        "793.1 s: head 1",
-        "794.3 s: head 4",
+        "793.0 s: head 1",
+        "794.2 s: head 4",
         "978.2 s: head 4",
-        "979.5 s: head 1",
-        "992.3 s: head 1"
+        "979.4 s: head 1",
+        "989.8 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -282,13 +297,16 @@
         "lengthMm": 3100,
         "largestPathErrorMm": 0.033,
         "meanPathErrorMm": 0.0061,
-        "largestUnvisitedGapMm": 0.224,
+        "largestUnvisitedGapMm": 0.222,
         "secondsInContact": 167.6,
         "secondsWritten": 155,
-        "slowestSpeedMmPerS": 15.16,
+        "slowestSpeedMmPerS": 15.14,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 32,
+        "strokesMade": 32,
+        "inOrder": true
       }
     },
     {
@@ -303,7 +321,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 2305.287,
+      "simulatedSeconds": 2303.027,
       "filamentMotorSteps": {
         "head 1": 6168183,
         "head 2": 0,
@@ -315,7 +333,7 @@
         "2027.2 s: head 4",
         "2286.0 s: head 4",
         "2287.2 s: head 1",
-        "2299.8 s: head 1"
+        "2297.6 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -325,13 +343,16 @@
         "lengthMm": 4363,
         "largestPathErrorMm": 0.033,
         "meanPathErrorMm": 0.0059,
-        "largestUnvisitedGapMm": 0.344,
+        "largestUnvisitedGapMm": 0.289,
         "secondsInContact": 231.3,
         "secondsWritten": 218.1,
-        "slowestSpeedMmPerS": 10.78,
+        "slowestSpeedMmPerS": 10.79,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 68,
+        "strokesMade": 68,
+        "inOrder": true
       }
     },
     {
@@ -346,7 +367,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 3495.117,
+      "simulatedSeconds": 3492.93,
       "filamentMotorSteps": {
         "head 1": 6008966,
         "head 2": 0,
@@ -356,9 +377,9 @@
       "dockVisits": [
         "2038.9 s: head 1",
         "2040.1 s: head 4",
-        "3475.8 s: head 4",
+        "3475.9 s: head 4",
         "3477.1 s: head 1",
-        "3489.7 s: head 1"
+        "3487.5 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -367,14 +388,17 @@
         "contactMoves": 3155,
         "lengthMm": 3377,
         "largestPathErrorMm": 0.011,
-        "meanPathErrorMm": 0.0051,
-        "largestUnvisitedGapMm": 0.2,
+        "meanPathErrorMm": 0.005,
+        "largestUnvisitedGapMm": 0.192,
         "secondsInContact": 1408.3,
         "secondsWritten": 1394.5,
-        "slowestSpeedMmPerS": 1.96,
+        "slowestSpeedMmPerS": 1.97,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 65,
+        "strokesMade": 65,
+        "inOrder": true
       }
     },
     {
@@ -389,19 +413,19 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 9415.195,
+      "simulatedSeconds": 9412.148,
       "filamentMotorSteps": {
-        "head 1": 13704984,
+        "head 1": 13704982,
         "head 2": 0,
         "head 3": 0,
         "head 4": 0
       },
       "dockVisits": [
-        "4009.5 s: head 1",
-        "4010.7 s: head 4",
+        "4009.4 s: head 1",
+        "4010.6 s: head 4",
         "9395.1 s: head 4",
-        "9396.4 s: head 1",
-        "9409.8 s: head 1"
+        "9396.3 s: head 1",
+        "9406.7 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -409,15 +433,18 @@
         ],
         "contactMoves": 37288,
         "lengthMm": 16604,
-        "largestPathErrorMm": 0.032,
+        "largestPathErrorMm": 0.034,
         "meanPathErrorMm": 0.0052,
-        "largestUnvisitedGapMm": 0.259,
+        "largestUnvisitedGapMm": 0.266,
         "secondsInContact": 5372.2,
         "secondsWritten": 5334.4,
         "slowestSpeedMmPerS": 2,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 19,
+        "strokesMade": 19,
+        "inOrder": true
       }
     },
     {
@@ -432,7 +459,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 1307.447,
+      "simulatedSeconds": 1304.985,
       "filamentMotorSteps": {
         "head 1": 2645552,
         "head 2": 0,
@@ -440,11 +467,11 @@
         "head 4": 0
       },
       "dockVisits": [
-        "793.1 s: head 1",
-        "794.3 s: head 4",
-        "1288.0 s: head 4",
+        "793.0 s: head 1",
+        "794.2 s: head 4",
+        "1287.9 s: head 4",
         "1289.2 s: head 1",
-        "1302.0 s: head 1"
+        "1299.5 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -453,14 +480,17 @@
         "contactMoves": 3921,
         "lengthMm": 8932,
         "largestPathErrorMm": 0.033,
-        "meanPathErrorMm": 0.006,
-        "largestUnvisitedGapMm": 0.254,
+        "meanPathErrorMm": 0.0061,
+        "largestUnvisitedGapMm": 0.249,
         "secondsInContact": 473.8,
         "secondsWritten": 446.6,
-        "slowestSpeedMmPerS": 12.92,
+        "slowestSpeedMmPerS": 12.87,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 37,
+        "strokesMade": 37,
+        "inOrder": true
       }
     },
     {
@@ -475,7 +505,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 3244.826,
+      "simulatedSeconds": 3242.46,
       "filamentMotorSteps": {
         "head 1": 2624277,
         "head 2": 0,
@@ -484,10 +514,10 @@
       },
       "dockVisits": [
         "810.6 s: head 1",
-        "811.8 s: head 4",
-        "3225.3 s: head 4",
+        "811.9 s: head 4",
+        "3225.4 s: head 4",
         "3226.6 s: head 1",
-        "3239.4 s: head 1"
+        "3237.0 s: head 1"
       ],
       "brush": {
         "heightsMm": [
@@ -497,14 +527,274 @@
         "lengthMm": 5515,
         "largestPathErrorMm": 0.011,
         "meanPathErrorMm": 0.005,
-        "largestUnvisitedGapMm": 0.201,
+        "largestUnvisitedGapMm": 0.2,
         "secondsInContact": 2368.7,
         "secondsWritten": 2340.1,
         "slowestSpeedMmPerS": 1.49,
         "lowestHeightMm": 3.05,
         "filamentPushedAfterPickup": false,
-        "brushHeadFilamentSteps": 0
+        "brushHeadFilamentSteps": 0,
+        "strokes": 121,
+        "strokesMade": 121,
+        "inOrder": true
       }
     }
-  ]
+  ],
+  "people": {
+    "half-speed": {
+      "file": "half-speed.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 5016.263,
+      "filamentMotorSteps": {
+        "head 1": 2607255,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "1216.1 s: head 1",
+        "1217.3 s: head 4",
+        "4999.2 s: head 4",
+        "5000.4 s: head 1",
+        "5010.8 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 16728,
+        "lengthMm": 7670,
+        "largestPathErrorMm": 0.011,
+        "meanPathErrorMm": 0.0052,
+        "largestUnvisitedGapMm": 0.178,
+        "secondsInContact": 3775.2,
+        "secondsWritten": 3759.7,
+        "slowestSpeedMmPerS": 1.5,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0,
+        "strokes": 1,
+        "strokesMade": 1,
+        "inOrder": true
+      }
+    },
+    "half-speed-midway": {
+      "file": "half-speed-midway.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 4667.162,
+      "filamentMotorSteps": {
+        "head 1": 2624277,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "810.6 s: head 1",
+        "811.9 s: head 4",
+        "4650.1 s: head 4",
+        "4651.3 s: head 1",
+        "4661.7 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 16728,
+        "lengthMm": 7670,
+        "largestPathErrorMm": 0.011,
+        "meanPathErrorMm": 0.0052,
+        "largestUnvisitedGapMm": 0.2,
+        "secondsInContact": 3832.3,
+        "secondsWritten": 3759.7,
+        "slowestSpeedMmPerS": 0.76,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0,
+        "strokes": 1,
+        "strokesMade": 1,
+        "inOrder": true
+      }
+    },
+    "half-speed-not-put-back": {
+      "file": "half-speed-not-put-back.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": false,
+      "reason": "the brush takes 7528.8 s on the plate, the file says 3759.7 s",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 8771.941,
+      "filamentMotorSteps": {
+        "head 1": 2607255,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "1216.1 s: head 1",
+        "1217.3 s: head 4",
+        "8754.1 s: head 4",
+        "8755.3 s: head 1",
+        "8766.5 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 16728,
+        "lengthMm": 7670,
+        "largestPathErrorMm": 0.011,
+        "meanPathErrorMm": 0.0052,
+        "largestUnvisitedGapMm": 0.099,
+        "secondsInContact": 7528.8,
+        "secondsWritten": 3759.7,
+        "slowestSpeedMmPerS": 0.75,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0,
+        "strokes": 1,
+        "strokesMade": 1,
+        "inOrder": true
+      }
+    },
+    "three-tags": {
+      "file": "three-tags.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 1082.698,
+      "filamentMotorSteps": {
+        "head 1": 2534045,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "892.1 s: head 1",
+        "893.4 s: head 4",
+        "1065.6 s: head 4",
+        "1066.8 s: head 1",
+        "1077.2 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          2.05
+        ],
+        "contactMoves": 1928,
+        "lengthMm": 2844,
+        "largestPathErrorMm": 0.033,
+        "meanPathErrorMm": 0.0062,
+        "largestUnvisitedGapMm": 0.227,
+        "secondsInContact": 154.8,
+        "secondsWritten": 142.2,
+        "slowestSpeedMmPerS": 12.43,
+        "lowestHeightMm": 2.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0,
+        "strokes": 34,
+        "strokesMade": 34,
+        "inOrder": true
+      }
+    },
+    "one-tag-cancelled": {
+      "file": "one-tag-cancelled.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 843.02,
+      "filamentMotorSteps": {
+        "head 1": 2012127,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "718.9 s: head 1",
+        "720.1 s: head 4",
+        "825.8 s: head 4",
+        "827.1 s: head 1",
+        "837.6 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          2.05
+        ],
+        "contactMoves": 1153,
+        "lengthMm": 1703,
+        "largestPathErrorMm": 0.033,
+        "meanPathErrorMm": 0.0063,
+        "largestUnvisitedGapMm": 0.221,
+        "secondsInContact": 92.6,
+        "secondsWritten": 85.2,
+        "slowestSpeedMmPerS": 12.49,
+        "lowestHeightMm": 2.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0,
+        "strokes": 21,
+        "strokesMade": 21,
+        "inOrder": true
+      }
+    },
+    "all-tags-cancelled": {
+      "file": "all-tags-cancelled.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 398.944,
+      "filamentMotorSteps": {
+        "head 1": 968754,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "371.4 s: head 1",
+        "372.6 s: head 4",
+        "381.7 s: head 4",
+        "382.9 s: head 1",
+        "393.5 s: head 1"
+      ],
+      "brush": {
+        "contactMoves": 0,
+        "lowestHeightMm": 7.05
+      }
+    }
+  }
 }

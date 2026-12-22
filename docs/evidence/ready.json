@@ -1,7 +1,7 @@
 {
   "what": "Print files in samples/ready. Print time and filament come from Snapmaker Orca, brush time from the written file. None of them has been printed.",
   "passed": "9 of 9",
-  "brokenShineFilesRefused": "34 of 34",
+  "brokenShineFilesRefused": "38 of 38",
   "notRefused": [],
   "shine": {
     "speed": 20,

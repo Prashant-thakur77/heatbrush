@@ -1,6 +1,6 @@
 {
   "goodFilesPassed": "8 of 8",
-  "brokenFilesRefused": "34 of 34",
+  "brokenFilesRefused": "38 of 38",
   "brokenFiles": [
     {
       "file": "a sliced line was changed",
@@ -80,7 +80,7 @@
     {
       "file": "a depth hidden behind a plus sign",
       "refused": true,
-      "reason": "“G1 X124.35 Y165.176 F90 Z+2.5” is not a line the brush step may use."
+      "reason": "“G1 X123.55 Y165.176 F129.8 Z+2.5” is not a line the brush step may use."
     },
     {
       "file": "filament in full-width digits",
@@ -125,7 +125,7 @@
     {
       "file": "the brush rubs one spot over and over",
       "refused": true,
-      "reason": "The brush spends more than 8 seconds near X124 Y165."
+      "reason": "The brush spends more than 8 seconds near X123 Y165."
     },
     {
       "file": "a landing at a crawl",
@@ -166,6 +166,26 @@
       "file": "a third head is heated",
       "refused": true,
       "reason": "Head 2 has no part in the brush step."
+    },
+    {
+      "file": "a slower print speed is left as it is",
+      "refused": true,
+      "reason": "The brush step does not set the print speed back to 100%. A slower setting on the screen would burn deeper."
+    },
+    {
+      "file": "the print speed is set to half",
+      "refused": true,
+      "reason": "“M220 S50” is not a line the brush step may use."
+    },
+    {
+      "file": "an object that is not in the print",
+      "refused": true,
+      "reason": "“plaque.stl_id_0_copy_0_other” is not an object of this print, or its start and end do not match."
+    },
+    {
+      "file": "the loaded head comes back down to the picture",
+      "refused": true,
+      "reason": "The print head does not wait beside the bed, above the print."
     },
     {
       "file": "an unknown command slips in",

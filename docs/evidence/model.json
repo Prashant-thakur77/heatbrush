@@ -12,6 +12,14 @@
     "10 mm/s": 1.8,
     "40 mm/s": 0
   },
+  "ifHeatFromRowsDoesNotAddUp": {
+    "1 mm/s": 19.1,
+    "1.5 mm/s": 10
+  },
+  "ifTheHotTipIs1mmWide": {
+    "1 mm/s": 48.5,
+    "1.5 mm/s": 28.8
+  },
   "darkestPublishedColourDeltaE": 45.2,
   "testPlateBrushMinutes": 9.7,
   "fit": {
