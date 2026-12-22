@@ -5,8 +5,9 @@ import { launch, serve } from "./browser";
 
 /** Opens every built page and uses the tool like a person would. Run `npm run build` first. Pictures go to out/app. */
 const { url: root, server } = await serve();
-const url = `${root.replace(/\/$/, "")}/burn.html`;
-const browser = await launch();
+const url = `${root}burn`;
+// The camera check looks through a test pattern, not a real camera.
+const browser = await launch(["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]);
 mkdirSync("out/app", { recursive: true });
 let failed = 0;
 const errors: string[] = [];
@@ -21,7 +22,7 @@ async function visitor(): Promise<Page> {
   const context = await browser.newContext({ viewport: { width: 1366, height: 860 }, acceptDownloads: true });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${m.location().url}`); });
   page.on("request", (r) => { if (!r.url().startsWith(root) && !r.url().startsWith("blob:")) errors.push(`outside request: ${r.url()}`); });
   return page;
 }
@@ -87,12 +88,33 @@ await step("phone width has no sideways scroll", async () => {
 });
 }
 
+/** The three toys on the play page, and the way from a toy to a print file. */
+async function toys(): Promise<void> {
+const page = await visitor(); await page.goto(`${root}play`);
+await step("shade game: five rounds and a score", async () => {
+  for (let i = 0; i < 5; i++) { await page.waitForFunction(() => !(document.getElementById("shade-go") as HTMLButtonElement).disabled); await page.locator("#shade-speed").fill(String(20 + i * 12)); await page.click("#shade-go"); await page.waitForFunction((n) => (document.getElementById("shade-round")!.textContent ?? "") !== `Round ${n} of 5`, i + 1, { timeout: 9000 }); }
+  await page.locator("#shade-end").waitFor(); const score = Number(await text(page, "#shade-score")); expect(score > 0 && score <= 100, `score ${score}`);
+  await page.click("#shade-again"); expect(await text(page, "#shade-score") === "0", "a new game keeps the old score");
+});
+await step("mirror: camera on, held still, off again", async () => {
+  await page.getByRole("button", { name: "Turn on the mirror" }).click(); await page.getByRole("button", { name: "Hold still" }).waitFor(); await page.waitForTimeout(400);
+  await page.getByRole("button", { name: "Hold still" }).click(); await page.getByRole("button", { name: "Burn it for real" }).waitFor(); await page.locator("#mirror-say", { hasText: "Done." }).waitFor();
+});
+await step("stamps become a print file the checker accepts", async () => {
+  await page.locator("#inks button").nth(1).click(); await page.locator("#stamp-plate").focus();
+  await page.keyboard.down("Space"); await page.waitForTimeout(500); await page.keyboard.up("Space"); await page.click("#stamp-use");
+  await page.waitForURL(/burn\?from=play/); await ready(page); const [d] = await Promise.all([page.waitForEvent("download"), page.click("#download")]);
+  const r = checkFile(readFileSync((await d.path())!, "utf8"), plaque); expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok)));
+  const [snap] = await Promise.all([page.waitForEvent("download"), page.click("#snap")]); expect(readFileSync((await snap.path())!).subarray(1, 4).toString() === "PNG", "no picture");
+});
+}
+
 /** Every page opens, fits a phone, and links only to pages and headings that exist. */
 async function pages(): Promise<void> {
 const page = await visitor(); await page.setViewportSize({ width: 360, height: 780 });
-const names = ["index", "how", "proof", "guide", "questions", "testers", "404"], links = new Set<string>();
-for (const name of names) await step(`page: ${name}`, async () => {
-  await page.goto(`${root}${name}.html`); await page.waitForTimeout(400);
+const names = ["", "play", "how", "proof", "guide", "questions", "testers", "404"], links = new Set<string>();
+for (const name of names) await step(`page: ${name || "home"}`, async () => {
+  await page.goto(root + name); await page.waitForTimeout(400);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); expect(over <= 0, `${over}px too wide`);
   expect(await page.locator("h1").count() === 1, "needs one main heading");
   for (const l of await page.locator("a[href]").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) if (l.startsWith(root)) links.add(l);
@@ -101,12 +123,12 @@ await step(`${links.size} links between pages`, async () => {
   const seen = new Map<string, string>();
   for (const l of links) {
     const [file, id] = l.split("#"); if (!seen.has(file)) { const r = await page.request.get(file); expect(r.ok(), `${l} is missing`); seen.set(file, await r.text()); }
-    if (id && !file.endsWith("burn.html")) expect(seen.get(file)!.includes(`id="${id}"`), `${l} has no such heading`);
+    if (id && !/\/burn(\?|$)/.test(file)) expect(seen.get(file)!.includes(`id="${id}"`), `${l} has no such heading`);
   }
 });
 }
 
-await Promise.all([pictures(), plates(), testPlate(), phone(), pages()]);
+await Promise.all([pictures(), plates(), testPlate(), phone(), toys(), pages()]);
 if (errors.length) { failed++; console.log("FAIL  page errors:", [...new Set(errors)].join("\n")); }
 await browser.close(); server.close();
 console.log(failed ? `${failed} failed` : "All app checks passed.");
