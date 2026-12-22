@@ -17,6 +17,7 @@
     "heatbrush": "tsx src/cli/main.ts",
     "firmware": "scripts/firmware.sh",
     "evidence": "tsx scripts/evidence.ts",
+    "slices": "tsx scripts/slices.ts",
     "check:app": "tsx scripts/check-app.ts"
   },
   "dependencies": {

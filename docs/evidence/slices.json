@@ -1,0 +1,959 @@
+{
+ "what": "Parts and slicer settings a U1 owner might bring. The expected answer was written down before the first run. Every accepted file was burned and polished and passed the safety check.",
+ "runs": {
+  "2.4.3": {
+   "slicer": "Snapmaker Orca 2.4.3",
+   "asExpected": "50 of 50",
+   "accepted": 42,
+   "refusedWithAReason": 8,
+   "firmware": {
+    "accepted": "84 of 84",
+    "largestPathErrorMm": 0.033,
+    "brushHeadFilamentSteps": 0,
+    "refused": []
+   },
+   "rows": [
+    {
+     "name": "profile 0.08mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.12mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.96,
+     "head": 1,
+     "notes": [
+      "There is only 0.6 mm of solid plastic under the top face. The hot brush could sink in. Set at least 0.8 mm of top shell and slice again."
+     ]
+    },
+    {
+     "name": "profile 0.16mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.92,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.20mm High Quality",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.24mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.08,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.28mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern monotonic",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern rectilinear",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern alignedrectilinear",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern concentric",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern hilbertcurve",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern archimedeanchords",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern octagramspiral",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "ironing: top",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "The top of this print is ironed, so it is smooth already and the shape may not stand out. Turn ironing off and slice again."
+     ]
+    },
+    {
+     "name": "ironing: topmost",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "The top of this print is ironed, so it is smooth already and the shape may not stand out. Turn ironing off and slice again."
+     ]
+    },
+    {
+     "name": "ironing: solid",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "The top of this print is ironed, so it is smooth already and the shape may not stand out. Turn ironing off and slice again."
+     ]
+    },
+    {
+     "name": "Arachne walls",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "five walls",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "arc moves",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 4.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "fuzzy skin",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "raft",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.75,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "brim and skirt",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "no brim",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "outer wall first",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "supports",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 30.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "smooth timelapse",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "one top layer",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "There is only 0.2 mm of solid plastic under the top face. The hot brush could sink in. Set at least 0.8 mm of top shell and slice again."
+     ]
+    },
+    {
+     "name": "tall box, gyroid infill",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 40.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "ring with a hole",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 4.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "plate 200 mm wide",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "plate with a raised block",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 8.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "two heights on one bed",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 6.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "three plates of two sizes",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "cup shape with a solid top",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 30.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "SnapSpeed PLA",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "generic PLA",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "silk PLA",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "two filaments",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "three filaments, top from head 3",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 40.05,
+     "head": 3,
+     "notes": []
+    },
+    {
+     "name": "0.2 mm nozzles",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.02,
+     "head": 1,
+     "notes": [
+      "This file is set up for 0.2 mm nozzles. The brush is planned for a 0.4 mm nozzle in head 4, so check which one is in there."
+     ]
+    },
+    {
+     "name": "0.6 mm nozzles",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3,
+     "head": 1,
+     "notes": [
+      "This file is set up for 0.6 mm nozzles. The brush is planned for a 0.4 mm nozzle in head 4, so check which one is in there."
+     ]
+    },
+    {
+     "name": "0.8 mm nozzles",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.8,
+     "head": 1,
+     "notes": [
+      "This file is set up for 0.8 mm nozzles. The brush is planned for a 0.4 mm nozzle in head 4, so check which one is in there."
+     ]
+    },
+    {
+     "name": "raised rim round the plate",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "narrow strip",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "small post",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "vase mode",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "wedge",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "dome",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "one object at a time",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "This file prints objects one by one. Set the print sequence to “By layer” and slice again.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "head 4 used for the print",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "This print already uses head 4. Keep head 4 empty for the brush and slice again.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    }
+   ]
+  },
+  "2.4.2": {
+   "slicer": "Snapmaker Orca 2.4.2",
+   "asExpected": "50 of 50",
+   "accepted": 42,
+   "refusedWithAReason": 8,
+   "rows": [
+    {
+     "name": "profile 0.08mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.12mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.96,
+     "head": 1,
+     "notes": [
+      "There is only 0.6 mm of solid plastic under the top face. The hot brush could sink in. Set at least 0.8 mm of top shell and slice again."
+     ]
+    },
+    {
+     "name": "profile 0.16mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.92,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.20mm High Quality",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.24mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.08,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "profile 0.28mm Standard",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern monotonic",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern rectilinear",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern alignedrectilinear",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern concentric",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern hilbertcurve",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern archimedeanchords",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "top pattern octagramspiral",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "ironing: top",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "The top of this print is ironed, so it is smooth already and the shape may not stand out. Turn ironing off and slice again."
+     ]
+    },
+    {
+     "name": "ironing: topmost",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "The top of this print is ironed, so it is smooth already and the shape may not stand out. Turn ironing off and slice again."
+     ]
+    },
+    {
+     "name": "ironing: solid",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "The top of this print is ironed, so it is smooth already and the shape may not stand out. Turn ironing off and slice again."
+     ]
+    },
+    {
+     "name": "Arachne walls",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "five walls",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "arc moves",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 4.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "fuzzy skin",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "raft",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.75,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "brim and skirt",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "no brim",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "outer wall first",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "supports",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 30.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "smooth timelapse",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "one top layer",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": [
+      "There is only 0.2 mm of solid plastic under the top face. The hot brush could sink in. Set at least 0.8 mm of top shell and slice again."
+     ]
+    },
+    {
+     "name": "tall box, gyroid infill",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 40.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "ring with a hole",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 4.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "plate 200 mm wide",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "plate with a raised block",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 8.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "two heights on one bed",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 6.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "three plates of two sizes",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "cup shape with a solid top",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 30.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "SnapSpeed PLA",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "generic PLA",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "silk PLA",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "two filaments",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.05,
+     "head": 1,
+     "notes": []
+    },
+    {
+     "name": "three filaments, top from head 3",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 40.05,
+     "head": 3,
+     "notes": []
+    },
+    {
+     "name": "0.2 mm nozzles",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3.02,
+     "head": 1,
+     "notes": [
+      "This file is set up for 0.2 mm nozzles. The brush is planned for a 0.4 mm nozzle in head 4, so check which one is in there."
+     ]
+    },
+    {
+     "name": "0.6 mm nozzles",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 3,
+     "head": 1,
+     "notes": [
+      "This file is set up for 0.6 mm nozzles. The brush is planned for a 0.4 mm nozzle in head 4, so check which one is in there."
+     ]
+    },
+    {
+     "name": "0.8 mm nozzles",
+     "expected": "accept",
+     "got": "accept",
+     "reason": "",
+     "topMm": 2.8,
+     "head": 1,
+     "notes": [
+      "This file is set up for 0.8 mm nozzles. The brush is planned for a 0.4 mm nozzle in head 4, so check which one is in there."
+     ]
+    },
+    {
+     "name": "raised rim round the plate",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "narrow strip",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "small post",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "vase mode",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "wedge",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "dome",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "one object at a time",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "This file prints objects one by one. Set the print sequence to “By layer” and slice again.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    },
+    {
+     "name": "head 4 used for the print",
+     "expected": "refuse",
+     "got": "refuse",
+     "reason": "This print already uses head 4. Keep head 4 empty for the brush and slice again.",
+     "topMm": 0,
+     "head": 0,
+     "notes": []
+    }
+   ]
+  }
+ }
+}
