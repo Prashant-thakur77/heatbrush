@@ -39,11 +39,13 @@
   <li><canvas data-draw="print" aria-hidden="true"></canvas><h3>Download and print</h3><p>The plate prints first. Then the U1 swaps to head 4 once, burns the picture and swaps back.</p></li></ol>
   <p class="stop"><strong>Do not press Pause while the brush works.</strong> The U1 will not continue with a head that has no filament. If you must stop, cancel. The plate is finished by then, so you only lose the rest of the picture.</p>
   <p><strong>Short on time?</strong> Press “Make it quicker”. The picture gets smaller and lighter and takes less than half an hour.</p>
+  <p><strong>Want a QR code?</strong> Type a link or your Wi-Fi details in <a href="./burn?qr=https%3A%2F%2Fheatbrush.prashantthakur.dev">the tool</a>. Keep each small square at least 1.6 mm wide, and scan the preview with your phone before you print.</p>
 </section>
 <section id="shine" class="on-paint on-fire" style="--bg:var(--fire)"><div class="panel-top"><h2>Make it shine</h2><canvas data-art="spool" data-rows="40" aria-hidden="true"></canvas></div>
   <p class="lead">No wood needed. The empty head smooths your shape at normal print heat, so it should catch the light while the rest stays matt.</p>
   <ol><li>In <a href="./burn?finish=shine&amp;picture=star">the tool</a>, choose “Any PLA”.</li><li>Pick a shape or type a name. Shine has no shades, so bold shapes work and photos do not.</li><li>Slice your plate with a PLA profile and leave ironing off. An ironed top is already smooth.</li><li>Add the sliced file, download the result and print it.</li></ol>
   <p>Every PLA shines differently. The <a href="./burn#test">shine test</a> polishes 15 squares at different speeds and heights. Press the one that shines most, and your next file uses it.</p>
+  <p><strong>Two pictures in one plate.</strong> Add a second shape, and its rows run the other way. Put the plate flat under one lamp and turn it a quarter: the first picture should hand over to the second. <a href="./burn?finish=shine&amp;colour=red&amp;picture=heart&amp;second=star">Try a heart and a star</a>.</p>
 </section>
 <section id="sets" class="on-deep" style="--bg:var(--plum);--glow:#e58bd0"><div class="panel-top"><h2>Several plates, one swap</h2><canvas data-art="hand" data-rows="40" aria-hidden="true"></canvas></div>
   <p class="lead">Slice a bed of small plates together. HeatBrush finds each one, and the U1 still swaps heads once.</p>
@@ -67,7 +69,7 @@
   <tr><th scope="row">No end sequence found</th><td>Put the stock end G-code back in the printer settings.</td></tr></tbody></table>
 </section>
 <section id="cli" class="on-deep" style="--bg:var(--night);--glow:#7fb0ff"><div class="panel-top"><h2>From the command line</h2><canvas data-art="head" data-rows="40" aria-hidden="true"></canvas></div><p>The same planner and the same safety check, without the browser.</p>
-  <div class="cmds"><p><code tabindex="0">npm run heatbrush -- plate plaque 70 -o plate.stl</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- shine star.png sliced.gcode -o shiny.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- check ready.gcode sliced.gcode</code><button type="button" class="copy">Copy</button></p></div>
+  <div class="cmds"><p><code tabindex="0">npm run heatbrush -- plate plaque 70 -o plate.stl</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- shine star.png sliced.gcode -o shiny.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- qr "https://example.com" sliced.gcode -o code.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- check ready.gcode sliced.gcode</code><button type="button" class="copy">Copy</button></p></div>
   <p>“check” ends with an error code when a file is unsafe, so your scripts can stop on it.</p>
 </section>
 </div></div>

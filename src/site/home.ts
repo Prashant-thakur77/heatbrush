@@ -14,6 +14,7 @@ import { FlatStage } from "./flat";
 import { COINS, drawCoin, win } from "./coins";
 import { startMirror } from "./mirror";
 import { startGleam } from "./gleam";
+import { startTurn } from "./turn";
 import { startWalk } from "./walk";
 import { hiss } from "./sound";
 import { glide } from "./scroll";
@@ -434,7 +435,7 @@ async function start(): Promise<void> {
   requestAnimationFrame((n) => { frame(n); document.body.classList.add("staged", "arriving"); setTimeout(() => document.body.classList.remove("arriving"), 120); });
   if (!flat) setTimeout(() => { path.make(); sig = ""; }, 700);
 }
-startMirror(); startWalk(PLATES); startGleam();
+startMirror(); startWalk(PLATES); startGleam(); startTurn();
 let size = `${innerWidth}`;
 addEventListener("resize", () => { measure(); stage?.resize(); sig = ""; pad.hidden = true; if (size !== `${innerWidth}`) size = `${innerWidth}`; });
 const soon = () => ("requestIdleCallback" in window ? requestIdleCallback(() => void start(), { timeout: 1200 }) : setTimeout(() => void start(), 200));

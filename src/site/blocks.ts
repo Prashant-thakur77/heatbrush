@@ -19,9 +19,11 @@ const shades = () => `<ul class="predicted">${Object.entries(saved<{ predictedDe
 const READY: [name: string, title: string, filament: string, line: string][] = [
   ["shine-test", "Shine test", "Any PLA", "Fifteen small squares. The fastest way to see if this works."],
   ["test-plate", "Wood test plate", "Wood PLA", "Seven browns, seven pairs of lines, five heights."],
+  ["shine-two", "Two in one", "Any PLA", "A heart in light from the front, a star in light from the side."],
   ["shine-snowflake", "Shiny snowflake", "Any PLA", "A gloss snowflake on a matt plate."],
-  ["quick-portrait", "Quick portrait", "Wood PLA", "Girl with a Pearl Earring, small and light."],
   ["shine-tags", "Six shiny gift tags", "Any PLA", "Star, snowflake, heart, moon, paw and leaf."],
+  ["wood-qr", "QR code", "Wood PLA", "Opens this site. Make your own for a menu or your Wi-Fi."],
+  ["quick-portrait", "Quick portrait", "Wood PLA", "Girl with a Pearl Earring, small and light."],
   ["wood-tags", "Six wooden gift tags", "Wood PLA", "The same six shapes, burned in."],
   ["wood-coasters", "Four coasters", "Wood PLA", "Four different pictures, one head swap."],
 ];

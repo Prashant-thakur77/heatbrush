@@ -10,8 +10,8 @@ export const PAGES = [
   { file: "how", name: "How it works", value: "5 steps", paint: "--yellow", on: "--ink" },
   { file: "proof", name: "Proof", value: "34 of 34", paint: "--green", on: "--pale" },
   { file: "guide", name: "Guide", value: "300 °C", paint: "--blue", on: "--pale" },
-  { file: "questions", name: "Questions", value: "15", paint: "--fire", on: "--ink" },
-  { file: "testers", name: "Own a U1?", value: "7 files", paint: "--wood", on: "--burn-ink" },
+  { file: "questions", name: "Questions", value: "17", paint: "--fire", on: "--ink" },
+  { file: "testers", name: "Own a U1?", value: "9 files", paint: "--wood", on: "--burn-ink" },
 ] as const;
 
 const rows = (() => {
