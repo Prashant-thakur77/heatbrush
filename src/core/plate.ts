@@ -1,5 +1,5 @@
 /** Flat plates to print and burn. All sizes in mm. */
-export const SHAPES = ["plaque", "coaster", "tag", "heart"] as const;
+export const SHAPES = ["plaque", "coaster", "tag", "heart", "test"] as const;
 export type Shape = (typeof SHAPES)[number];
 
 type Point = [number, number];
@@ -20,8 +20,8 @@ export function outline(shape: Shape, size: number): Point[] {
     const mid = (Math.max(...ys) + Math.min(...ys)) / 2;
     return pts.map(([x, y]) => [(x * size) / 32, ((y - mid) * size) / 32]);
   }
-  const w = size, h = shape === "tag" ? size * 0.5 : size;
-  const r = shape === "tag" ? h * 0.22 : Math.min(6, size * 0.08);
+  const w = size, h = shape === "tag" ? size * 0.5 : shape === "test" ? size * 0.4 : size;
+  const r = shape === "tag" ? h * 0.22 : shape === "test" ? 0.5 : Math.min(6, size * 0.08);
   const corner = (cx: number, cy: number, from: number) => {
     for (let i = 0; i <= 12; i++) { const a = from + (i / 12) * (Math.PI / 2); pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
   };
