@@ -1,0 +1,93 @@
+import { mkdirSync, readFileSync } from "node:fs";
+import type { Page } from "playwright-core";
+import { checkFile } from "../src/core/safety";
+import { launch, serve } from "./browser";
+
+/** Uses the built app like a person would. Run `npm run build` first. Pictures go to out/app. */
+const { url, server } = await serve();
+const browser = await launch();
+mkdirSync("out/app", { recursive: true });
+let failed = 0;
+const errors: string[] = [];
+const step = async (name: string, f: () => Promise<unknown>) => { const t = Date.now(); try { await f(); console.log(`ok    ${name} (${Date.now() - t} ms)`); } catch (e) { failed++; console.log(`FAIL  ${name}: ${(e as Error).message.split("\n")[0]}`); } };
+const expect = (ok: unknown, why: string) => { if (!ok) throw new Error(why); };
+const ready = (p: Page) => p.locator("#download:not([disabled])").waitFor({ timeout: 20000 });
+const text = (p: Page, id: string) => p.locator(id).innerText();
+const plaque = readFileSync("tests/fixtures/plaque-70.gcode", "utf8");
+
+/** A fresh visitor. The flows below share nothing, so they run side by side. */
+async function visitor(): Promise<Page> {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 860 }, acceptDownloads: true });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("request", (r) => { if (!r.url().startsWith(url) && !r.url().startsWith("blob:")) errors.push(`outside request: ${r.url()}`); });
+  return page;
+}
+
+async function pictures(): Promise<void> {
+const page = await visitor();
+await step("opens with a sample already burning", async () => { await page.goto(url); await ready(page); await page.waitForTimeout(2500); await page.screenshot({ path: "out/app/first.png" }); });
+await step("download is a file the checker accepts, with the sliced file unchanged", async () => {
+  const [d] = await Promise.all([page.waitForEvent("download"), page.click("#download")]);
+  const r = checkFile(readFileSync((await d.path())!, "utf8"), plaque);
+  expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok)));
+});
+await step("slider goes back and forward", async () => {
+  await page.locator("#seek").fill("300"); const a = await text(page, "#clock"); await page.locator("#seek").fill("1000");
+  expect(/of .* moving at/.test(a) && /Finished/.test(await text(page, "#clock")), a);
+  await page.screenshot({ path: "out/app/done.png", fullPage: true });
+});
+await step("wanted and speed views", async () => {
+  await page.getByText("Speed", { exact: true }).click(); await page.screenshot({ path: "out/app/speed.png" });
+  await page.getByText("Wanted", { exact: true }).click(); await page.screenshot({ path: "out/app/wanted.png" }); await page.getByText("Burned", { exact: true }).click();
+});
+await step("a typed name", async () => { await page.fill("#words", "Maya"); await page.click("#words-form button"); await page.waitForTimeout(300); await ready(page); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/name.png" }); });
+await step("your own picture", async () => { await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(300); await ready(page); });
+await step("a broken picture is refused with a reason", async () => { await page.setInputFiles("#picture-file", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("nope") }); await page.getByText("could not be opened").waitFor(); });
+}
+
+async function plates(): Promise<void> {
+const page = await visitor();
+await page.goto(url); await ready(page);
+await step("your own sliced file", async () => { await page.setInputFiles("#plate-file", "tests/fixtures/coaster-90-ironed.gcode"); await page.waitForTimeout(400); await ready(page); expect((await text(page, "#plate-name")).includes("coaster-90"), "name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/coaster.png" }); });
+await step("a file for another printer is refused with a reason", async () => { await page.setInputFiles("#plate-file", { name: "a.gcode", mimeType: "text/plain", buffer: Buffer.from(plaque.replaceAll("Snapmaker U1", "Other")) }); await page.getByText("not a Snapmaker U1 file").waitFor(); });
+await step("burn by hand, then make a file from it", async () => {
+  await page.getByRole("link", { name: "Try it by hand" }).click();
+  await page.waitForTimeout(500);
+  const b = (await page.locator("#hand-board").boundingBox())!;
+  await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.5); await page.mouse.down();
+  for (let i = 0; i <= 40; i++) { await page.mouse.move(b.x + b.width * (0.3 + i * 0.01), b.y + b.height * (0.5 + 0.14 * Math.sin(i / 5))); await page.waitForTimeout(25); }
+  await page.mouse.up(); await page.screenshot({ path: "out/app/hand.png" });
+  await page.click("#hand-use"); await page.waitForTimeout(300); await ready(page); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/hand-file.png" });
+  expect((await text(page, "#plate-name")).includes("coaster-90"), "the hand page replaced the loaded file");
+});
+}
+
+async function testPlate(): Promise<void> {
+const page = await visitor();
+await page.goto(url);
+await step("test plate: file, practice photo, saved shades", async () => {
+  await page.getByRole("link", { name: "Test plate", exact: true }).click();
+  const [d] = await Promise.all([page.waitForEvent("download"), page.click("#test-sample")]);
+  expect(checkFile(readFileSync((await d.path())!, "utf8"), readFileSync("tests/fixtures/test-plate.gcode", "utf8")).safe, "unsafe");
+  await page.click("#photo-sample"); await page.getByText("real shades").waitFor(); await page.screenshot({ path: "out/app/test.png", fullPage: true });
+  await page.locator(".pin").first().focus(); await page.keyboard.press("ArrowRight");
+  await page.fill("#profile-name", "Oak"); await page.click("#use-profile");
+  await page.getByRole("link", { name: "Burn a picture" }).click(); await ready(page); expect((await text(page, "#source")).includes("Oak"), "profile not used"); await page.click("#forget");
+});
+}
+
+async function phone(): Promise<void> {
+await step("phone width has no sideways scroll", async () => {
+  const p = await browser.newPage({ viewport: { width: 375, height: 760 }, reducedMotion: "reduce" });
+  for (const h of ["#burn", "#hand", "#test"]) { await p.goto(url + h); await p.waitForTimeout(900); const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); expect(over <= 0, `${h} ${over}px too wide`); }
+  await p.goto(url + "#burn"); await p.reload(); await ready(p); await p.screenshot({ path: "out/app/phone.png", fullPage: true });
+});
+}
+
+await Promise.all([pictures(), plates(), testPlate(), phone()]);
+if (errors.length) { failed++; console.log("FAIL  page errors:", [...new Set(errors)].join("\n")); }
+await browser.close(); server.close();
+console.log(failed ? `${failed} failed` : "All app checks passed.");
+process.exit(failed ? 1 : 0);
