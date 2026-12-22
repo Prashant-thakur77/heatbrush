@@ -88,15 +88,22 @@ await step("test plate: file, practice photo, saved shades", async () => {
 async function phone(): Promise<void> {
 await step("a swipe over a slider or the stamp plate scrolls and changes nothing", async () => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" }), p = await c.newPage(), touch = await c.newCDPSession(p);
-  const swipe = async (id: string) => {
-    await p.locator(id).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 400, behavior: "instant" })); await p.waitForTimeout(400);
-    const b = (await p.locator(id).boundingBox())!, x = b.x + b.width * 0.25, y = b.y + Math.min(b.height / 2, 120), from = await p.evaluate(() => scrollY);
-    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-    for (let i = 1; i <= 12; i++) { await p.waitForTimeout(16); await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - i * 18 }] }); }
-    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForFunction((y) => scrollY - y > 60, from, { timeout: 5000 }).catch(() => { throw new Error(`${id} holds the page still`); }); await p.waitForTimeout(400);
+  const swipe = async (id: string, rest = 0) => {
+    // On a busy computer the finger can rest longer than asked. Past 350 ms that is a real press, so the swipe is made again.
+    for (let go = 1; ; go++) {
+      await p.locator(id).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 400, behavior: "instant" })); await p.waitForTimeout(400);
+      const b = (await p.locator(id).boundingBox())!, x = b.x + b.width * 0.25, y = b.y + Math.min(b.height / 2, 120), from = await p.evaluate(() => scrollY);
+      await p.evaluate(() => { const w = window as unknown as { rested: number }; let t = 0; w.rested = 0; addEventListener("touchstart", () => { t = performance.now(); }, { once: true, capture: true, passive: true }); addEventListener("touchmove", () => { w.rested = performance.now() - t; }, { once: true, capture: true, passive: true }); });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); if (rest) await p.waitForTimeout(rest);
+      await Promise.all([...Array.from({ length: 12 }, (_, i) => touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - (i + 1) * 18 }] })), touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })]);
+      const moved = await p.waitForFunction((y) => scrollY - y > 60, from, { timeout: 3000 }).then(() => true, () => false), rested = Math.round(await p.evaluate(() => (window as unknown as { rested: number }).rested)); await p.waitForTimeout(400);
+      if (moved) return; if (rested < 350 || go === 5) throw new Error(`${id} holds the page still after a rest of ${rested} ms`);
+      if (id === "#stamp-plate") { await p.reload(); await p.waitForTimeout(900); await settled(); }
+    }
   };
+  const look = () => p.locator("#stamp-plate").evaluate((e) => (e as HTMLCanvasElement).toDataURL().length), settled = async () => { let a = await look(); for (let n = 0; n < 20; n++) { await p.waitForTimeout(400); const b = await look(); if (b === a) break; a = b; } return a; };
   await p.goto(url); await ready(p); const was = await p.inputValue("#size"); await swipe("#size"); expect((await p.inputValue("#size")) === was, "the width changed");
-  await p.goto(`${root}play`); await p.waitForTimeout(900); const look = () => p.locator("#stamp-plate").evaluate((e) => (e as HTMLCanvasElement).toDataURL().length), settled = async () => { let a = await look(); for (let n = 0; n < 20; n++) { await p.waitForTimeout(400); const b = await look(); if (b === a) break; a = b; } return a; }, plain = await settled(); await swipe("#stamp-plate"); expect((await look()) === plain, "the swipe left a stamp"); await c.close();
+  await p.goto(`${root}play`); await p.waitForTimeout(900); const plain = await settled(); for (const rest of [0, 220]) { await swipe("#stamp-plate", rest); expect((await look()) === plain, `a swipe after ${rest} ms left a stamp`); } await c.close();
 });
 await step("phone width has no sideways scroll", async () => {
   const p = await browser.newPage({ viewport: { width: 375, height: 760 }, reducedMotion: "reduce" });
@@ -189,7 +196,9 @@ await step(`${links.size} links between pages`, async () => {
 });
 }
 
-await Promise.all([pictures(), plates(), testPlate(), phone(), toys(), shiny(), pages()]);
+// Seven visitors at once at home, two on a small build machine, so none of them waits for the processor.
+const visits = [toys, phone, pictures, pages, shiny, plates, testPlate];
+await Promise.all(Array.from({ length: process.env.CI ? 2 : visits.length }, async () => { for (let v = visits.shift(); v; v = visits.shift()) await v(); }));
 if (errors.length) { failed++; console.log("FAIL  page errors:", [...new Set(errors)].join("\n")); }
 await browser.close(); server.close();
 console.log(failed ? `${failed} failed` : "All app checks passed.");
