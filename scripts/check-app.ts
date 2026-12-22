@@ -61,7 +61,7 @@ await step("your own sliced file", async () => { await page.setInputFiles("#plat
 await step("a file for another printer is refused with a reason", async () => { await page.setInputFiles("#plate-file", { name: "a.gcode", mimeType: "text/plain", buffer: Buffer.from(plaque.replaceAll("Snapmaker U1", "Other")) }); await page.getByText("not a Snapmaker U1 file").waitFor(); });
 await step("burn by hand, then make a file from it", async () => {
   await page.locator("#tabs").getByRole("link", { name: "By hand" }).click();
-  await page.waitForTimeout(500);
+  await page.locator("#hand-clock", { hasText: "Press on the wood" }).waitFor(); await page.waitForTimeout(300); // the wood is drawn before it takes a stroke
   const b = (await page.locator("#hand-board").boundingBox())!;
   await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.5); await page.mouse.down();
   for (let i = 0; i <= 40; i++) { await page.mouse.move(b.x + b.width * (0.3 + i * 0.01), b.y + b.height * (0.5 + 0.14 * Math.sin(i / 5))); await page.waitForTimeout(45); }
@@ -186,6 +186,19 @@ for (const name of names) await step(`page: ${name || "home"}`, async () => {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); expect(over <= 0, `${over}px too wide`);
   expect(await page.locator("h1").count() === 1, "needs one main heading");
   for (const l of await page.locator("a[href]").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) if (l.startsWith(root)) links.add(l);
+});
+await step("a page whose style or script failed to arrive tries again, twice at most", async () => {
+  // Plain visitors: these failures are made on purpose, so they are not collected as page errors. No offline copy either, it would hide them.
+  await Promise.all([[".css", 1], [".js", 1], [".css", 99], [".js", 99]].map(async ([kind, fails]) => {
+    const context = await browser.newContext({ serviceWorkers: "block" }), p = await context.newPage(); let left = fails as number, opened = 0;
+    p.on("request", (r) => { if (r.isNavigationRequest()) opened++; });
+    await p.route((u) => u.pathname.includes("/assets/") && u.pathname.endsWith(kind as string), (r) => (left-- > 0 ? r.abort() : r.continue()));
+    await p.goto(`${root}proof`, { waitUntil: "commit" }); const want = fails === 1 ? 2 : 3;
+    for (let i = 0; i < 60 && opened < want; i++) await p.waitForTimeout(150);
+    await p.waitForTimeout(1200); expect(opened === want, `${kind}, ${fails} failures: opened ${opened} times`);
+    if (fails === 1) expect(await p.evaluate(() => getComputedStyle(document.querySelector("h1")!).fontFamily.includes("Archivo")), `${kind}: still not styled`);
+    await context.close();
+  }));
 });
 await step(`${links.size} links between pages`, async () => {
   const seen = new Map<string, string>();
