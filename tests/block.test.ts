@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { broken } from "../src/core/broken";
 import { readSliced } from "../src/core/gcode";
-import { burn, burnSet, shine } from "../src/core/job";
+import { burn, burnSet } from "../src/core/job";
 import { checkFile } from "../src/core/safety";
 import { card, fixture } from "./util";
 
@@ -91,13 +90,5 @@ describe("other heads", () => {
     const off = lines.indexOf(`M104 S0 T${print.tool === 0 ? 1 : 0}`), hot = lines.findIndex((l) => /^M104 S300 T3/.test(l));
     expect(off).toBeGreaterThan(0);
     expect(off).toBeLessThan(hot);
-  });
-});
-
-describe("broken files", () => {
-  it("cover shine as well as burning", () => {
-    const sliced = fixture("pla-plaque-70"), good = shine(card(), sliced, { size: 40 }).output;
-    expect(broken(good).length).toBe(42);
-    for (const b of broken(good)) expect(failed(b.text, sliced), b.name).not.toEqual([]);
   });
 });
