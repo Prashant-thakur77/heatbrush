@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Read the guide first
+    url: https://heatbrush.prashantthakur.dev/guide
+    about: What you need, how to get head 4 ready, and what to do when something looks wrong.
+  - name: Questions and answers
+    url: https://heatbrush.prashantthakur.dev/questions
+    about: Is it safe, which pictures work, how long it takes.

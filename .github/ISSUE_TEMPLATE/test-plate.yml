@@ -17,16 +17,16 @@ body:
     validations: { required: true }
   - type: dropdown
     id: squares
-    attributes: { label: How many squares can you tell apart?, options: ["0", "1", "2", "3", "4", "5", "6", "7"] }
+    attributes: { label: "How many squares can you tell apart?", options: ["0", "1", "2", "3", "4", "5", "6", "7"] }
     validations: { required: true }
   - type: dropdown
     id: line
-    attributes: { label: Which of the five short lines is dark and leaves no groove?, options: ["1 (left)", "2", "3", "4", "5 (right)", "None of them", "Not sure"] }
+    attributes: { label: "Which of the five short lines is dark and leaves no groove?", options: ["1 (left)", "2", "3", "4", "5 (right)", "None of them", "Not sure"] }
     validations: { required: true }
   - type: checkboxes
     id: seen
     attributes:
-      label: Did you see any of these?
+      label: "Did you see any of these?"
       options: [{ label: Smears }, { label: Shiny marks }, { label: Grooves }, { label: Curled edges }, { label: Smoke }, { label: The printer stopped or showed an error }]
   - type: textarea
     id: notes

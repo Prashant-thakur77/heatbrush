@@ -1,0 +1,18 @@
+name: Something went wrong
+description: The site, the tool or a print file did something you did not expect.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "And what you expected instead" }
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes: { label: Where, options: ["The website or tool", "A print file, before printing", "On the printer", "The command line", "Somewhere else"] }
+    validations: { required: true }
+  - type: textarea
+    id: file
+    attributes: { label: The file, description: "Drag in the sliced file, zipped, if it is about one. Your photo is not needed." }
+  - type: input
+    id: versions
+    attributes: { label: Versions, placeholder: "Snapmaker Orca 2.4.3, firmware 2.2.0, Chrome" }

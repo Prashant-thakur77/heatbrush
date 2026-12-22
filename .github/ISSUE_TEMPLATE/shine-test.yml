@@ -17,16 +17,16 @@ body:
     validations: { required: true }
   - type: dropdown
     id: speed
-    attributes: { label: Which column shines most?, options: ["1 (left, 10 mm/s)", "2 (15 mm/s)", "3 (20 mm/s)", "4 (30 mm/s)", "5 (right, 45 mm/s)", "None of them"] }
+    attributes: { label: "Which column shines most?", options: ["1 (left, 10 mm/s)", "2 (15 mm/s)", "3 (20 mm/s)", "4 (30 mm/s)", "5 (right, 45 mm/s)", "None of them"] }
     validations: { required: true }
   - type: dropdown
     id: height
-    attributes: { label: Which row is best and leaves no groove?, options: ["Top (at the top face)", "Middle (0.05 mm lower)", "Bottom (0.1 mm lower)", "None of them", "Not sure"] }
+    attributes: { label: "Which row is best and leaves no groove?", options: ["Top (at the top face)", "Middle (0.05 mm lower)", "Bottom (0.1 mm lower)", "None of them", "Not sure"] }
     validations: { required: true }
   - type: checkboxes
     id: seen
     attributes:
-      label: Did you see any of these?
+      label: "Did you see any of these?"
       options: [{ label: Smears }, { label: Grooves }, { label: Rough patches }, { label: Plastic stuck to the nozzle }, { label: The printer stopped or showed an error }]
   - type: textarea
     id: notes
