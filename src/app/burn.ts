@@ -8,6 +8,7 @@ import { QUICK } from "../core/job";
 import { FILAMENTS } from "../core/gloss";
 import { handed } from "../site/hand-over";
 import type { Picture } from "../core/image";
+import { notesFor } from "../core/gcode";
 import { QR_SQUARE, qrCode } from "../core/qr";
 import type { BurnResult, PlateInfo } from "./worker";
 
@@ -89,10 +90,12 @@ function newBoard(): Board {
 
 /** The lamp over a polished plate follows the pointer. Left alone, it drifts, so the shine shows. */
 let lamp = 0, touched = 0;
+/** Around a plate with two pictures. It lingers in front and at the sides, where one picture shows on its own. */
+const around = (t: number) => { const a = t - 0.22 * Math.sin(4 * t); return { x: 0.5 + 0.42 * Math.sin(a), y: 0.5 - 0.42 * Math.cos(a) }; };
 function sway(now: number): void {
   lamp = 0;
   if (finish !== "shine" || !result) return;
-  if (!raf && $("burn").offsetParent && seen && !document.hidden && now - touched > 2500) { light = board?.other ? { x: 0.5 + 0.4 * Math.sin(now / 1500), y: 0.5 + 0.4 * Math.cos(now / 1500) } : { x: 0.5 + 0.34 * Math.sin(now / 1700), y: 0.6 + 0.12 * Math.cos(now / 2300) }; relight(); }
+  if (!raf && $("burn").offsetParent && seen && !document.hidden && now - touched > 2500) { light = board?.other ? around(now / 1900) : { x: 0.5 + 0.34 * Math.sin(now / 1700), y: 0.6 + 0.12 * Math.cos(now / 2300) }; relight(); }
   lamp = requestAnimationFrame(sway);
 }
 let seen = true;
@@ -160,7 +163,7 @@ function animate(): void {
 function facts(): void {
   const p = plate, r = result;
   $("plate-name").textContent = p ? `${plateName}: ${p.plates > 1 ? `${p.plates} plates of ${Math.round(p.each.width)} × ${Math.round(p.each.height)} mm` : `${Math.round(p.width)} × ${Math.round(p.height)} mm top face`}, ${p.topZ} mm high, head ${p.tool + 1}, ${p.filament}` : "No sliced file yet";
-  $("warnings").replaceChildren(...(p?.warnings ?? []).filter((w) => finish === "wood" || !/wood/.test(w)).map((w) => Object.assign(document.createElement("li"), { textContent: w })));
+  $("warnings").replaceChildren(...notesFor(p?.warnings ?? [], finish === "shine" ? "shine" : "burn").map((w) => Object.assign(document.createElement("li"), { textContent: w })));
   $("fact-time").textContent = r ? minutes(r.safety.brushSeconds) : "–";
   $("fact-path").textContent = r ? `${(r.contactMm / 1000).toFixed(1)} m` : "–";
   $("fact-temp").textContent = r ? `${r.strokes.temp} °C` : "–";
@@ -335,7 +338,7 @@ export function startBurn(): void {
   seek.addEventListener("input", () => { stop(); draw(); });
   $("play").addEventListener("click", () => (raf ? stop() : animate()));
   for (const r of document.querySelectorAll<HTMLInputElement>("input[name=view]")) r.addEventListener("change", () => { view = r.value as View; stop(); if (view !== "burned") seek.value = "1000"; draw(); });
-  $("download").addEventListener("click", () => { if (!result?.safety.safe) return; const file = `${pictureName}-${finish === "shine" ? "shine" : "heatbrush"}.gcode`; save(result.output, file);
+  $("download").addEventListener("click", () => { if (!result?.safety.safe) return; const pair = finish === "shine" && second && plate?.plates === 1 ? `-${second.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : "", file = `${pictureName}${pair}-${finish === "shine" ? "shine" : "heatbrush"}.gcode`; save(result.output, file);
     const s = $("status"), link = (href: string, text: string) => Object.assign(document.createElement("a"), { href, textContent: text }); s.className = "status done";
     s.replaceChildren(`Saved ${file}${samples.has(plateName) ? `, for the ${plateName.toLowerCase()}` : ""}. First time? `, link("#test", finish === "shine" ? "Print the shine test" : "Print the test plate"), " first, then ", link("./guide#burn", "follow the steps"), "."); });
   $("snap").addEventListener("click", () => {

@@ -69,8 +69,10 @@ const pose = (key: string, wide: Partial<Pose>, narrow: Partial<Pose> = {}): Pos
   const p: Pose = { at: [0.73, 0.53], size: 0.62, lean: 40, turn: -16, dock: 0, grown: 1, flip: 0, room: 0, ridge: 0, field: 0, aim: [0, 0, 0], ...wide };
   if (!phone()) return p;
   Object.assign(p, { at: [0.5, 0.31], size: 0.86 }, narrow);
-  if (narrow.at || !textTop[key]) return p;
-  const room = textTop[key] - HEAD, lean = (p.lean * Math.PI) / 180, turn = (Math.abs(p.turn) * Math.PI) / 180, tall = (Math.cos(turn) + Math.sin(turn)) * Math.cos(lean) + 0.06;
+  const room = (textTop[key] ?? 0) - HEAD;
+  // No room above the text (the text starts at the top, or the page is still loading): keep the usual place.
+  if (narrow.at || room < 120) return p;
+  const lean = (p.lean * Math.PI) / 180, turn = (Math.abs(p.turn) * Math.PI) / 180, tall = (Math.cos(turn) + Math.sin(turn)) * Math.cos(lean) + 0.06;
   p.at = [0.5, (HEAD + room / 2) / innerHeight]; p.size = Math.min(p.size * innerWidth, (room - 16) / tall) / Math.min(innerWidth, innerHeight * 0.92);
   return p;
 };
@@ -320,8 +322,9 @@ function rooms(): void {
   const vh = innerHeight, y = scrollY, clear = innerWidth > 900 ? -0.16 : -0.02; let now = 0;
   chapters.forEach((c, i) => { const top = c.spot.top - y, next = top + c.spot.tall, on = top <= vh * (c.pin && i && !chapters[i - 1].pin ? clear : 0.36) && next > vh * (c.pin ? 1.3 : 0.2); if (top < vh * 0.5) now = i; if (c.pin) c.el.classList.toggle("on", on); });
   const far = Math.min(1, scrollY / Math.max(1, foot.top - vh)), heat = `${Math.round(20 + far * 280)}°`;
-  if (heat + now === told) return; told = heat + now; warm.textContent = heat; ruler.style.setProperty("--far", String(far)); steps.forEach((l, i) => { if (i === now) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
-  ruler.classList.toggle("pale", chapters[now].el.classList.contains("on-deep")); ruler.classList.toggle("gone", scrollY + vh * 0.75 > foot.top); document.body.classList.toggle("ending", scrollY + vh * 0.6 > foot.top);
+  const end = foot.top - scrollY, gone = vh * 0.75 > end, ending = vh * 0.6 > end, next = `${heat} ${now} ${gone} ${ending}`;
+  if (next === told) return; told = next; document.body.dataset.now = chapters[now].key; warm.textContent = heat; ruler.style.setProperty("--far", String(far)); steps.forEach((l, i) => { if (i === now) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
+  ruler.classList.toggle("pale", chapters[now].el.classList.contains("on-deep")); ruler.classList.toggle("gone", gone); document.body.classList.toggle("ending", ending);
 }
 // Tab into a chapter and the page goes there.
 for (const c of chapters) if (c.pin) c.pin.addEventListener("focusin", (e) => { if (!c.el.classList.contains("on") && (e.target as HTMLElement).matches(":focus-visible")) scrollTo({ top: c.el.offsetTop + 2, behavior: "instant" }); });

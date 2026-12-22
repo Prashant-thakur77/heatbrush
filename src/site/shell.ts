@@ -8,9 +8,9 @@ export const PAGES = [
   { file: "burn", name: "Burn a picture", value: "8 samples", paint: "--petrol", on: "--pale" },
   { file: "play", name: "Play", value: "3 toys", paint: "--pink", on: "--ink" },
   { file: "how", name: "How it works", value: "5 steps", paint: "--yellow", on: "--ink" },
-  { file: "proof", name: "Proof", value: "34 of 34", paint: "--green", on: "--pale" },
+  { file: "proof", name: "Proof", value: "38 of 38", paint: "--green", on: "--pale" },
   { file: "guide", name: "Guide", value: "300 °C", paint: "--blue", on: "--pale" },
-  { file: "questions", name: "Questions", value: "17", paint: "--fire", on: "--ink" },
+  { file: "questions", name: "Questions", value: "18", paint: "--fire", on: "--ink" },
   { file: "testers", name: "Own a U1?", value: "9 files", paint: "--wood", on: "--burn-ink" },
 ] as const;
 
@@ -34,14 +34,14 @@ export const head = (here: string) => `<link rel="icon" href="./icon.svg" type="
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="${TINT[here] ?? "#0c3a40"}">
 <style>:root { --tint: ${TINT[here] ?? "#0c3a40"}; } @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-<script>addEventListener("pagereveal", (e) => { const n = window.navigation && navigation.activation; if (e.viewTransition && n && n.from && n.navigationType === "traverse" && n.entry.index < n.from.index) e.viewTransition.types.add("back"); });</script>
+<script>addEventListener("pagereveal", (e) => { if (e.viewTransition) for (const p of ["ready", "finished"]) e.viewTransition[p].catch(() => {}); const n = window.navigation && navigation.activation; if (e.viewTransition && n && n.from && n.navigationType === "traverse" && n.entry.index < n.from.index) e.viewTransition.types.add("back"); });</script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}},{"not":{"href_matches":"/"}},{"not":{"href_matches":"/burn*"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"or":[{"href_matches":"/"},{"href_matches":"/burn*"}]},"eagerness":"moderate"}]}</script>
 <meta property="og:type" content="website"><meta property="og:image" content="${SITE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="HeatBrush"><meta name="twitter:card" content="summary_large_image">`;
 
 const bars = "<i></i><i></i><i></i><i></i>";
 export const header = (here: string) => `<a class="skip" href="#main">Skip to the page</a><i class="nib" aria-hidden="true"></i>
 <header class="top"><a class="brand" href="./" aria-label="HeatBrush, home">${mark}${word}</a>
-<nav aria-label="Pages">${PAGES.slice(1, 6).map((p) => link(here, p.file, p.name)).join("")}</nav>
+<nav aria-label="Pages">${PAGES.slice(1).map((p) => link(here, p.file, p.name)).join("")}</nav>
 <button type="button" class="sound" aria-pressed="false" aria-label="Sound" title="Sound">${bars}</button>
 ${link(here, "burn", "Burn a picture", "btn small")}
 <button type="button" class="menu-open" aria-haspopup="dialog" aria-label="Open the menu"><i></i><i></i><i></i></button></header>

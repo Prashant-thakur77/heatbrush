@@ -17,4 +17,5 @@ addEventListener("hashchange", () => { if (location.hash.includes("=")) { locati
 open();
 startBurn();
 startTestPlate();
-if (location.hash) addEventListener("load", () => scrollTo(0, 0), { once: true });
+// "Burn your own picture": on a phone the plate fills the screen, so go to the button under it.
+if (location.hash) addEventListener("load", () => { if (location.hash === "#own" && innerWidth <= 900) document.getElementById("picture-box")!.scrollIntoView({ block: "center" }); else scrollTo(0, 0); }, { once: true });

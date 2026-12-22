@@ -17,8 +17,8 @@
   <div class="say">
     <h1>Burn a picture with the head you’re not using</h1>
     <p class="lead">Your Snapmaker U1 prints a plain wood plate. Then its empty fourth head, hot, draws your photo into the top.</p>
-    <p class="acts"><a class="btn" href="./burn">Burn your own picture</a><button type="button" class="btn ghost" id="again" hidden>Start over</button></p>
-    <p class="offer">Free, in your browser. No U1 has printed one yet.</p>
+    <p class="acts"><a class="btn" href="./burn#own">Burn your own picture</a><button type="button" class="btn ghost" id="again" hidden>Start over</button></p>
+    <p class="offer">No wood filament? The same head can <a href="#shine">polish shapes into any PLA</a>.<br>Free, in your browser. No U1 has printed one yet.</p>
   </div>
   <p class="hint" id="hint">Drag across the wood. Slow burns dark.</p>
   <picture><source media="(max-width: 900px)" srcset="/src/site/data/poster-tall.webp"><img class="poster" src="/src/site/data/poster.webp" width="1440" height="900" alt="Preview: a workbench at night. A hot nozzle burns a portrait into a wooden plate, row by row" fetchpriority="high"></picture>
@@ -46,6 +46,29 @@
   </ol>
 </div></section>
 
+<section class="ch walk on-paint" id="pictures" data-ch="pictures" data-name="Eight pictures" style="--bg:#ffdfbf"><div class="pin">
+  <div class="say"><h2>Eight pictures, one spool</h2><p class="walk-num"><b class="num" id="walk-min">62.7</b><span id="walk-say"></span></p><p class="acts"><a class="btn" id="walk-go" href="./burn?picture=pearl&amp;size=full">Burn this one</a></p></div>
+  <div class="track" id="track"></div>
+  <ol class="strip" id="strip"></ol>
+</div></section>
+
+<section class="ch free on-deep" id="shine" data-ch="shine" data-name="Any PLA" style="--bg:#08343b;--glow:#3fb0a4"><div class="gleam">
+  <div class="gleam-stage"><canvas id="gleam" width="560" height="560" role="img" aria-label="Preview: a blue plastic plate with a shiny snowflake that catches the light"></canvas></div>
+  <div><h2>No wood filament? Make it shine</h2><p class="lead">The same empty head, at normal print heat. It polishes a shape into any PLA, so the shape gleams on a matt plate. Six gift tags take about 4 minutes of brushing.</p>
+    <div class="gleam-pick" id="gleam-shapes" role="group" aria-label="Shape"></div><div class="gleam-paint" id="gleam-paints" role="group" aria-label="Filament colour"></div>
+    <p class="acts"><a class="btn" id="gleam-go" href="./burn?finish=shine&amp;picture=snowflake">Polish this one</a><a class="btn ghost" href="./burn?plate=tags&amp;name=Maya,Leo,Zara,Sam,Ivy,Noor">Six names at once</a></p>
+    <p class="small">A drawing of matt and shiny plastic, not a photo.</p></div>
+</div></section>
+
+<section class="ch free on-deep" id="two" data-ch="two" data-name="Two in one" style="--bg:var(--plum);--glow:#c86bb4"><div class="two">
+  <div><h2>Move the lamp, change the picture</h2><p class="lead">One plate, two pictures. The rows of the first run left to right, the rows of the second front to back. Like brushed metal, each should light up only when the lamp stands across its rows.</p>
+    <div class="two-pairs" id="two-pairs" role="group" aria-label="Pictures"></div>
+    <p class="acts"><a class="btn" id="two-go" href="./burn?finish=shine&amp;colour=red&amp;picture=heart&amp;second=star">Make this one</a></p>
+    <p class="small">A drawing, not a photo. The first real plate will show how clearly they take turns.</p></div>
+  <div class="two-stage" id="two-stage"><canvas id="two-view" width="560" height="560" role="img" aria-label="Preview: one plate with two pictures, a heart and a star. The lamp decides which one you see."></canvas>
+    <div class="lamp" id="lamp" role="slider" tabindex="0" aria-label="Lamp around the plate" aria-valuemin="0" aria-valuemax="360" aria-valuenow="270"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8a14 14 0 0 1 14 14v10H46V22A14 14 0 0 1 60 8Z" fill="#1e1238"/><path d="M42 30h36l26 52H16Z" fill="#ff6236"/><path d="M42 30h36l5 10H37Z" fill="#c8401c"/><path d="M16 82h88v9H16Z" fill="#1e1238"/><path d="M26 91h68a34 20 0 0 1-68 0Z" fill="#ffe2a0"/></svg></div></div>
+</div></section>
+
 <section class="ch on-deep" id="heat" data-ch="heat" data-name="Heat adds up" style="--bg:#083a31"><div class="pin">
   <div class="say"><h2>Every stroke warms its neighbours</h2><p class="lead">The hot tip is wider than the space between rows. Set each speed on its own and edges smear. HeatBrush works out all the speeds together.</p></div>
   <div class="dial"><p class="num">33%</p><p>less colour error over this whole dog, in our heat model. The average over eight pictures is 22%.</p>
@@ -63,36 +86,13 @@
   <div class="owl-art"><canvas data-art="owl" data-rows="64" aria-hidden="true"></canvas></div>
   <div><h2>Try to get a bad file past the owl</h2><p class="lead">A hot nozzle deserves a second reader. Break a real print file here and the real check reads all of it again.</p>
     <div class="breaks" id="breaks" role="group" aria-label="Ways to break the file"></div>
-    <div class="verdict" id="verdict" role="status"><p><strong>Pick a way to break it.</strong></p><p>So far it has refused 34 of 34 broken files and passed 8 of 8 good ones.</p></div></div>
-</div></section>
-
-<section class="ch walk on-paint" id="pictures" data-ch="pictures" data-name="Eight pictures" style="--bg:#ffdfbf"><div class="pin">
-  <div class="say"><h2>Eight pictures, one spool</h2><p class="walk-num"><b class="num" id="walk-min">62.7</b><span id="walk-say"></span></p><p class="acts"><a class="btn" id="walk-go" href="./burn?picture=pearl&amp;size=full">Burn this one</a></p></div>
-  <div class="track" id="track"></div>
-  <ol class="strip" id="strip"></ol>
+    <div class="verdict" id="verdict" role="status"><p><strong>Pick a way to break it.</strong></p><p>So far it has refused 38 of 38 broken files and passed 8 of 8 good ones.</p></div></div>
 </div></section>
 
 <section class="ch free on-deep" id="mirror" data-ch="mirror" data-name="You, in wood" style="--bg:var(--blue);--glow:#7fb0ff"><div class="toy">
   <div class="toy-say"><h2>Look in the wooden mirror</h2><p class="lead">Turn on your camera and see yourself in burned rows, live. The picture never leaves your device.</p>
     <p class="acts" id="mirror-acts"></p><p class="small" id="mirror-say" role="status">For now, the workshop cat is looking at you.</p></div>
   <canvas class="glass" id="mirror-view" role="img" aria-label="A round wooden plate with a cat drawn in burned rows"></canvas>
-</div></section>
-
-<section class="ch free on-deep" id="shine" data-ch="shine" data-name="Any PLA" style="--bg:#08343b;--glow:#3fb0a4"><div class="gleam">
-  <div class="gleam-stage"><canvas id="gleam" width="560" height="560" role="img" aria-label="Preview: a blue plastic plate with a shiny snowflake that catches the light"></canvas></div>
-  <div><h2>No wood filament? Make it shine</h2><p class="lead">The same empty head, at normal print heat. It polishes a shape into any PLA, so the shape gleams on a matt plate. Six gift tags take about 4 minutes of brushing.</p>
-    <div class="gleam-pick" id="gleam-shapes" role="group" aria-label="Shape"></div><div class="gleam-paint" id="gleam-paints" role="group" aria-label="Filament colour"></div>
-    <p class="acts"><a class="btn" id="gleam-go" href="./burn?finish=shine&amp;picture=snowflake">Polish this one</a><a class="btn ghost" href="./burn?plate=tags&amp;name=Maya,Leo,Zara,Sam,Ivy,Noor">Six names at once</a></p>
-    <p class="small">A drawing of matt and shiny plastic, not a photo.</p></div>
-</div></section>
-
-<section class="ch free on-deep" id="two" data-ch="two" data-name="Two in one" style="--bg:var(--plum);--glow:#c86bb4"><div class="two">
-  <div><h2>Move the lamp, change the picture</h2><p class="lead">One plate, two pictures. The rows of the first run left to right, the rows of the second front to back. Like brushed metal, each should light up only when the lamp stands across its rows.</p>
-    <div class="two-pairs" id="two-pairs" role="group" aria-label="Pictures"></div>
-    <p class="acts"><a class="btn" id="two-go" href="./burn?finish=shine&amp;picture=heart&amp;second=star">Make this one</a></p>
-    <p class="small">A drawing, not a photo. The first real plate will show how clearly they take turns.</p></div>
-  <div class="two-stage" id="two-stage"><canvas id="two-view" width="560" height="560" role="img" aria-label="Preview: one plate with two pictures, a heart and a star. The lamp decides which one you see."></canvas>
-    <div class="lamp" id="lamp" role="slider" tabindex="0" aria-label="Lamp around the plate" aria-valuemin="0" aria-valuemax="360" aria-valuenow="270"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8a14 14 0 0 1 14 14v10H46V22A14 14 0 0 1 60 8Z" fill="#1e1238"/><path d="M42 30h36l26 52H16Z" fill="#ff6236"/><path d="M42 30h36l5 10H37Z" fill="#c8401c"/><path d="M16 82h88v9H16Z" fill="#1e1238"/><path d="M26 91h68a34 20 0 0 1-68 0Z" fill="#ffe2a0"/></svg></div></div>
 </div></section>
 
 <section class="ch free on-wood" id="wood" data-ch="wood" data-name="Not printed yet" style="--bg:var(--wood);--glow:#e6cfa4"><div class="honest">
