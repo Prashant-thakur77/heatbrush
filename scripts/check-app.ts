@@ -3,7 +3,7 @@ import type { Page } from "playwright-core";
 import { checkFile } from "../src/core/safety";
 import { launch, serve } from "./browser";
 
-/** Uses the built app like a person would. Run `npm run build` first. Pictures go to out/app. */
+/** Opens every built page and uses the tool like a person would. Run `npm run build` first. Pictures go to out/app. */
 const { url: root, server } = await serve();
 const url = `${root.replace(/\/$/, "")}/burn.html`;
 const browser = await launch();
@@ -87,7 +87,26 @@ await step("phone width has no sideways scroll", async () => {
 });
 }
 
-await Promise.all([pictures(), plates(), testPlate(), phone()]);
+/** Every page opens, fits a phone, and links only to pages and headings that exist. */
+async function pages(): Promise<void> {
+const page = await visitor(); await page.setViewportSize({ width: 360, height: 780 });
+const names = ["index", "how", "proof", "guide", "questions", "testers", "404"], links = new Set<string>();
+for (const name of names) await step(`page: ${name}`, async () => {
+  await page.goto(`${root}${name}.html`); await page.waitForTimeout(400);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); expect(over <= 0, `${over}px too wide`);
+  expect(await page.locator("h1").count() === 1, "needs one main heading");
+  for (const l of await page.locator("a[href]").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) if (l.startsWith(root)) links.add(l);
+});
+await step(`${links.size} links between pages`, async () => {
+  const seen = new Map<string, string>();
+  for (const l of links) {
+    const [file, id] = l.split("#"); if (!seen.has(file)) { const r = await page.request.get(file); expect(r.ok(), `${l} is missing`); seen.set(file, await r.text()); }
+    if (id && !file.endsWith("burn.html")) expect(seen.get(file)!.includes(`id="${id}"`), `${l} has no such heading`);
+  }
+});
+}
+
+await Promise.all([pictures(), plates(), testPlate(), phone(), pages()]);
 if (errors.length) { failed++; console.log("FAIL  page errors:", [...new Set(errors)].join("\n")); }
 await browser.close(); server.close();
 console.log(failed ? `${failed} failed` : "All app checks passed.");

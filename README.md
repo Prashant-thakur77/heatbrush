@@ -24,8 +24,8 @@ npm ci
 npm run dev      # then open the address it prints
 ```
 
-1. A sample portrait starts burning as soon as the page opens. Drag the slider to move through it.
-2. Pick another picture, or open **Try it by hand** and burn the wood with your mouse.
+1. The home page has a plate you can burn: change the speed, write a name, or pick a picture.
+2. Open **Burn a picture**. A sample starts burning. Pick another one, use your own photo, or burn the wood by hand.
 3. Press **Download the print file**, and search it for `HEATBRUSH BLOCK START`. The brush step sits between the last printed layer and the end of the print.
 
 Everything runs in the browser. Your photos never leave your device.
@@ -85,7 +85,8 @@ sliced file ► top face ┘                                    │
 | Folder | What is in it |
 |---|---|
 | `src/core` | File reader, heat model, planner, writer, safety check, photo reader. Plain TypeScript, no browser needed |
-| `src/app` | The web app |
+| `src/site` | The pages, and the 3D plate on the home page |
+| `src/app` | The tool that makes a print file |
 | `src/cli` | The same tools for the command line |
 | `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
 | `science` | The lab data and the fit |
@@ -95,8 +96,8 @@ sliced file ► top face ┘                                    │
 
 ```bash
 npm test                          # unit tests, broken files, and every number in these pages
-npm run build                     # the web app and the command line tool
-npm run check:app                 # uses the built app in Chrome
+npm run build                     # the site and the command line tool
+npm run check:app                 # opens every built page in Chrome and uses the tool
 npm run evidence -- --firmware    # all evidence, needs Docker
 ```
 
