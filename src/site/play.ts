@@ -116,10 +116,12 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
   const lift = () => { if (!down) return; down = false; hiss(0); ghost.classList.remove("down"); turn = Math.round(Math.random() * 24 - 12); place(); };
   const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); spot = { x: ((e.clientX - r.left) / r.width) * 70 - 35, y: 35 - ((e.clientY - r.top) / r.height) * 70 }; place(); };
   // On a touch screen the press waits a moment, so a swipe over the plate scrolls the page and leaves no mark.
-  let wait = 0; const drop = () => { clearTimeout(wait); wait = 0; };
-  c.addEventListener("pointerdown", (e) => { move(e); if (e.pointerType !== "touch") { c.setPointerCapture(e.pointerId); begin(); return; } drop(); wait = window.setTimeout(() => { wait = 0; begin(); }, 150); });
-  c.addEventListener("pointermove", (e) => { if (!down && !wait) move(e); });
-  c.addEventListener("pointerup", () => { if (wait) { drop(); begin(); } lift(); }); for (const n of ["pointercancel", "blur"]) c.addEventListener(n, () => { drop(); lift(); });
+  // A slow phone may hear of the swipe late: then the mark goes away again.
+  let wait = 0, from = { x: 0, y: 0 }, began = -1e9; const drop = () => { clearTimeout(wait); wait = 0; };
+  const unmark = () => { if (!down || performance.now() - began > 500) return; lift(); const old = back.pop(); if (old) { board.dose.data.set(old); board.paint(); } };
+  c.addEventListener("pointerdown", (e) => { move(e); if (e.pointerType !== "touch") { c.setPointerCapture(e.pointerId); begin(); return; } drop(); from = { x: e.clientX, y: e.clientY }; wait = window.setTimeout(() => requestAnimationFrame(() => { if (!wait) return; wait = 0; began = performance.now(); begin(); }), 150); });
+  c.addEventListener("pointermove", (e) => { if (wait && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 10) drop(); if (!down && !wait) move(e); });
+  c.addEventListener("pointerup", () => { if (wait) { drop(); begin(); } lift(); }); c.addEventListener("pointercancel", () => { drop(); unmark(); lift(); }); c.addEventListener("blur", () => { drop(); lift(); });
   c.addEventListener("touchmove", (e) => { if (down) e.preventDefault(); }, { passive: false }); c.addEventListener("contextmenu", (e) => e.preventDefault());
   c.addEventListener("keydown", (e) => { const k = ({ ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] } as Record<string, number[]>)[e.key]; if (k) { e.preventDefault(); spot = { x: Math.max(-35, Math.min(35, spot.x + k[0])), y: Math.max(-35, Math.min(35, spot.y + k[1])) }; place(); } if (e.key === " ") { e.preventDefault(); begin(); } });
   c.addEventListener("keyup", (e) => { if (e.key === " ") lift(); });

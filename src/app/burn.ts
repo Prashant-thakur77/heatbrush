@@ -51,8 +51,8 @@ const num = (id: string) => Number($<HTMLInputElement>(id).value);
 const on = (id: string) => $<HTMLInputElement>(id).checked;
 const say = (text: string, kind: "" | "busy" | "bad" = "") => { const s = $("status"); s.textContent = text; s.className = `status ${kind}`; document.documentElement.classList.toggle("working", kind === "busy"); };
 
-/** Asks for a new plan soon; a burst of slider moves makes one plan. */
-export function replan(wait = 180): void { clearTimeout(timer); timer = window.setTimeout(() => void run(), wait); }
+/** Asks for a new plan soon; a burst of slider moves makes one plan. The old file is out of date from here on. */
+export function replan(wait = 180): void { if (pictures.length && plate) $<HTMLButtonElement>("download").disabled = true; clearTimeout(timer); timer = window.setTimeout(() => void run(), wait); }
 
 async function run(): Promise<void> {
   if (!pictures.length || !plate) return;
@@ -282,6 +282,7 @@ export function setFinish(to: "wood" | "shine", load = true): void {
   if (view !== "burned") { view = "burned"; document.querySelector<HTMLInputElement>("input[name=view][value=burned]")!.checked = true; }
   const b = bestShine.get(); if (b) { set("shine-speed", b.speed); set("shine-trim", b.trim); }
   if (!load) return;
+  $<HTMLButtonElement>("download").disabled = true;
   const first = () => document.querySelector<HTMLButtonElement>(shiny ? "#shapes button" : "#samples button")!.click();
   // Swap the sample for one in the right filament. A visitor's own file stays.
   if (samples.has(plateName)) void takePlate(() => sample(plateName === SET, shiny), plateName).then(first); else first();

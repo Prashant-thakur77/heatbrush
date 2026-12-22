@@ -91,7 +91,7 @@ await step("a swipe over a slider or the stamp plate scrolls and changes nothing
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForTimeout(400); expect((await p.evaluate(() => scrollY)) - from > 60, `${id} holds the page still`);
   };
   await p.goto(url); await ready(p); const was = await p.inputValue("#size"); await swipe("#size"); expect((await p.inputValue("#size")) === was, "the width changed");
-  await p.goto(`${root}play`); await p.waitForTimeout(900); const look = () => p.locator("#stamp-plate").evaluate((e) => (e as HTMLCanvasElement).toDataURL().length), plain = await look(); await swipe("#stamp-plate"); expect((await look()) === plain, "the swipe left a stamp"); await c.close();
+  await p.goto(`${root}play`); await p.waitForTimeout(900); const look = () => p.locator("#stamp-plate").evaluate((e) => (e as HTMLCanvasElement).toDataURL().length), settled = async () => { let a = await look(); for (let n = 0; n < 20; n++) { await p.waitForTimeout(400); const b = await look(); if (b === a) break; a = b; } return a; }, plain = await settled(); await swipe("#stamp-plate"); expect((await look()) === plain, "the swipe left a stamp"); await c.close();
 });
 await step("phone width has no sideways scroll", async () => {
   const p = await browser.newPage({ viewport: { width: 375, height: 760 }, reducedMotion: "reduce" });
