@@ -120,21 +120,7 @@ HeatBrush burns the flat top of a finished plate instead, after one head swap, a
 
 ## Inside
 
-```mermaid
-flowchart LR
-  P[Your picture] --> S[Shades]
-  G[Sliced file] --> T[Top face]
-  S --> H[Heat planner]
-  T --> H
-  H --> B[Brush step]
-  G --> F[Finished file]
-  B --> F
-  F --> C{Safety check}
-  C -- passes --> D[Download]
-  C -- breaks a rule --> X[Refused, with the line]
-  F -.-> V[Preview]
-  F -.-> K[Firmware check]
-```
+<img src="docs/images/inside.webp" width="100%" alt="Your picture becomes shades and the sliced file gives the top face. The heat planner turns both into a brush step, which is added to the sliced file. A safety check reads the result and either lets you download it or refuses it.">
 
 <details>
 <summary>What is in each folder</summary>
