@@ -248,7 +248,7 @@ const you = (() => {
     e.preventDefault();
     const name = $<HTMLInputElement>("name").value.trim();
     if (!name) { say("Write a name first."); $("name").focus(); return; }
-    say("Planning the strokes…"); $("name-done").hidden = true;
+    say("Planning the strokes…"); $("name-done").hidden = $("name-first").hidden = true;
     try {
       plate ??= await samplePlate();
       const picture = await textPicture(name), size = Math.min(60, (60 * picture.width) / picture.height);
@@ -257,7 +257,7 @@ const you = (() => {
       const s = result.strokes, data = s.data.map((v, i) => (i % 5 === 4 ? v : i % 5 % 2 ? v - plate!.y : v - plate!.x));
       play = new Playback(board("you"), { ...s, data }); t = 0; label = name; win("head");
       say(`About ${Math.round(result.safety.brushSeconds / 60)} minutes of brushing, by our estimate. All ${result.safety.findings.length} safety checks passed.`);
-      $("name-done").hidden = false; $<HTMLAnchorElement>("name-open").href = `./burn?name=${encodeURIComponent(name)}`;
+      $("name-done").hidden = $("name-first").hidden = false; $<HTMLAnchorElement>("name-open").href = `./burn?name=${encodeURIComponent(name)}&size=full`;
     } catch (err) { say((err as Error).message); }
   });
   $("name-save").addEventListener("click", () => { if (result) save(result.output, `${label.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "name"}-heatbrush.gcode`); });
@@ -377,6 +377,8 @@ function burnHere(now: number): void {
   wasAt = to; b.paint(); stage.texture.needsUpdate = true; drawer().spot({ ...to, up: 0, hot: 1 }); sig = "";
   requestAnimationFrame(burnHere);
 }
+// A drag that misses the wood does nothing. It must not select the words behind it.
+document.querySelector("main")!.addEventListener("mousedown", (e) => { if (!(e.target as Element).closest("p, h1, h2, h3, a, button, input, label, li, summary, code")) { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur?.(); } });
 $("again").addEventListener("click", () => { hero.again(); $("hint").hidden = false; sig = ""; });
 for (const b of document.querySelectorAll<HTMLButtonElement>("#stops button")) b.addEventListener("click", () => { const el = chapters.find((c) => c.key === "swap")!.el; glide(el.offsetTop + Number(b.dataset.to) * (el.offsetHeight - innerHeight - chapters.find((c) => c.key === "swap")!.pad)); });
 

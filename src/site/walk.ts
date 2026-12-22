@@ -12,7 +12,7 @@ export function startWalk(plates: Record<string, string>): void {
   let at = -1, clock = NAMES[0][2], x = 0, raf = 0, last = 0;
   const pick = (i: number) => { if (i === at) return; at = i; stops.forEach((s, n) => { if (n === i) s.setAttribute("aria-current", "true"); else s.removeAttribute("aria-current"); }); cards.forEach((c, n) => c.classList.toggle("now", n === i)); say.textContent = `minutes of brushing for ${NAMES[i][1]}. ${NAMES[i][2] > 55 ? "Dark pictures take longer, because dark is slow." : NAMES[i][2] < 30 ? "Pale and quick." : "At full size and darkness. Quick mode takes less than half."}`; go.href = `./burn?picture=${NAMES[i][0]}&size=full`; };
   const place = () => {
-    const wide = innerWidth <= 900 ? Math.min(innerWidth * 0.62, innerHeight * 0.36) : Math.min(innerWidth * 0.3, innerHeight * 0.52), gap = wide * 1.12;
+    const wide = innerWidth <= 900 ? Math.min(innerWidth * 0.62, innerHeight * (innerHeight < 720 ? 0.3 : 0.36)) : Math.min(innerWidth * 0.3, innerHeight * 0.52), gap = wide * 1.12;
     track.style.setProperty("--wide", `${wide}px`);
     cards.forEach((c, i) => { const d = i - x, near = Math.max(0, 1 - Math.abs(d)); c.style.transform = `translate3d(${(d * gap).toFixed(1)}px, ${(Math.sin(i * 1.7 + 0.6) * wide * 0.09 * (1 - near)).toFixed(1)}px, 0) perspective(1400px) rotateY(${(Math.max(-1, Math.min(1, d)) * -34).toFixed(2)}deg) rotateZ(${(d * 2.2).toFixed(2)}deg) scale(${(0.72 + 0.28 * near).toFixed(3)})`; c.style.zIndex = String(10 - Math.round(Math.abs(d) * 2)); });
   };

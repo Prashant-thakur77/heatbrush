@@ -60,6 +60,19 @@ export function run(ms: number, f: (t: number) => void, done?: () => void): () =
   return () => cancelAnimationFrame(raf);
 }
 
+/** Lets the pointer burn a drawing further: the longer it stays, the thicker the rows. */
+function linger(c: HTMLCanvasElement, t: Tone, colour: string, busy: () => boolean): void {
+  const extra = new Float32Array(t.data.length); let x = 0, y = 0, on = false, raf = 0;
+  const step = () => {
+    raf = 0; if (!on || busy()) return;
+    for (let r = Math.max(0, Math.floor((y - 0.12) * t.rows)); r < Math.min(t.rows, (y + 0.12) * t.rows); r++) for (let k = Math.max(0, Math.floor((x - 0.12) * t.cols)); k < Math.min(t.cols, (x + 0.12) * t.cols); k++) { const i = r * t.cols + k; extra[i] = Math.min(1, extra[i] + 0.09 * Math.exp(-((k / t.cols - x) ** 2 + ((r + 0.5) / t.rows - y) ** 2) * 420)); }
+    paintRows(c, t, { colour, extra: (r, k) => extra[r * t.cols + k] }); raf = requestAnimationFrame(step);
+  };
+  const move = (e: PointerEvent) => { const b = c.getBoundingClientRect(); x = (e.clientX - b.left) / b.width; y = (e.clientY - b.top) / b.height; on = true; if (!raf) raf = requestAnimationFrame(step); };
+  c.addEventListener("pointerdown", move); c.addEventListener("pointermove", move);
+  for (const n of ["pointerleave", "pointercancel"]) c.addEventListener(n, () => { on = false; }); c.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") on = false; });
+}
+
 /** Every <canvas data-art="owl"> burns in when it is first seen, and again when pointed at. */
 export function startArt(): void {
   const css = getComputedStyle(document.documentElement), colour = css.getPropertyValue("--burn").trim(), hot = css.getPropertyValue("--hot").trim();
@@ -70,7 +83,8 @@ export function startArt(): void {
     let stop = () => {}, busy = false;
     const burn = (ms: number) => { if (busy) return; busy = true; stop = run(ms, (part) => paintRows(c, t, { colour, hot, part }), () => { busy = false; }); };
     burn(1500);
-    (c.closest("a, button") ?? c).addEventListener("pointerenter", (e) => { if ((e as PointerEvent).pointerType === "mouse") burn(900); });
+    if (c.closest(".open")) linger(c, t, colour, () => busy);
+    else (c.closest("a, button") ?? c).addEventListener("pointerenter", (e) => { if ((e as PointerEvent).pointerType === "mouse") burn(900); });
     let w = c.clientWidth;
     addEventListener("resize", () => { if (c.clientWidth === w) return; w = c.clientWidth; stop(); busy = false; fit(c); paintRows(c, t, { colour }); });
   };

@@ -13,7 +13,7 @@ const one = <T extends Element = HTMLElement>(s: string) => document.querySelect
 try { if (!sessionStorage.getItem("heatbrush-hello")) { sessionStorage.setItem("heatbrush-hello", "1"); const h = document.documentElement; h.classList.add("hello"); setTimeout(() => h.classList.remove("hello"), 1600); } } catch { /* storage is off: the still mark is fine */ }
 
 // Header: leaves on the way down, comes back on the way up, turns light over dark parts.
-const top = one(".top"), dark = $$(".on-deep"), grounds = $$("main .ch, main > section, .foot").map((el) => ({ el, bg: getComputedStyle(el).backgroundColor }));
+const top = one(".top"), dark = $$(".on-deep"), grounds = $$("main .ch, main > section, .text > section, .foot").map((el) => ({ el, bg: getComputedStyle(el).backgroundColor })).filter((g) => g.bg !== "rgba(0, 0, 0, 0)");
 let under = "";
 let was = scrollY;
 const header = () => {
@@ -35,6 +35,13 @@ for (const b of sounds) b.addEventListener("click", () => { turn(!isOn()); tellS
 addEventListener("click", (e) => { if ((e.target as Element).closest?.("a, button")) clack(0.35, 1.5); });
 one(".menu-shut").addEventListener("click", () => menu.close());
 menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menu.close(); });
+
+// A finger that scrolls past a slider must not change it. The old value comes back when the touch turns into a scroll.
+let kept: { el: HTMLInputElement; value: string; x: number; y: number } | undefined;
+const giveBack = () => { if (!kept) return; const { el, value } = kept; kept = undefined; const back = () => { if (el.value !== value) { el.value = value; el.dispatchEvent(new Event("input", { bubbles: true })); } }; back(); setTimeout(back, 60); };
+window.addEventListener("pointerdown", (e) => { const el = e.target as HTMLInputElement; kept = e.pointerType === "touch" && el.matches?.("input[type=range]:not([aria-orientation=vertical])") ? { el, value: el.value, x: e.clientX, y: e.clientY } : undefined; }, true);
+window.addEventListener("pointermove", (e) => { if (!kept) return; const dx = Math.abs(e.clientX - kept.x), dy = Math.abs(e.clientY - kept.y); if (dy > 8 && dy > dx) giveBack(); else if (dx > 8) kept = undefined; }, true);
+addEventListener("pointercancel", giveBack, true); addEventListener("pointerup", () => { kept = undefined; }, true);
 
 // Big headlines are drawn in rows the first time they are seen.
 if (!calm()) {

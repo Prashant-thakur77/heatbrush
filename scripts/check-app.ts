@@ -81,6 +81,18 @@ await step("test plate: file, practice photo, saved shades", async () => {
 }
 
 async function phone(): Promise<void> {
+await step("a swipe over a slider or the stamp plate scrolls and changes nothing", async () => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" }), p = await c.newPage(), touch = await c.newCDPSession(p);
+  const swipe = async (id: string) => {
+    await p.locator(id).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 400, behavior: "instant" })); await p.waitForTimeout(400);
+    const b = (await p.locator(id).boundingBox())!, x = b.x + b.width * 0.25, y = b.y + Math.min(b.height / 2, 120), from = await p.evaluate(() => scrollY);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 12; i++) { await p.waitForTimeout(16); await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - i * 18 }] }); }
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForTimeout(400); expect((await p.evaluate(() => scrollY)) - from > 60, `${id} holds the page still`);
+  };
+  await p.goto(url); await ready(p); const was = await p.inputValue("#size"); await swipe("#size"); expect((await p.inputValue("#size")) === was, "the width changed");
+  await p.goto(`${root}play`); await p.waitForTimeout(900); const look = () => p.locator("#stamp-plate").evaluate((e) => (e as HTMLCanvasElement).toDataURL().length), plain = await look(); await swipe("#stamp-plate"); expect((await look()) === plain, "the swipe left a stamp"); await c.close();
+});
 await step("phone width has no sideways scroll", async () => {
   const p = await browser.newPage({ viewport: { width: 375, height: 760 }, reducedMotion: "reduce" });
   for (const h of ["#burn", "#hand", "#test"]) { await p.goto(url + h); await p.waitForTimeout(900); const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); expect(over <= 0, `${h} ${over}px too wide`); }
@@ -92,7 +104,7 @@ await step("phone width has no sideways scroll", async () => {
 async function toys(): Promise<void> {
 const page = await visitor(); await page.goto(`${root}play`);
 await step("shade game: five rounds and a score", async () => {
-  for (let i = 0; i < 5; i++) { await page.waitForFunction(() => !(document.getElementById("shade-go") as HTMLButtonElement).disabled); await page.locator("#shade-speed").fill(String(20 + i * 12)); await page.click("#shade-go"); await page.waitForFunction((n) => (document.getElementById("shade-round")!.textContent ?? "") !== `Round ${n} of 5`, i + 1, { timeout: 9000 }); }
+  for (let i = 0; i < 5; i++) { await page.waitForFunction(() => !(document.getElementById("shade-go") as HTMLButtonElement).disabled); await page.locator("#shade-speed").fill(String(20 + i * 12)); await page.click("#shade-go"); await page.waitForFunction((n) => !(document.getElementById("shade-round")!.textContent ?? "").startsWith(`Round ${n} of 5`), i + 1, { timeout: 9000 }); }
   await page.locator("#shade-end").waitFor(); const score = Number(await text(page, "#shade-score")); expect(score > 0 && score <= 100, `score ${score}`);
   await page.click("#shade-again"); expect(await text(page, "#shade-score") === "0", "a new game keeps the old score");
 });

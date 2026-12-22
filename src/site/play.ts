@@ -46,7 +46,7 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
     });
   }
   const over = () => round >= ROUNDS && tries.length === ROUNDS;
-  function start(): void { got = new Float32Array(N); target = shown(); far = 0; $("shade-round").textContent = `Round ${round + 1} of ${ROUNDS}`; draw(); }
+  function start(): void { got = new Float32Array(N); target = shown(); far = 0; $("shade-round").textContent = `Round ${round + 1} of ${ROUNDS}${round ? ", average so far" : ""}`; draw(); }
   function heat(from: number, to: number, seconds: number): void {
     // Every spot under the tip gathers heat for as long as the tip is over it.
     const n = Math.max(1, Math.ceil(Math.abs(to - from) / 0.2)), add = (dose(1) / CONTACT) * (seconds / n);
@@ -58,7 +58,7 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
     const a = Math.round(N * 0.08), b = Math.round(N * 0.92); let off = 0, lean = 0;
     for (let i = a; i < b; i++) { const d = publishedProfile.shade(got[i]) - target; off += Math.abs(d); lean += d; } off /= b - a; lean /= b - a;
     const points = Math.round(100 * Math.exp(-((off / 0.28) ** 1.2))); marks.push(points); tries.push({ want: target, got: got.slice(), points }); sum += points; total.textContent = String(Math.round(sum / marks.length)); clack(0.7);
-    say.textContent = `${points} out of 100. ${points > 88 ? "That is the shade." : lean > 0.04 ? "Too dark. Move faster." : lean < -0.04 ? "Too light. Move slower." : "Right on average, but uneven."}`;
+    say.textContent = `This one: ${points} out of 100. ${points > 88 ? "That is the shade." : lean > 0.04 ? "Too dark. Move faster." : lean < -0.04 ? "Too light. Move slower." : "Right on average, but uneven."}`;
     if (++round < ROUNDS) setTimeout(() => { busy = false; start(); }, 1500);
     else setTimeout(() => { const s = Math.round(sum / ROUNDS); $("shade-round").textContent = "Final score"; say.textContent = s >= 75 ? `${s} out of 100. You have an eye for browns.` : `${s} out of 100. The planner has it easier: it can do the sums first.`; $("shade-end").hidden = false; document.querySelector<HTMLElement>(".by-key")!.hidden = true; run(900, finish); if (s >= 75) { win("moth"); found(); } }, 1200);
   }
@@ -115,10 +115,15 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
   const begin = () => { if (down || !tone) return; down = true; back.push(board.dose.data.slice()); if (back.length > 12) back.shift(); press(0.22); clack(0.6, 0.6); hiss(0.9, 0.2); last = performance.now(); ghost.classList.add("down"); requestAnimationFrame(tick); };
   const lift = () => { if (!down) return; down = false; hiss(0); ghost.classList.remove("down"); turn = Math.round(Math.random() * 24 - 12); place(); };
   const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); spot = { x: ((e.clientX - r.left) / r.width) * 70 - 35, y: 35 - ((e.clientY - r.top) / r.height) * 70 }; place(); };
-  c.addEventListener("pointerdown", (e) => { c.setPointerCapture(e.pointerId); move(e); begin(); }); c.addEventListener("pointermove", (e) => { if (!down) move(e); }); for (const n of ["pointerup", "pointercancel", "blur"]) c.addEventListener(n, lift);
+  // On a touch screen the press waits a moment, so a swipe over the plate scrolls the page and leaves no mark.
+  let wait = 0; const drop = () => { clearTimeout(wait); wait = 0; };
+  c.addEventListener("pointerdown", (e) => { move(e); if (e.pointerType !== "touch") { c.setPointerCapture(e.pointerId); begin(); return; } drop(); wait = window.setTimeout(() => { wait = 0; begin(); }, 150); });
+  c.addEventListener("pointermove", (e) => { if (!down && !wait) move(e); });
+  c.addEventListener("pointerup", () => { if (wait) { drop(); begin(); } lift(); }); for (const n of ["pointercancel", "blur"]) c.addEventListener(n, () => { drop(); lift(); });
+  c.addEventListener("touchmove", (e) => { if (down) e.preventDefault(); }, { passive: false }); c.addEventListener("contextmenu", (e) => e.preventDefault());
   c.addEventListener("keydown", (e) => { const k = ({ ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] } as Record<string, number[]>)[e.key]; if (k) { e.preventDefault(); spot = { x: Math.max(-35, Math.min(35, spot.x + k[0])), y: Math.max(-35, Math.min(35, spot.y + k[1])) }; place(); } if (e.key === " ") { e.preventDefault(); begin(); } });
   c.addEventListener("keyup", (e) => { if (e.key === " ") lift(); });
-  const choose = (t: Tone, w: number, b?: Element) => { tone = t; wide = w; if (mm() * w > 60) size.value = String(Math.floor(60 / w)); cast(); place(); for (const o of inks.children) o.setAttribute("aria-pressed", String(o === b)); };
+  const choose = (t: Tone, w: number, b?: Element) => { tone = t; wide = w; size.min = String(Math.max(3, Math.min(10, Math.floor(16 / w)))); if (mm() * w > 60) size.value = String(Math.floor(60 / w)); cast(); place(); for (const o of inks.children) o.setAttribute("aria-pressed", String(o === b)); };
   for (const [key, name] of [["moth", "Moth"], ["owl", "Owl"], ["hare", "Hare"], ["snail", "Snail"], ["dog", "Dog"], ["hand", "Hand"], ["spool", "Spool"], ["head", "Print head"]]) {
     const b = document.createElement("button"), i = document.createElement("canvas"); b.type = "button"; b.setAttribute("aria-label", name); b.title = name; b.setAttribute("aria-pressed", "false"); i.width = i.height = 96; b.append(i); inks.append(b);
     void artTone(key, ROWS, ROWS).then((t) => { const q = i.getContext("2d")!, im = q.createImageData(ROWS, ROWS); t.data.forEach((v, n) => { im.data.set([79, 55, 31, v * 255], n * 4); }); q.putImageData(im, 0, 0); if (key === "moth") choose(t, 1, b); b.addEventListener("click", () => choose(t, 1, b)); });
