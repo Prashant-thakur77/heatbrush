@@ -9,9 +9,10 @@ import { loadProfile, readTestPhoto, type Point, type Reading, type SavedProfile
 import { planTestPlate } from "../core/testplate";
 import { writeBrushed } from "../core/block";
 import type { Grid } from "../core/grid";
+import { woodGrain } from "../core/grain";
 import { broken } from "../core/broken";
 
-export interface PlateInfo { topZ: number; tool: number; filament: string; nozzleTemp: number; warnings: string[]; mask: Grid; x: number; y: number; width: number; height: number }
+export interface PlateInfo { topZ: number; tool: number; filament: string; nozzleTemp: number; warnings: string[]; mask: Grid; grain: Float32Array; x: number; y: number; width: number; height: number }
 export interface BurnResult { output: string; strokes: WrittenStrokes; want: Grid; darkest: number; contactMm: number; safety: SafetyReport }
 /** What the check said about a good file with one thing broken in it */
 export interface BreakResult { safety: SafetyReport; line: number; was: string; now: string }
@@ -26,7 +27,7 @@ export type Answer = { id: number; ok: true; value: PlateInfo | BurnResult | Rea
 let print: SlicedPrint | undefined;
 let source = "";
 
-const info = (p: SlicedPrint): PlateInfo => ({ topZ: p.topZ, tool: p.tool, filament: p.filament, nozzleTemp: p.nozzleTemp, warnings: p.warnings, mask: p.mask, ...centre(p.mask) });
+const info = (p: SlicedPrint): PlateInfo => ({ topZ: p.topZ, tool: p.tool, filament: p.filament, nozzleTemp: p.nozzleTemp, warnings: p.warnings, mask: p.mask, grain: woodGrain(p.mask), ...centre(p.mask) });
 
 function handle(ask: Ask): PlateInfo | BurnResult | Reading | BreakResult {
   switch (ask.kind) {

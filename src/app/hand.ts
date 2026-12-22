@@ -69,6 +69,6 @@ export function startHand(open: (tab: string) => void): () => void {
 
   return () => {
     if (plate) return;
-    void samplePlate(true).then((p) => { plate = p; board = new Board(canvas, p.mask, profile.curve); paint(); }, (e: Error) => { $("hand-clock").textContent = e.message; });
+    void samplePlate(true).then((p) => { plate = p; board = new Board(canvas, p.mask, profile.curve, p.grain); paint(); }, (e: Error) => { $("hand-clock").textContent = e.message; });
   };
 }

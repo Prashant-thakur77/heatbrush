@@ -2,7 +2,8 @@ import "./site";
 import "./home.css";
 import { $, calm, save, textPicture } from "../app/dom";
 import { ask } from "../app/ask";
-import { Board, Playback, woodGrain } from "../app/board";
+import { Board, Playback } from "../app/board";
+import { woodGrain } from "../core/grain";
 import { getText, samplePlate } from "../app/state";
 import { makeGrid } from "../core/grid";
 import { CONTACT, publishedProfile } from "../core/heat";
@@ -26,7 +27,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const img = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; };
 
 // ---------- the picture on the plate ----------
-const face = document.createElement("canvas"); face.width = face.height = phone() ? 704 : 1056;
+const face = document.createElement("canvas"); face.width = face.height = phone() ? 704 : devicePixelRatio > 1.2 ? 1056 : 840;
 const mask = makeGrid(-35, -35, 35, 35, 0.2); mask.data.fill(1);
 const grain = woodGrain(mask);
 const newBoard = () => new Board(face, mask, publishedProfile, grain);
@@ -66,7 +67,7 @@ const hero = (() => {
       if (mine) return false;
       if (t < 1) t = Math.min(1, t + dt / LONG);
       if (drew === t) return false;
-      const at = play.seek(t); board("hero").paint(); drew = t;
+      const at = play.seek(t); board("hero"); play.paint(); drew = t;
       spot = t < 1 ? { x: at.x, y: at.y, up: 0, hot: 1 } : { ...spot, up: mix(spot.up, 20, 0.08), hot: 0.4 };
       return true;
     },
@@ -131,7 +132,7 @@ const swap = (() => {
       else { i = 3; const at = play?.seek(burnt); h = { x: at && burnt > 0 ? at.x : 0, y: at && burnt > 0 ? at.y : 24, up: 0, hot: smooth((p - 0.52) / 0.1) }; reach = smooth((p - 0.62) / 0.08); if (burnt >= 1) { reach = 0.001; h.hot = 0; } }
       if (p < 0.52 && play && drew !== 0) play.seek(0);
       const d = Math.round(burnt * 400); if (d === drew) return false; drew = d;
-      board("swap").paint(); return true;
+      if (play) play.paint(); else board("swap").paint(); return true;
     },
     head: () => ({ i, h, reach, dock: 1 }),
   } satisfies Act;
@@ -230,6 +231,19 @@ function where(): { a: Act | undefined; b: Act | undefined; u: number; part: num
 }
 const shift = (p: Pose, dy: number): Pose => ({ ...p, at: [p.at[0], p.at[1] + dy] });
 
+/** Watches frames that follow each other. A computer that cannot keep up gets a simpler plate, then a flat one. */
+let stale = false, sent = 0;
+let drawn = 0, spent = 0, seen = 0, eased = false;
+function pace(gap: number): void {
+  if (gap > 400 || !stage || stage instanceof FlatStage) return;
+  spent += gap; if (++seen < 40) return;
+  const each = spent / seen; spent = seen = 0;
+  if (each < 45) return;
+  if (!eased) { eased = true; stage.ease(); return; }
+  const old = document.querySelector<HTMLCanvasElement>("#stage canvas")!, fresh = old.cloneNode() as HTMLCanvasElement;
+  stage.dispose(); old.replaceWith(fresh); stage = new FlatStage(fresh, face);
+}
+
 function frame(now: number): void {
   requestAnimationFrame(frame);
   if (!stage || document.hidden) return;
@@ -246,9 +260,11 @@ function frame(now: number): void {
   if (a && b) { const A = a.pose(), B = b.pose(), k = calm() ? Math.round(u) : smooth(u); p = { at: [mix(A.at[0], B.at[0], k), mix(A.at[1], B.at[1], k)], size: mix(A.size, B.size, k), lean: mix(A.lean, B.lean, k), turn: mix(A.turn, B.turn, k), dock: mix(A.dock, B.dock, k), grown: near.pose().grown, flip: calm() ? 0 : u < 0.5 ? k * 180 : (k - 1) * 180 }; }
   else p = a ? shift(a.pose(), -u * 1.25) : shift(b!.pose(), (1 - u) * 1.25);
   const h = near.head(), away = a && b ? smooth(Math.abs(1 - 2 * u) * 1.6 - 0.6) : 1, s = JSON.stringify([p, h, away]);
-  if (changed) stage.texture.needsUpdate = true;
-  if (!changed && s === sig) return;
-  sig = s;
+  // Sending the picture to the graphics card is the slow part, so it goes every other frame.
+  if (changed) stale = true;
+  if (stale && now - sent > 30) { stage.texture.needsUpdate = true; stale = false; sent = now; }
+  else if (s === sig) return;
+  sig = s; pace(now - drawn); drawn = now;
   stage.look(p); stage.head(h.i, h.h, h.reach * away, h.dock * (a && b ? away : 1)); stage.render();
   pads(!b && u === 0 && (near === hero || near === you) ? near : undefined);
 }
@@ -289,11 +305,14 @@ function drawPath(): void {
   g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fillStyle = "#c2a77d"; g.fill(); g.clip();
   const X = (x: number) => cx + (x - fx) * s, Y = (y: number) => cy - (y - fy) * s;
   g.lineCap = "round"; g.lineWidth = Math.max(0.8, mix(0.3, 0.13, e) * s);
+  // One line per shade, not one per stroke: there are thousands of strokes.
+  const inks: Path2D[] = [];
   for (let i = 0; i < portrait.count; i++) {
     const o = i * 5, d = portrait.data, a = Y(d[o + 1]);
     if (a < cy - R - 30 || a > cy + R + 30 || Math.max(X(d[o]), X(d[o + 2])) < cx - R || Math.min(X(d[o]), X(d[o + 2])) > cx + R) continue;
-    g.strokeStyle = SHADE[Math.min(40, Math.round(d[o + 4]))]; g.beginPath(); g.moveTo(X(d[o]), a); g.lineTo(X(d[o + 2]), Y(d[o + 3])); g.stroke();
+    const ink = (inks[Math.min(40, Math.round(d[o + 4]))] ??= new Path2D()); ink.moveTo(X(d[o]), a); ink.lineTo(X(d[o + 2]), Y(d[o + 3]));
   }
+  for (let v = 40; v >= 0; v--) if (inks[v]) { g.strokeStyle = SHADE[v]; g.stroke(inks[v]); }
   if (z > 0.55) {
     g.globalAlpha = Math.min(1, (z - 0.55) * 5); g.font = "650 16px Hanken"; g.fillStyle = g.strokeStyle = "#14335f"; g.lineWidth = 2.5; g.lineCap = "butt";
     const x = cx + R * 0.3, w = R * 0.62, h = Math.max(1, 0.011 * s);
@@ -339,7 +358,7 @@ measure(); for (const c of chapters) if (c.pin) for (const e of c.pin.children) 
 async function start(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>("#stage canvas")!;
   await load;
-  try { const { Stage } = await import("./stage"); stage = new Stage(canvas, face, phone()); } catch { stage = new FlatStage(canvas, face); }
+  try { if (!document.createElement("canvas").getContext("webgl2")) throw new Error("no 3D here"); const { Stage } = await import("./stage"); stage = new Stage(canvas, face, phone()); } catch { stage = new FlatStage(canvas, face); }
   last = performance.now();
   requestAnimationFrame((n) => { frame(n); document.body.classList.add("staged"); });
 }

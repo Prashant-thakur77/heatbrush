@@ -65,7 +65,7 @@ async function run(): Promise<void> {
 
 function show(r: BurnResult): void {
   result = r;
-  board = new Board(canvas, plate!.mask, profile.curve);
+  board = new Board(canvas, plate!.mask, profile.curve, plate!.grain);
   play = new Playback(board, r.strokes);
   facts();
   const ok = r.safety.safe;
@@ -76,7 +76,7 @@ function show(r: BurnResult): void {
 
 function drawEmpty(): void {
   if (!plate) return;
-  board = new Board(canvas, plate.mask, profile.curve);
+  board = new Board(canvas, plate.mask, profile.curve, plate.grain);
   play = undefined;
   board.paint();
 }
@@ -88,7 +88,7 @@ function draw(): void {
   if (view === "wanted") board.paint({ grid: result.want, scale: result.darkest });
   else {
     const at = play.seek(part);
-    if (view === "speeds") board.speeds(result.strokes, play.done); else board.paint();
+    if (view === "speeds") board.speeds(result.strokes, play.done); else play.paint();
     if (part < 1) board.nozzle(at.x, at.y);
     $("clock").textContent = part < 1 ? `${minutes(part * play.seconds)} of ${minutes(play.seconds)}, moving at ${at.speed.toFixed(1)} mm/s` : `Finished after ${minutes(play.seconds)} of brushing`;
   }

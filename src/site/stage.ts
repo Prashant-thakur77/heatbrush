@@ -29,7 +29,9 @@ export class Stage {
   private world = new Group();
   private plate = new Group();
   private heads: Group[] = [];
-  private tips: { light: PointLight; tip: MeshStandardMaterial; glow: Mesh }[] = [];
+  /** One light for whichever nozzle is hot. A light per head would make the graphics card rebuild its programs each time a head comes or goes. */
+  private fire = new PointLight("#ff7a2e", 0, 60, 1.7);
+  private tips: { tip: MeshStandardMaterial; glow: Mesh }[] = [];
   private ray = new Raycaster();
   private w = 1; private h = 1;
   private pose?: Pose;
@@ -64,11 +66,15 @@ export class Stage {
     top.rotation.x = -Math.PI / 2; top.receiveShadow = true;
     const ground = new Mesh(new PlaneGeometry(900, 900), new ShadowMaterial({ color: "#0b1f3d", opacity: 0.26 }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -THICK - 0.1; ground.receiveShadow = true;
-    this.plate.add(block, top); this.world.add(ground);
+    this.plate.add(block, top); this.world.add(ground, this.fire);
 
     for (let i = 0; i < 4; i++) { const { head, parts } = makeHead(i); this.heads.push(head); this.tips.push(parts); this.world.add(head); }
     this.resize();
   }
+
+  /** For slow computers: fewer pixels and no shadows. */
+  ease(): void { this.renderer.setPixelRatio(1); this.renderer.shadowMap.enabled = false; this.scene.traverse((o) => { if (o instanceof Mesh) for (const m of [o.material].flat()) m.needsUpdate = true; }); this.resize(); }
+  dispose(): void { this.renderer.dispose(); }
 
   resize(): void {
     this.w = this.canvas.clientWidth || innerWidth; this.h = this.canvas.clientHeight || innerHeight;
@@ -102,14 +108,14 @@ export class Stage {
       if (k !== i) { o.position.copy(home); this.heat(k, 0); o.visible = dock > 0.01; continue; }
       const over = new Vector3(h.x, h.up, -h.y), t = reach * reach * (3 - 2 * reach);
       o.position.lerpVectors(home, over, t); o.position.y += Math.sin(t * Math.PI) * 12; o.visible = true;
-      this.heat(k, h.hot);
+      this.heat(k, h.hot); this.fire.intensity = h.hot * 520; this.fire.position.set(o.position.x, o.position.y + 1.7, o.position.z + 1.6);
     }
   }
   private shaded = [true, true, true, true];
   private shadow(k: number, on: boolean): void { if (this.shaded[k] === on) return; this.shaded[k] = on; this.heads[k].traverse((m) => { if (m instanceof Mesh && m !== this.tips[k].glow) m.castShadow = on; }); }
   private heat(k: number, hot: number): void {
     const t = this.tips[k];
-    t.light.intensity = hot * 520; t.tip.emissive.setRGB(hot * 1.1, hot * 0.32, hot * 0.05); t.glow.visible = hot > 0.02; (t.glow.material as MeshLambertMaterial).opacity = hot * 0.55;
+    t.tip.emissive.setRGB(hot * 1.1, hot * 0.32, hot * 0.05); t.glow.visible = hot > 0.02; (t.glow.material as MeshLambertMaterial).opacity = hot * 0.55;
   }
 
   /** The plate position under a point on the screen, in mm from its middle, or nothing. */
@@ -148,9 +154,8 @@ function makeHead(i: number) {
   for (let k = 0; k <= i; k++) { const b = box(1, 6, 0.6, 0.28, stripe); put(b, 38); b.position.set((k - i / 2) * 2.1, 38, 7.9); }
   if (i === 0) put(new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(0, 0, 0), new Vector3(0, 14, 0), new Vector3(-3, 34, -8), new Vector3(-12, 60, -26)]), 24, 0.9, 10), new MeshStandardMaterial({ color: "#c2a77d", roughness: 0.8 })), 53);
   head.scale.setScalar(0.78);
-  const light = new PointLight("#ff7a2e", 0, 60, 1.7); light.position.set(0, 2.2, 2); head.add(light);
   const glow = new Mesh(new SphereGeometry(1.15, 16, 12), new MeshLambertMaterial({ color: "#000", emissive: "#ff9a4a", transparent: true, opacity: 0, depthWrite: false })); glow.position.y = 0.35; glow.visible = false; head.add(glow);
-  return { head, parts: { light, tip, glow } };
+  return { head, parts: { tip, glow } };
 }
 
 function box(w: number, h: number, d: number, r: number, m: MeshStandardMaterial): Mesh {

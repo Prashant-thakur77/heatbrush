@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
-import { woodGrain } from "../src/app/board";
+import { woodGrain } from "../src/core/grain";
 import { readPicture } from "../src/cli/files";
 import type { RGB } from "../src/core/colour";
 import { readSliced } from "../src/core/gcode";
