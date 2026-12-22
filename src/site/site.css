@@ -35,6 +35,11 @@ img, canvas, svg { display: block; max-width: 100%; }
 .on-wood { color: var(--burn-ink); --quiet: #4a321d; --line: #8b6b45; } .on-wood .btn:not(.ghost) { background: var(--burn-ink); color: var(--ply); }
 
 .mark { width: auto; height: 34px; color: var(--burn); overflow: visible; } .mark .hot { fill: var(--hot); }
+/* The mark burns itself in on the first page of a visit, runs its long row again when pointed at, and fills row by row while the tool works. */
+.mark path { transform-box: fill-box; transform-origin: 0 50%; } @keyframes row { from { transform: scaleX(0); } } @keyframes dot { from { transform: translateX(-112px); } } @keyframes fill { 0%, 100% { opacity: .22; } 45%, 60% { opacity: 1; } } @keyframes read { from { clip-path: inset(-10% 100% -20% 0); } to { clip-path: inset(-10% 0 -20% 0); } }
+.hello .top .mark path { animation: row .42s var(--drag) both; } .hello .top .mark path:nth-child(2) { animation-delay: .06s; } .hello .top .mark path:nth-child(3) { animation-delay: .12s; } .hello .top .mark path:nth-child(4) { animation-delay: .5s; animation-duration: .6s; } .hello .top .mark path:nth-child(5) { animation-delay: .18s; } .hello .top .mark path:nth-child(6) { animation-delay: .24s; } .hello .top .mark path:nth-child(7) { animation-delay: .3s; } .hello .top .mark .hot { animation: dot .6s .5s var(--drag) both; } .hello .top .word { animation: read .6s .62s var(--drag) both; }
+.brand:hover .pass { animation: row .5s var(--drag); } .brand:hover .hot { animation: dot .5s var(--drag); }
+.working .top .mark path { animation: fill 1.05s calc(var(--i, 0) * .12s) linear infinite; } .working .top .mark path:nth-child(2) { --i: 1; } .working .top .mark path:nth-child(3) { --i: 2; } .working .top .mark path:nth-child(4) { --i: 3; } .working .top .mark path:nth-child(5) { --i: 4; } .working .top .mark path:nth-child(6) { --i: 5; } .working .top .mark path:nth-child(7) { --i: 6; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; } .word { font-family: var(--display); font-stretch: 66%; font-size: 29px; line-height: 1; letter-spacing: 0; } .word span { font-weight: var(--w); }
 .brand:hover .pass { animation: pass .7s var(--drag); } .brand:hover .hot { animation: hot .7s var(--drag); }
 @keyframes pass { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2% 0 0); } } @keyframes hot { from { translate: -122px 0; } }
@@ -64,5 +69,5 @@ canvas[data-art] { width: 100%; aspect-ratio: 1; border-radius: 50%; background:
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: none; } ::view-transition-new(root) { animation: wipe .6s var(--drag) both; mix-blend-mode: normal; }
 @keyframes wipe { from { --k: 0; mask: repeating-linear-gradient(#000 0 calc(var(--k) * 5vh), #0000 0 5vh); } to { --k: 1.02; mask: repeating-linear-gradient(#000 0 calc(var(--k) * 5vh), #0000 0 5vh); } }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } ::view-transition-new(root) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } ::view-transition-new(root) { animation: none; } }
 @media print { .top, .foot, .menu { display: none; } }

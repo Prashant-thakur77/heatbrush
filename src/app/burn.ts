@@ -34,7 +34,7 @@ let timer = 0;
 
 const num = (id: string) => Number($<HTMLInputElement>(id).value);
 const on = (id: string) => $<HTMLInputElement>(id).checked;
-const say = (text: string, kind: "" | "busy" | "bad" = "") => { const s = $("status"); s.textContent = text; s.className = `status ${kind}`; };
+const say = (text: string, kind: "" | "busy" | "bad" = "") => { const s = $("status"); s.textContent = text; s.className = `status ${kind}`; document.documentElement.classList.toggle("working", kind === "busy"); };
 
 /** Asks for a new plan soon; a burst of slider moves makes one plan. */
 export function replan(wait = 180): void { clearTimeout(timer); timer = window.setTimeout(() => void run(), wait); }

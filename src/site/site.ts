@@ -5,6 +5,9 @@ import { drawnTone, fit, paintRows, run, startArt, type Tone } from "./rows";
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 const one = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
+// The mark draws itself once per visit, not on every page.
+try { if (!sessionStorage.getItem("heatbrush-hello")) { sessionStorage.setItem("heatbrush-hello", "1"); const h = document.documentElement; h.classList.add("hello"); setTimeout(() => h.classList.remove("hello"), 1600); } } catch { /* storage is off: the still mark is fine */ }
+
 // Header: leaves on the way down, comes back on the way up, turns light over dark parts.
 const top = one(".top"), dark = $$(".on-deep");
 let was = scrollY;
