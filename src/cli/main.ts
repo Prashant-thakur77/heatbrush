@@ -1,0 +1,101 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
+import { parseArgs } from "node:util";
+import { PNG } from "pngjs";
+import { strFromU8, unzipSync } from "fflate";
+import { burn, VERSION } from "../core/job";
+import { checkFile } from "../core/safety";
+import { RefusedFile, readSliced } from "../core/gcode";
+import { planTestPlate } from "../core/testplate";
+import { writeBrushed } from "../core/block";
+import { plateStl, SHAPES, type Shape } from "../core/plate";
+import { shadesFrom } from "../core/render";
+import { loadProfile } from "../core/calibrate";
+import { publishedProfile } from "../core/heat";
+import { readPicture } from "./files";
+
+const HELP = `heatbrush ${VERSION}  Burn a picture into a wood PLA print with an empty Snapmaker U1 head.
+
+  heatbrush burn <picture> <sliced.gcode> -o out.gcode   add the brush step to a sliced file
+      --size 60        width of the picture, mm
+      --mode photo     photo or line
+      --temp 300       brush temperature, 200 to 300 C
+      --slowest 1.5    slowest speed, mm/s (slower is darker)
+      --pitch 0.4      row spacing, mm
+      --profile f.json use your own measured shades
+      --preview f.png  save the predicted picture
+  heatbrush check <file.gcode>                           is this file safe to print?
+  heatbrush plate <${SHAPES.join("|")}> -o plate.stl     make a plate to slice (--size 70)
+  heatbrush test-plate <sliced.gcode> -o out.gcode       add the seven test patches
+
+Head 4 must be empty and clean. Stay with the printer. Shades are predictions until you print the test plate.`;
+
+const readGcode = (path: string): string => {
+  const bytes = readFileSync(path);
+  if (!/\.3mf$/i.test(path)) return bytes.toString("utf8");
+  const files = unzipSync(bytes, { filter: (f) => /^Metadata\/plate_\d+\.gcode$/.test(f.name) });
+  const names = Object.keys(files);
+  if (names.length !== 1) throw new RefusedFile(names.length ? "This 3MF holds more than one plate. Export one plate at a time." : "This 3MF holds no sliced plate. Slice it first, then export the sliced file.");
+  return strFromU8(files[names[0]]);
+};
+
+function main(): number {
+  const { values: v, positionals: [command, ...rest] } = parseArgs({
+    allowPositionals: true,
+    options: {
+      out: { type: "string", short: "o" }, size: { type: "string" }, mode: { type: "string" }, temp: { type: "string" }, slowest: { type: "string" },
+      pitch: { type: "string" }, profile: { type: "string" }, preview: { type: "string" }, help: { type: "boolean", short: "h" },
+    },
+  });
+  const num = (s: string | undefined, fallback: number) => { const n = s === undefined ? fallback : Number(s); if (!Number.isFinite(n)) throw new Error(`“${s}” is not a number.`); return n; };
+  const need = (n: number, what: string) => { if (rest.length < n) throw new Error(`${what} Run “heatbrush --help” for examples.`); };
+  const outPath = () => { if (!v.out) throw new Error("Add -o and a file name for the result."); return v.out; };
+  const save = (text: string, source: string, minutes: number) => {
+    const r = checkFile(text, source);
+    if (!r.safe) { console.error("Not safe to print, so nothing was saved:"); for (const f of r.findings) if (!f.ok) console.error(`  ${f.rule}: ${f.detail}`); return 1; }
+    writeFileSync(outPath(), text);
+    console.log(`Saved ${v.out}: ${Math.ceil(minutes)} min of brushing, ${(r.contactMm / 1000).toFixed(1)} m, all ${r.findings.length} safety checks passed.`);
+    return 0;
+  };
+
+  if (v.help || !command) { console.log(HELP); return command || v.help ? 0 : 2; }
+  if (command === "burn") {
+    need(2, "Give a picture and a sliced file.");
+    if (v.mode && v.mode !== "photo" && v.mode !== "line") throw new Error("Mode is photo or line.");
+    const source = readGcode(rest[1]);
+    const profile = v.profile ? loadProfile(JSON.parse(readFileSync(v.profile, "utf8"))) : publishedProfile;
+    const job = burn(readPicture(rest[0]), source, { size: num(v.size, 60), mode: (v.mode as "photo" | "line") ?? "photo" }, { temp: num(v.temp, 300), slowest: num(v.slowest, 1.5), pitch: num(v.pitch, 0.4), profile });
+    for (const w of job.print.warnings) console.error(`Note: ${w}`);
+    if (v.preview) {
+      const g = shadesFrom(job.plan.runs.flat(), job.want, job.plan.settings.temp, profile);
+      const png = new PNG({ width: g.w, height: g.h });
+      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) png.data.set([...profile.colour(g.data[(g.h - 1 - y) * g.w + x]), 255], (y * g.w + x) * 4);
+      writeFileSync(v.preview, PNG.sync.write(png));
+    }
+    return save(job.output, source, job.plan.brushSeconds / 60);
+  }
+  if (command === "check") {
+    need(1, "Give a file to check.");
+    const r = checkFile(readGcode(rest[0]));
+    for (const f of r.findings) console.log(`${f.ok ? "ok  " : "FAIL"} ${f.rule}${f.ok ? "" : `: ${f.detail}${f.line ? ` (line ${f.line})` : ""}`}`);
+    console.log(r.safe ? `${basename(rest[0])} passed.` : `${basename(rest[0])} is not safe to print.`);
+    return r.safe ? 0 : 1;
+  }
+  if (command === "plate") {
+    need(1, "Give a shape.");
+    if (!SHAPES.includes(rest[0] as Shape)) throw new Error(`Shapes: ${SHAPES.join(", ")}.`);
+    writeFileSync(outPath(), plateStl(rest[0] as Shape, rest[0] === "test" ? 80 : num(v.size, 70)));
+    console.log(`Saved ${v.out}. Slice it in Snapmaker Orca with a wood PLA profile on head 1.`);
+    return 0;
+  }
+  if (command === "test-plate") {
+    need(1, "Give the sliced test plate.");
+    const source = readGcode(rest[0]);
+    const print = readSliced(source);
+    const plan = planTestPlate(print, { temp: num(v.temp, 300) });
+    return save(writeBrushed(print, plan, VERSION), source, plan.brushSeconds / 60);
+  }
+  throw new Error(`Unknown command “${command}”. Run “heatbrush --help”.`);
+}
+
+try { process.exitCode = main(); } catch (e) { console.error((e as Error).message); process.exitCode = 2; }

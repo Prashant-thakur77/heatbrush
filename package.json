@@ -10,10 +10,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && npm run build:cli",
-    "build:cli": "esbuild src/cli/main.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli/heatbrush.js --banner:js=\"#!/usr/bin/env node\nimport{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "build:cli": "node scripts/build-cli.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "heatbrush": "tsx src/cli/main.ts"
+    "heatbrush": "tsx src/cli/main.ts",
+    "firmware": "scripts/firmware.sh",
+    "evidence": "tsx scripts/evidence.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
