@@ -26,6 +26,21 @@
 | Same file on firmware 2.1.0: brush moves | `16728` | `firmware.runs.1.brush.contactMoves` |
 | Test plate: largest path distance, mm | `0.027` | `firmware.runs.2.brush.largestPathErrorMm` |
 | Quick portrait: brush moves in the motor steps | `5952` | `firmware.runs.3.brush.contactMoves` |
+| Ready files that pass the safety check | `7 of 7` | `ready.passed` |
+| Broken shine files the safety check refuses | `34 of 34` | `ready.brokenShineFilesRefused` |
+| Shine: brush speed, mm/s | `20` | `ready.shine.speed` |
+| Shine: space between rows, mm | `0.2` | `ready.shine.rowsMm` |
+| Shine test: brush heat, °C | `220` | `ready.files.shine-test.temp` |
+| Shine test: print time from the slicer, minutes | `8` | `ready.files.shine-test.printMinutes` |
+| Shine test: brush time, minutes | `4` | `ready.files.shine-test.brushMinutes` |
+| Six shiny gift tags: brush time, minutes | `4` | `ready.files.shine-tags.brushMinutes` |
+| Six shiny gift tags: swaps to the brush head | `1` | `ready.files.shine-tags.headSwapsToTheBrush` |
+| Six wooden gift tags: brush time, minutes | `24` | `ready.files.wood-tags.brushMinutes` |
+| Four coasters: brush time, minutes | `89` | `ready.files.wood-coasters.brushMinutes` |
+| Four coasters: brush moves in the motor steps | `37288` | `firmware.runs.10.brush.contactMoves` |
+| Four coasters: largest path distance, mm | `0.032` | `firmware.runs.10.brush.largestPathErrorMm` |
+| Shine test accepted by the firmware | `true` | `firmware.runs.6.accepted` |
+| Steps sent to the brush head's filament motor in the shine test | `0` | `firmware.runs.6.brush.brushHeadFilamentSteps` |
 | Heat rate at 300 °C compared with 340 °C | `0.39` | `model.heatRateAt300ComparedWith340` |
 | Heat gain from overlapping rows | `2.55` | `model.overlapGain` |
 | Both together | `0.99` | `model.together` |
@@ -43,4 +58,4 @@
 
 ## Settings and machine facts
 
-These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.
+These are inputs, not results: 300 °C is the highest temperature a U1 head allows and 271 mm and 335 mm are its travel (Snapmaker's `lava/printer.cfg`). Rows are 0.4 mm apart, the nozzle touches a circle 1.3 mm wide, and brush speeds run from 1.5 to 40 mm/s. The slowest speed allowed is 1 mm/s. Files are checked at brush temperatures of 200 °C and above. Firmware versions tested: 2.1.0 and 2.2.0. Node 22 or newer runs it. The firmware image takes about 3 minutes and 1 GB of memory. A tested plate is 70 mm wide and the test plate is 80 by 32 mm. The brush height can move by up to 0.1 mm. The lab data covers 195 to 340 °C. Shine works between 200 and 260 °C and at 10 to 45 mm/s, with 15 squares on its test plate. The shine test takes about 12 minutes in all. The site rounds the test plate's brush time to about 10 minutes and runs the speed dial on the home page 60 times faster than the printer.

@@ -7,9 +7,11 @@ import type { RGB } from "../src/core/colour";
 import { readSliced } from "../src/core/gcode";
 import { sample, type Grid } from "../src/core/grid";
 import { publishedProfile as P } from "../src/core/heat";
-import { burn, centre } from "../src/core/job";
+import { burn, centre, shine } from "../src/core/job";
+import { coverFrom, FILAMENTS, paintGloss, PASS } from "../src/core/gloss";
+import { likeGrid } from "../src/core/grid";
 import { strokesFromFile } from "../src/core/readback";
-import { shadesFrom } from "../src/core/render";
+import { addDose, shadesFrom } from "../src/core/render";
 import type { Stroke } from "../src/core/plan";
 
 /** Makes the pictures and strokes the website shows, all from written print files: tsx scripts/site-data.ts */
@@ -60,3 +62,22 @@ console.log(corner, s.count, s.temp, Math.round(s.seconds), pack.length * 2);
 // The test plate, as its print file would burn it.
 mask = readSliced(readFileSync("tests/fixtures/test-plate.gcode", "utf8")).mask; grain = woodGrain(mask);
 draw("test-plate", burned(shadesFrom(each(strokesFromFile(readFileSync("samples/ready/test-plate.gcode", "utf8"))), mask, 300, P)), 960, 384);
+
+// Polished plates: where the brush passed in each shine file, as a grey picture the home page lights itself.
+const coverOf = (text: string) => { const d = likeGrid(mask); addDose(d, [...each(strokesFromFile(text))].map((m) => ({ ...m, speed: PASS })), 300); return coverFrom(d.data); };
+const plain = readSliced(readFileSync("tests/fixtures/pla-plaque-70.gcode", "utf8"));
+mask = plain.mask; grain = woodGrain(mask);
+for (const name of ["snowflake", "star", "heart", "moon", "paw", "leaf"]) {
+  const cover: Grid = { ...mask, data: coverOf(shine(readPicture(`samples/shapes/${name}.png`), plain, { size: 58 }).output) };
+  draw(`shine-${name}`, (x, y) => { const v = sample(cover, x, y) * 255; return [v, v, v]; });
+}
+
+// The ready files, each drawn from the file itself.
+const wide = 720;
+for (const [name, fixture, paint] of [["shine-test", "pla-test-plate", "Orange"], ["shine-snowflake", "pla-plaque-70", "Blue"], ["shine-tags", "pla-tags-60-x6", "Red"], ["test-plate", "test-plate", ""], ["quick-portrait", "plaque-70", ""], ["wood-tags", "tags-60-x6", ""], ["wood-coasters", "coasters-90-x4", ""]] as const) {
+  mask = readSliced(readFileSync(`tests/fixtures/${fixture}.gcode`, "utf8")).mask; grain = woodGrain(mask);
+  const text = readFileSync(`samples/ready/${name}.gcode`, "utf8"), c = centre(mask), high = Math.round((wide * c.height) / c.width);
+  if (!paint) { draw(`ready-${name}`, burned(shadesFrom(each(strokesFromFile(text)), mask, 300, P)), wide, high); continue; }
+  const px = new Uint8ClampedArray(mask.w * mask.h * 4); paintGloss(px, mask, coverOf(text), FILAMENTS[paint], { x: 0.42, y: 0.6 });
+  draw(`ready-${name}`, (x, y) => { const o = ((mask.h - 1 - Math.round((y - mask.y0) / mask.cell)) * mask.w + Math.round((x - mask.x0) / mask.cell)) * 4; return [px[o], px[o + 1], px[o + 2]]; }, wide, high);
+}

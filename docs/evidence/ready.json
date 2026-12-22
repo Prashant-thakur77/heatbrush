@@ -1,0 +1,82 @@
+{
+  "what": "Print files in samples/ready. Print time and filament come from Snapmaker Orca, brush time from the written file. None of them has been printed.",
+  "passed": "7 of 7",
+  "brokenShineFilesRefused": "34 of 34",
+  "notRefused": [],
+  "shine": {
+    "speed": 20,
+    "rowsMm": 0.2
+  },
+  "files": {
+    "shine-test": {
+      "plates": 1,
+      "plateMm": "80 x 32",
+      "printMinutes": 8,
+      "grams": 7,
+      "brushMinutes": 4,
+      "temp": 220,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    },
+    "shine-snowflake": {
+      "plates": 1,
+      "plateMm": "70 x 70",
+      "printMinutes": 13,
+      "grams": 12,
+      "brushMinutes": 3,
+      "temp": 220,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    },
+    "shine-tags": {
+      "plates": 6,
+      "plateMm": "60 x 30",
+      "printMinutes": 34,
+      "grams": 26,
+      "brushMinutes": 4,
+      "temp": 220,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    },
+    "test-plate": {
+      "plates": 1,
+      "plateMm": "80 x 32",
+      "printMinutes": 8,
+      "grams": 7,
+      "brushMinutes": 10,
+      "temp": 300,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    },
+    "quick-portrait": {
+      "plates": 1,
+      "plateMm": "70 x 70",
+      "printMinutes": 13,
+      "grams": 12,
+      "brushMinutes": 16,
+      "temp": 300,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    },
+    "wood-tags": {
+      "plates": 6,
+      "plateMm": "60 x 30",
+      "printMinutes": 34,
+      "grams": 27,
+      "brushMinutes": 24,
+      "temp": 300,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    },
+    "wood-coasters": {
+      "plates": 4,
+      "plateMm": "90 x 90",
+      "printMinutes": 67,
+      "grams": 61,
+      "brushMinutes": 89,
+      "temp": 300,
+      "headSwapsToTheBrush": 1,
+      "safe": true
+    }
+  }
+}

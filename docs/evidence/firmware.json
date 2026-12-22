@@ -202,6 +202,223 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ]
+    },
+    {
+      "version": "2.2.0",
+      "file": "shine-test.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 721.828,
+      "filamentMotorSteps": {
+        "head 1": 1439930,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "468.4 s: head 1",
+        "469.6 s: head 4",
+        "703.0 s: head 4",
+        "704.2 s: head 1",
+        "716.4 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          2.95,
+          3,
+          3.05
+        ],
+        "contactMoves": 1065,
+        "lengthMm": 3885,
+        "largestPathErrorMm": 0.027,
+        "meanPathErrorMm": 0.0056,
+        "largestUnvisitedGapMm": 0.232,
+        "secondsInContact": 220.9,
+        "secondsWritten": 211.5,
+        "slowestSpeedMmPerS": 9.69,
+        "lowestHeightMm": 2.95,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.2.0",
+      "file": "shine-snowflake.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 997.698,
+      "filamentMotorSteps": {
+        "head 1": 2645552,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "793.1 s: head 1",
+        "794.3 s: head 4",
+        "978.2 s: head 4",
+        "979.5 s: head 1",
+        "992.3 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 1920,
+        "lengthMm": 3100,
+        "largestPathErrorMm": 0.033,
+        "meanPathErrorMm": 0.0061,
+        "largestUnvisitedGapMm": 0.224,
+        "secondsInContact": 167.6,
+        "secondsWritten": 155,
+        "slowestSpeedMmPerS": 15.16,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.2.0",
+      "file": "shine-tags.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 2305.287,
+      "filamentMotorSteps": {
+        "head 1": 6168183,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "2026.0 s: head 1",
+        "2027.2 s: head 4",
+        "2286.0 s: head 4",
+        "2287.2 s: head 1",
+        "2299.8 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 2098,
+        "lengthMm": 4363,
+        "largestPathErrorMm": 0.033,
+        "meanPathErrorMm": 0.0059,
+        "largestUnvisitedGapMm": 0.344,
+        "secondsInContact": 231.3,
+        "secondsWritten": 218.1,
+        "slowestSpeedMmPerS": 10.78,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.2.0",
+      "file": "wood-tags.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 3495.117,
+      "filamentMotorSteps": {
+        "head 1": 6008966,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "2038.9 s: head 1",
+        "2040.1 s: head 4",
+        "3475.8 s: head 4",
+        "3477.1 s: head 1",
+        "3489.7 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 3155,
+        "lengthMm": 3377,
+        "largestPathErrorMm": 0.011,
+        "meanPathErrorMm": 0.0051,
+        "largestUnvisitedGapMm": 0.2,
+        "secondsInContact": 1408.3,
+        "secondsWritten": 1394.5,
+        "slowestSpeedMmPerS": 1.96,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
+    },
+    {
+      "version": "2.2.0",
+      "file": "wood-coasters.gcode",
+      "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+      "accepted": true,
+      "reason": "",
+      "notChecked": [
+        "real temperatures",
+        "sensors",
+        "the dock catching a head",
+        "plastic, colour or damage"
+      ],
+      "simulatedSeconds": 9415.195,
+      "filamentMotorSteps": {
+        "head 1": 13704984,
+        "head 2": 0,
+        "head 3": 0,
+        "head 4": 0
+      },
+      "dockVisits": [
+        "4009.5 s: head 1",
+        "4010.7 s: head 4",
+        "9395.1 s: head 4",
+        "9396.4 s: head 1",
+        "9409.8 s: head 1"
+      ],
+      "brush": {
+        "heightsMm": [
+          3.05
+        ],
+        "contactMoves": 37288,
+        "lengthMm": 16604,
+        "largestPathErrorMm": 0.032,
+        "meanPathErrorMm": 0.0052,
+        "largestUnvisitedGapMm": 0.259,
+        "secondsInContact": 5372.2,
+        "secondsWritten": 5334.4,
+        "slowestSpeedMmPerS": 2,
+        "lowestHeightMm": 3.05,
+        "filamentPushedAfterPickup": false,
+        "brushHeadFilamentSteps": 0
+      }
     }
   ]
 }

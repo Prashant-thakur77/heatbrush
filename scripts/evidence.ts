@@ -6,7 +6,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
-import { burn, QUICK, VERSION } from "../src/core/job";
+import { burn, make, QUICK, VERSION, type Finish } from "../src/core/job";
 import { readSliced } from "../src/core/gcode";
 import { checkFile } from "../src/core/safety";
 import { rmsError, shadesFrom } from "../src/core/render";
@@ -15,6 +15,9 @@ import { planTestPlate } from "../src/core/testplate";
 import { writeBrushed } from "../src/core/block";
 import { readPicture } from "../src/cli/files";
 import { broken } from "../src/core/broken";
+import { planShineTest, SHINE } from "../src/core/shine";
+import { pieces } from "../src/core/pieces";
+import type { PictureSettings } from "../src/core/image";
 
 const root = new URL("..", import.meta.url).pathname;
 const dir = `${root}docs/evidence/`;
@@ -73,7 +76,42 @@ save("model", {
   fit: JSON.parse(readFileSync(`${root}science/fit.json`, "utf8")),
 });
 
-// 4. Snapmaker's own firmware, two versions, good and bad files
+// 4. Files that are ready to print, all on stock Snapmaker Orca settings with head 1
+const shapes = ["star", "snowflake", "heart", "moon", "paw", "leaf"].map((n) => readPicture(`${root}samples/shapes/${n}.png`));
+const faces = ["pearl", "dog", "hare", "mona"].map((n) => readPicture(`${root}samples/${n}.jpg`));
+const fromSlicer = (text: string) => {
+  const t = /estimated printing time \(normal mode\) = (?:(\d+)h )?(\d+)m/.exec(text)!, g = /filament used \[g\] = ([\d.]+)/.exec(text)!;
+  return { printMinutes: Number(t[1] ?? 0) * 60 + Number(t[2]), grams: Math.ceil(Number(g[1])) };
+};
+const facts = (name: string, text: string, output: string, brushSeconds: number, temp: number) => {
+  writeFileSync(`${root}samples/ready/${name}.gcode`, output);
+  const top = readSliced(text), r = checkFile(output, text), all = pieces(top.mask);
+  return { plates: all.length, plateMm: `${Math.round(all[0].width)} x ${Math.round(all[0].height)}`, ...fromSlicer(text), brushMinutes: Math.ceil(brushSeconds / 60), temp, headSwapsToTheBrush: output.match(/^T3 A0/gm)?.length ?? 0, safe: r.safe };
+};
+const prepare = (name: string, fixture: string, pics: typeof shapes, look: Partial<PictureSettings>, f: Finish) => {
+  const text = readFileSync(`${root}tests/fixtures/${fixture}.gcode`, "utf8"), job = make(pics, text, look, f);
+  return [name, facts(name, text, job.output, job.plan.brushSeconds, job.plan.settings.temp)] as const;
+};
+const shineSliced = readFileSync(`${root}tests/fixtures/pla-test-plate.gcode`, "utf8"), shineTest = planShineTest(readSliced(shineSliced));
+const ready = Object.fromEntries([
+  ["shine-test", facts("shine-test", shineSliced, writeBrushed(readSliced(shineSliced), shineTest, VERSION), shineTest.brushSeconds, shineTest.settings.temp)] as const,
+  prepare("shine-snowflake", "pla-plaque-70", [shapes[1]], { size: 58 }, { shine: true }),
+  prepare("shine-tags", "pla-tags-60-x6", shapes, {}, { shine: true }),
+  ["test-plate", facts("test-plate", testSliced, readFileSync(`${root}samples/ready/test-plate.gcode`, "utf8"), testPlan.brushSeconds, testPlan.settings.temp)] as const,
+  ["quick-portrait", facts("quick-portrait", sliced, readFileSync(`${root}samples/ready/quick-portrait.gcode`, "utf8"), checkFile(readFileSync(`${root}samples/ready/quick-portrait.gcode`, "utf8"), sliced).brushSeconds, 300)] as const,
+  prepare("wood-tags", "tags-60-x6", shapes, { mode: "line" }, { brush: { slowest: QUICK.slowest } }),
+  prepare("wood-coasters", "coasters-90-x4", faces, { size: QUICK.size, oval: true }, { brush: { slowest: QUICK.slowest } }),
+]);
+const shinyGood = readFileSync(`${root}samples/ready/shine-snowflake.gcode`, "utf8"), shinySliced = readFileSync(`${root}tests/fixtures/pla-plaque-70.gcode`, "utf8");
+const shinyBad = broken(shinyGood).map((b) => { const r = checkFile(b.text, shinySliced); return { file: b.name, refused: !r.safe && r.findings.some((f) => f.id === b.rule && !f.ok) }; });
+save("ready", {
+  what: "Print files in samples/ready. Print time and filament come from Snapmaker Orca, brush time from the written file. None of them has been printed.",
+  passed: `${Object.values(ready).filter((r) => r.safe).length} of ${Object.keys(ready).length}`,
+  brokenShineFilesRefused: `${shinyBad.filter((b) => b.refused).length} of ${shinyBad.length}`, notRefused: shinyBad.filter((b) => !b.refused).map((b) => b.file),
+  shine: { speed: SHINE.speed, rowsMm: SHINE.pitch }, files: ready,
+});
+
+// 5. Snapmaker's own firmware, two versions, good and bad files
 if (process.argv.includes("--firmware")) {
   const lines = good.split("\n");
   writeFileSync(`${root}out/too-hot.gcode`, good.replace(/^(M10[49]) S300 T3 A0/gm, "$1 S320 T3 A0"));
@@ -82,7 +120,8 @@ if (process.argv.includes("--firmware")) {
     const { stdout } = await promisify(execFile)(`${root}scripts/firmware.sh`, [`${root}${name}.gcode`, version]).catch((e: { stdout: string }) => e);
     return JSON.parse(stdout) as object;
   };
-  const jobs = [["out/pearl", "2.2.0"], ["out/pearl", "2.1.0"], ["samples/ready/test-plate", "2.2.0"], ["samples/ready/quick-portrait", "2.2.0"], ["out/too-hot", "2.2.0"], ["out/off-bed", "2.2.0"]] as const;
+  const jobs = [["out/pearl", "2.2.0"], ["out/pearl", "2.1.0"], ["samples/ready/test-plate", "2.2.0"], ["samples/ready/quick-portrait", "2.2.0"], ["out/too-hot", "2.2.0"], ["out/off-bed", "2.2.0"],
+    ["samples/ready/shine-test", "2.2.0"], ["samples/ready/shine-snowflake", "2.2.0"], ["samples/ready/shine-tags", "2.2.0"], ["samples/ready/wood-tags", "2.2.0"], ["samples/ready/wood-coasters", "2.2.0"]] as const;
   const results: object[] = [];
   // Two at a time: each run needs about 1 GB of memory.
   for (let i = 0; i < jobs.length; i += 2) results.push(...(await Promise.all(jobs.slice(i, i + 2).map(([n, v]) => run(n, v)))));
