@@ -10,6 +10,7 @@ You have one spool of wood filament and want your dog on a coaster. Four colours
 
 | | |
 |---|---|
+| Try it now | [heatbrush.prashantthakur.dev](https://heatbrush.prashantthakur.dev) |
 | Use it | [Guide](docs/GUIDE.md) |
 | Check the numbers | [What was measured](docs/EVAL.md), [every number and its source](docs/CLAIMS.md) |
 | Own a U1? | [Print the test plate and share a photo](docs/TESTERS.md) |
@@ -17,18 +18,20 @@ You have one spool of wood filament and want your dog on a coaster. Four colours
 
 ## Try it in three steps
 
-No printer needed. You need Node 22 or newer.
-
-```bash
-npm ci
-npm run dev      # then open the address it prints
-```
+No printer, account or install needed. Open [the site](https://heatbrush.prashantthakur.dev).
 
 1. The home page has a plate you can burn: change the speed, write a name, or pick a picture. The Play page has a shade game, and stamps and a camera mirror whose pictures can become a print file.
 2. Open **Burn a picture**. A sample starts burning. Pick another one, use your own photo, or burn the wood by hand.
 3. Press **Download the print file**, and search it for `HEATBRUSH BLOCK START`. The brush step sits between the last printed layer and the end of the print.
 
 Everything runs in the browser. Your photos never leave your device.
+
+To run it from the source you need Node 22 or newer:
+
+```bash
+npm ci
+npm run dev      # then open the address it prints
+```
 
 ## How it works
 
@@ -42,7 +45,7 @@ Everything runs in the browser. Your photos never leave your device.
 
 | What the U1 has | What HeatBrush does with it |
 |---|---|
-| Four heads that park themselves | One spare head becomes the brush. It carries no filament, so no plastic flows out of it onto the picture |
+| Four heads that park themselves | One spare head becomes the brush: cleaned, empty and kept for burning only |
 | Fast, exact head changes | One swap out and one back for the whole picture |
 | Heads that reach 300 °C | Hot enough, on paper, to match the shades measured at a hotter setting in the lab data |
 | Snapmaker's wipe station | The brush heats up and is wiped there, away from your print |
