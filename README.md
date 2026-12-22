@@ -24,7 +24,7 @@ npm ci
 npm run dev      # then open the address it prints
 ```
 
-1. The home page has a plate you can burn: change the speed, write a name, or pick a picture. The Play page has a shade game, stamps and a camera mirror; all of them can become a print file.
+1. The home page has a plate you can burn: change the speed, write a name, or pick a picture. The Play page has a shade game, and stamps and a camera mirror whose pictures can become a print file.
 2. Open **Burn a picture**. A sample starts burning. Pick another one, use your own photo, or burn the wood by hand.
 3. Press **Download the print file**, and search it for `HEATBRUSH BLOCK START`. The brush step sits between the last printed layer and the end of the print.
 
