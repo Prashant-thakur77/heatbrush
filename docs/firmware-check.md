@@ -22,12 +22,13 @@ It needs Docker. The first run builds the image in about 3 minutes. After that i
 
 | Field | Meaning |
 |---|---|
-| `accepted` | The firmware read the whole file without an error, the strokes come in the written order, and the brush does not stay on the plate more than 1.3 times as long as written |
+| `accepted` | The firmware read the whole file without an error, the strokes come in the written order, and the brush does not stay on the plate more than 1.3 times as long as written, or more than 9 seconds on one spot |
 | `reason` | The firmware's own words when it stops, or what this check found |
 | `contactMoves`, `lengthMm` | Brush strokes found in the motor steps |
 | `largestPathErrorMm` | Largest distance between a stroke in the file and the motor steps |
 | `strokes`, `strokesMade`, `inOrder` | Strokes in the file, strokes the motors made, and whether they came in the same order |
 | `secondsInContact`, `secondsWritten` | Time the brush touches the plate, in the motor steps and in the file |
+| `longestStaySeconds` | Longest time the nozzle spends inside one circle of 1.3 mm |
 | `heightsMm` | Heights the brush works at. The test plate uses five |
 | `lowestHeightMm` | Lowest nozzle height while brushing |
 | `brushHeadFilamentSteps` | Must be 0: the brush head never pushes filament |

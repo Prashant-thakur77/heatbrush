@@ -279,11 +279,18 @@ def report(path):
     going = np.hypot(x[w:] - x[:-w], y[w:] - y[:-w]) / (t[w:] - t[:-w])
     whole = (t[w:] - t[:-w]) < 0.305
     path_len = np.array([np.hypot(np.diff(x[i:i + w + 1]), np.diff(y[i:i + w + 1])).sum() for i in np.flatnonzero(whole)[::7]]) / (w * 0.01)
+    # Time the middle of the nozzle spends inside any circle as wide as the hot tip: a nozzle that lingers burns a hole.
+    cell = 0.25
+    u, v = np.floor(x / cell).astype(int), np.floor(y / cell).astype(int)
+    spent = np.zeros((np.ptp(u) + 7, np.ptp(v) + 7))
+    np.add.at(spent, (u - u.min() + 3, v - v.min() + 3), 0.01)
+    near = sum(np.roll(spent, (i, j), (0, 1)) for i in range(-3, 4) for j in range(-3, 4) if np.hypot(i, j) * cell <= 0.65)
     r["brush"] = {
         "heightsMm": heights, "contactMoves": len(moves), "lengthMm": round(float(length.sum())),
         "largestPathErrorMm": round(float(off.max()), 3), "meanPathErrorMm": round(float(off.mean()), 4),
         "largestUnvisitedGapMm": round(float(covered.max()), 3),
         "secondsInContact": round(float(gap.sum() * 0.01), 1), "secondsWritten": round(float((length / moves[:, 4]).sum()), 1),
+        "longestStaySeconds": round(float(near.max()), 1),
         "slowestSpeedMmPerS": round(float(path_len.min()), 2),
         "lowestHeightMm": lowest,
         "filamentPushedAfterPickup": any(last_push(tracks[h]) > picked for h in HEADS),
@@ -293,6 +300,7 @@ def report(path):
     # The firmware is happy with any speed. The wood is not, so a slow or shuffled brush does not pass here.
     b = r["brush"]
     if b["secondsInContact"] > 1.3 * b["secondsWritten"]: r["accepted"], r["reason"] = False, f"the brush takes {b['secondsInContact']} s on the plate, the file says {b['secondsWritten']} s"
+    elif b["longestStaySeconds"] > 9: r["accepted"], r["reason"] = False, f"the brush spends {b['longestStaySeconds']} s on one spot"
     elif not b["inOrder"]: r["accepted"], r["reason"] = False, "the brush does not follow the line in the order of the file"
     return r
 

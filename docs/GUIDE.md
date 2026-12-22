@@ -20,7 +20,7 @@ HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", th
 1. Unload the filament from head 4.
 2. Heat head 4 to 300 °C, the same as the brush, and brush the nozzle with a brass brush until nothing comes off. Plastic left inside will smear on the wood.
 3. Let it cool. Then run **Multi-toolhead Offset Calibration** on the U1's screen, under Settings and Device Calibration. The exact menu depends on your firmware.
-4. Make sure the print itself uses head 1, 2 or 3.
+4. Make sure the print itself uses head 1, 2 or 3. If the U1's screen asks which head holds the filament, never pick head 4.
 
 A nozzle grows by a few hundredths of a millimetre when it gets hotter. If the first burn leaves a groove on your calibrated head, raise the brush height a little. The test plate shows by how much.
 
@@ -39,7 +39,7 @@ A nozzle grows by a few hundredths of a millimetre when it gets hotter. If the f
 
 - **Do not press Pause.** The U1 will not continue with a head that has no filament. If you must stop, cancel the print. The plate is already finished by then, so you only lose the rest of the picture.
 - **Leave the print speed at 100%.** A slower brush burns deeper. If the speed is changed by accident, the file puts it back within a minute.
-- **To leave out one part,** cancel it on the screen before the U1 swaps to head 4. Once brushing has started, cancelling a single part no longer stops the brush on it.
+- **To leave out one part,** cancel it on the screen before the U1 swaps to head 4. This works for parts that Snapmaker Orca lists as separate objects. HeatBrush's own sets of tags and coasters are one object: use "Split to objects" in Orca first if you want to be able to cancel one. Once brushing has started, cancelling a single part no longer stops the brush on it.
 - **After a power cut, do not choose to continue.** The U1 would try to pick up printing with the empty head, close to the plate. Cancel, and start again with a new plate.
 - **The time left** on the screen counts down the brushing, and the progress stays at 99%.
 - **Detection for a wrapped print head** is off by default in firmware 2.2.0. If you turned it on, turn it off for this print. It watches for filament moving, and here none does.

@@ -8,7 +8,7 @@ Read [Before the first burn](GUIDE.md#before-the-first-burn) first. You do this 
 |---|---|---|
 | Filament | Any PLA you have loaded | PLA with real wood in it |
 | Brush heat | 220 °C | 300 °C |
-| Time | About 12 minutes in all | About 10 minutes of brushing, after the print |
+| Time | About 12 minutes, once head 4 is clean and calibrated | About 10 minutes of brushing, after the print |
 | File | [shine-test.gcode](../samples/ready/shine-test.gcode) | [test-plate.gcode](../samples/ready/test-plate.gcode) |
 
 Both files use head 1 to print, head 4 as the brush, 0.4 mm nozzles and Snapmaker's stock settings.

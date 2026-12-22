@@ -1,6 +1,6 @@
 {
   "goodFilesPassed": "8 of 8",
-  "brokenFilesRefused": "38 of 38",
+  "brokenFilesRefused": "42 of 42",
   "brokenFiles": [
     {
       "file": "a sliced line was changed",
@@ -176,6 +176,26 @@
       "file": "the print speed is set to half",
       "refused": true,
       "reason": "“M220 S50” is not a line the brush step may use."
+    },
+    {
+      "file": "the brush circles round one corner",
+      "refused": true,
+      "reason": "The brush spends more than 8 seconds near X122 Y165."
+    },
+    {
+      "file": "the brush shakes back and forth",
+      "refused": true,
+      "reason": "The brush spends more than 8 seconds near X123 Y165."
+    },
+    {
+      "file": "a hot head moves down after the brush step",
+      "refused": true,
+      "reason": "The head moves between the brush step and the end of the print."
+    },
+    {
+      "file": "a head is set to 350 °C before the print",
+      "refused": true,
+      "reason": "A head is set to 350 °C outside the brush step."
     },
     {
       "file": "an object that is not in the print",

@@ -55,6 +55,34 @@ describe("three models on one bed", () => {
   it("passes the safety check", () => expect(failed(job.output, sliced)).toEqual([]));
 });
 
+describe("part names and parts inside parts", () => {
+  const sliced = fixture("plaque-70"), name = readSliced(sliced).objects[0].name;
+  it.each(["Müller_杯垫.stl_id_0_copy_0", "Ünïcode"])("keeps a name in any alphabet: %s", (other) => {
+    const s = sliced.replaceAll(name, other), out = burn(card(), s, { size: 30 }).output;
+    expect(step(out)).toContain(`EXCLUDE_OBJECT_START NAME=${other}`);
+    expect(failed(out, s)).toEqual([]);
+  });
+  it("leaves out a name the firmware could misread", () => {
+    const s = sliced.replaceAll(name, 'a"b'), out = burn(card(), s, { size: 30 }).output;
+    expect(step(out).filter((l) => l.startsWith("EXCLUDE"))).toEqual([]);
+    expect(failed(out, s)).toEqual([]);
+  });
+  it("gives a plate inside a ring its own name", () => {
+    const at = sliced.indexOf("EXCLUDE_OBJECT_DEFINE"), s = `${sliced.slice(0, at)}EXCLUDE_OBJECT_DEFINE NAME=ring CENTER=135,135 POLYGON=[[20,20],[250,20],[250,250],[20,250],[20,20]]\n${sliced.slice(at)}`;
+    expect(new Set(step(burn(card(), s, { size: 30 }).output).filter((l) => l.startsWith("EXCLUDE_OBJECT_START")))).toEqual(new Set([`EXCLUDE_OBJECT_START NAME=${name}`]));
+  });
+});
+
+describe("a file from somewhere else, without its sliced file", () => {
+  const out = burn(card(), fixture("plaque-70"), { size: 30 }).output;
+  it("still finds a head that is too hot", () => expect(checkFile(out.replace(";LAYER_CHANGE", "M104 S350 T3 A0\n;LAYER_CHANGE")).findings.filter((f) => !f.ok).map((f) => f.id)).toEqual(["temp"]));
+  it("still finds a move after the brush step", () => expect(checkFile(out.replace("; HEATBRUSH BLOCK END", "; HEATBRUSH BLOCK END\nG1 X135 Y135 Z1 F6000")).findings.filter((f) => !f.ok).map((f) => f.id)).toContain("back"));
+});
+
+describe("plates of one height", () => {
+  it("get no note about plain ones", () => expect(readSliced(fixture("three-tags")).warnings.filter((n) => /lower than/.test(n.text))).toEqual([]));
+});
+
 describe("other heads", () => {
   it("are switched off before the brush heats up", () => {
     const sliced = fixture("plaque-70"), print = readSliced(sliced);
@@ -69,7 +97,7 @@ describe("other heads", () => {
 describe("broken files", () => {
   it("cover shine as well as burning", () => {
     const sliced = fixture("pla-plaque-70"), good = shine(card(), sliced, { size: 40 }).output;
-    expect(broken(good).length).toBe(38);
+    expect(broken(good).length).toBe(42);
     for (const b of broken(good)) expect(failed(b.text, sliced), b.name).not.toEqual([]);
   });
 });

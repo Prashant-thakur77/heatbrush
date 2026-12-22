@@ -1,5 +1,6 @@
 import { BLOCK_START } from "./u1";
 import { distanceTo, makeGrid, type Grid } from "./grid";
+import { pieces } from "./pieces";
 
 /** A sliced file we will not touch, with a reason the user can act on. */
 export class RefusedFile extends Error {}
@@ -67,7 +68,7 @@ export function readSliced(text: string): SlicedPrint {
   let type = "Custom", width = 0.42;
   let printing = false;
   let topZ = -Infinity, topTool = 0, lastExtrusion = -1;
-  let top: Stroke[] = [];
+  let top: Stroke[] = [], base: Stroke[] = [], baseZ = 0;
   const temps = [0, 0, 0, 0], now = [0, 0, 0, 0];
   let heats = now;
   const objects: SlicedPrint["objects"] = [];
@@ -99,7 +100,7 @@ export function readSliced(text: string): SlicedPrint {
         lastExtrusion = i;
         used.add(tool);
         if (!NOT_THE_PART.test(type)) {
-          if (nz > topZ + 1e-4) { topZ = nz; top = []; }
+          if (nz > topZ + 1e-4) { if (topZ === -Infinity) { baseZ = nz; base = top = []; } else top = []; topZ = nz; }
           if (Math.abs(nz - topZ) < 1e-4) {
             topTool = tool;
             if (w.G >= 2) top.push(...flattenArc(x, y, nx, ny, w.I ?? 0, w.J ?? 0, w.G === 2, width));
@@ -144,7 +145,7 @@ export function readSliced(text: string): SlicedPrint {
   return {
     lines, topZ, tool: topTool, toolsUsed: [...used].sort(), nozzleTemp: temps[topTool] || 210,
     bedTemp: Number((setting(lines, "hot_plate_temp") ?? "").split(",")[0]) || 0,
-    filament, mask, insertAt, heats, objects, state, warnings: notes(lines, topTool, filament),
+    filament, mask, insertAt, heats, objects, state, warnings: [...lowerPlates(base, baseZ, topZ, mask), ...notes(lines, topTool, filament)],
   };
 }
 
@@ -155,6 +156,14 @@ const NOZZLE = 0.4;
 
 /** The notes that matter for this way of using the brush. */
 export const notesFor = (all: Note[], kind: "burn" | "shine"): string[] => all.filter((n) => !n.only || n.only === kind).map((n) => n.text);
+
+/** Plates that end below the highest face stay plain, and nobody wants to find that out from the print. */
+function lowerPlates(base: Stroke[], baseZ: number, topZ: number, mask: Grid): Note[] {
+  if (topZ - baseZ < 0.01) return [];
+  const reached = (x: number, y: number) => { const i = Math.round((x - mask.x0) / mask.cell), j = Math.round((y - mask.y0) / mask.cell); return i >= 0 && j >= 0 && i < mask.w && j < mask.h && mask.data[j * mask.w + i] > 0; };
+  const low = pieces(drawMask(base)).filter(({ mask: m }) => !m.data.some((v, n) => v > 0 && reached(m.x0 + (n % m.w) * m.cell, m.y0 + Math.floor(n / m.w) * m.cell))).length;
+  return low ? [{ text: `${low === 1 ? "One part on this bed is" : `${low} parts on this bed are`} lower than the highest face and will stay plain. Put parts of different heights in separate prints.` }] : [];
+}
 
 function notes(lines: string[], head: number, filament: string): Note[] {
   const list = (key: string) => (setting(lines, key) ?? "").split(/[,;]/).map((v) => v.replace(/"/g, "").trim()), num = (key: string) => parseFloat(list(key)[0]);

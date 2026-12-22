@@ -17,3 +17,6 @@ export const BRUSH_HEAD = 3;
 
 export const BLOCK_START = "; HEATBRUSH BLOCK START";
 export const BLOCK_END = "; HEATBRUSH BLOCK END";
+
+/** Part names the firmware reads back as they are, in any alphabet. Quotes and signs with a meaning in G-code are left out. */
+export const OBJECT_NAME = /^[^\s\p{C};="'`\\#*]{1,200}$/u;

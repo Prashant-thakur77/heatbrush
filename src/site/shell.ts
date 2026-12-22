@@ -8,7 +8,7 @@ export const PAGES = [
   { file: "burn", name: "Burn a picture", value: "8 samples", paint: "--petrol", on: "--pale" },
   { file: "play", name: "Play", value: "3 toys", paint: "--pink", on: "--ink" },
   { file: "how", name: "How it works", value: "5 steps", paint: "--yellow", on: "--ink" },
-  { file: "proof", name: "Proof", value: "38 of 38", paint: "--green", on: "--pale" },
+  { file: "proof", name: "Proof", value: "42 of 42", paint: "--green", on: "--pale" },
   { file: "guide", name: "Guide", value: "300 °C", paint: "--blue", on: "--pale" },
   { file: "questions", name: "Questions", value: "18", paint: "--fire", on: "--ink" },
   { file: "testers", name: "Own a U1?", value: "9 files", paint: "--wood", on: "--burn-ink" },

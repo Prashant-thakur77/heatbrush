@@ -1,4 +1,4 @@
-import { BLOCK_END, BLOCK_START, BRUSH_HEAD, U1 } from "./u1";
+import { BLOCK_END, BLOCK_START, BRUSH_HEAD, OBJECT_NAME, U1 } from "./u1";
 import { readSliced, words } from "./gcode";
 import { distanceTo } from "./grid";
 
@@ -10,7 +10,7 @@ export interface SafetyReport { safe: boolean; findings: Finding[]; brushSeconds
  * firmware reads "E+5", "G1.0" or full-width digits differently from most readers, so close is not good enough.
  */
 const N = String.raw`\d{1,6}(?:\.\d{1,4})?`;
-const LINE = new RegExp(`^(?:|;[ -~]*|G90|M82|M83|M106 S0|T3 A0|T[0-2]|M10[49] S\\d{1,3} T(?:3 A0|[0-2])|M73 P\\d{1,3} R\\d{1,5}|SET_VELOCITY_LIMIT ACCEL=${N}|M220 S100|EXCLUDE_OBJECT_(?:START|END) NAME=[!-:<-~]{1,200}|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE|G1(?= )(?: X-?${N})?(?: Y-?${N})?(?: Z${N})?(?: F${N})?)$`);
+const LINE = new RegExp(`^(?:|;[ -~]*|G90|M82|M83|M106 S0|T3 A0|T[0-2]|M10[49] S\\d{1,3} T(?:3 A0|[0-2])|M73 P\\d{1,3} R\\d{1,5}|SET_VELOCITY_LIMIT ACCEL=${N}|M220 S100|EXCLUDE_OBJECT_(?:START|END) NAME=\\S{1,200}|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE|G1(?= )(?: X-?${N})?(?: Y-?${N})?(?: Z${N})?(?: F${N})?)$`);
 /** The same with filament in it, only to give a clearer reason */
 const PUSHES = /^G\d[^;]*E/i;
 
@@ -18,11 +18,14 @@ export const SLOWEST_ALLOWED = 1;
 /** Slowest move that is not a brush stroke, mm/s */
 const SLOWEST_TRAVEL = 10;
 /** With less acceleration than this, short strokes never reach their speed. mm/s2 */
-const LEAST_ACCEL = 500;
+const LEAST_ACCEL = 500, MOST_ACCEL = 5000;
 /** Deepest and highest the brush may run compared with the top face, mm */
 const DEEPEST = 0.1, HIGHEST = 0.15;
-/** Longest total time the middle of the nozzle may spend inside any 1 mm square, s. Good plans stay under 5. */
-const LONGEST_STAY = 8;
+/** Longest total time the middle of the nozzle may spend inside any circle as wide as the hot tip, s. Good plans stay under 5. */
+const LONGEST_STAY = 8, TIP = 1.3;
+/** Time on the wood is counted in squares of this size, mm */
+const SPOT = 0.25;
+const AROUND = Array.from({ length: 49 }, (_, n) => [(n % 7) - 3, Math.floor(n / 7) - 3]).filter(([i, j]) => Math.hypot(i, j) * SPOT <= TIP / 2);
 
 export const RULES: Record<string, string> = {
   original: "Your sliced file is unchanged",
@@ -88,6 +91,18 @@ export function checkFile(text: string, original?: string): SafetyReport {
   let fullSpeed = false, object = "";
   let seconds = 0, mm = 0;
   const stay = new Map<number, number>();
+  const linger = (px: number, py: number, t: number, line: number) => {
+    const u = Math.floor(px / SPOT), v = Math.floor(py / SPOT), at = (i: number, j: number) => (u + i) * 10000 + v + j;
+    stay.set(at(0, 0), (stay.get(at(0, 0)) ?? 0) + t);
+    let near = 0; for (const [i, j] of AROUND) near += stay.get(at(i, j)) ?? 0;
+    if (near > LONGEST_STAY) fail("still", `The brush spends more than ${LONGEST_STAY} seconds near X${Math.floor(px)} Y${Math.floor(py)}.`, line);
+  };
+  /** Speed and direction of the last stroke, mm/s. Turning round takes time too. */
+  let going = [0, 0];
+
+  // The rest of the file is the slicer's, but a file from somewhere else may not be. Without the sliced file these two are what can still be read.
+  lines.forEach((l, i) => { const m = i > a && i < z ? null : /^\s*M10[49]\b[^;]*?\bS\s*(\d+(?:\.\d+)?)/i.exec(l); if (m && Number(m[1]) > U1.maxHeadTemp) fail("temp", `A head is set to ${m[1]} °C outside the brush step.`, i); });
+  for (let i = z + 1; i < lines.length && !/^PRINT_END\b/.test(lines[i]); i++) if (/^\s*G\d/i.test(lines[i]) && !/^\s*G9[0-2]\b/i.test(lines[i])) fail("back", "The head moves between the brush step and the end of the print.", i);
 
   for (let i = a + 1; i < z; i++) {
     const code = lines[i];
@@ -119,21 +134,24 @@ export function checkFile(text: string, original?: string): SafetyReport {
         if (heat.some((t, n) => n !== BRUSH_HEAD && t > 0)) fail("cool", `Head ${heat.findIndex((t, n) => n !== BRUSH_HEAD && t > 0) + 1} is still heated while the brush is down.`, i);
         if (!fullSpeed) fail("slow", "The brush step does not set the print speed back to 100%. A slower setting on the screen would burn deeper.", i);
         if (accel < LEAST_ACCEL) fail("slow", `Acceleration is set to ${accel}, so the brush would crawl.`, i);
+        if (accel > MOST_ACCEL) fail("known", `Acceleration is set to ${accel}. The brush needs ${MOST_ACCEL} or less.`, i);
         if (onWood) {
           if (flat === 0) fail("still", "The brush is told to stay where it is while touching the wood.", i);
           if (speed < SLOWEST_ALLOWED - 1e-6) fail("slow", `A brush move runs at ${speed.toFixed(2)} mm/s.`, i);
+          const to = flat ? [((nx - x) / flat) * speed, ((ny - y) / flat) * speed] : [0, 0];
+          linger(x, y, Math.hypot(to[0] - going[0], to[1] - going[1]) / 2 / Math.max(accel, 1), i);
+          going = to;
           const n = Math.max(1, Math.ceil(flat / 0.2));
           for (let k = 0; k <= n; k++) {
             const px = x + ((nx - x) * k) / n, py = y + ((ny - y) * k) / n;
             if (!onTop(px, py)) { fail("surface", `The brush leaves the top face near X${nx} Y${ny}.`, i); break; }
             if (k === n) continue;
-            const cell = Math.floor(px) * 1000 + Math.floor(py), t = (stay.get(cell) ?? 0) + flat / n / speed;
-            stay.set(cell, t);
-            if (t > LONGEST_STAY) fail("still", `The brush spends more than ${LONGEST_STAY} seconds near X${Math.floor(px)} Y${Math.floor(py)}.`, i);
+            linger(px, py, flat / n / speed, i);
           }
           seconds += flat / speed; mm += flat;
         } else {
           const down = nh < h;
+          going = [0, 0];
           if (h < low && nh < low) fail("clear", "The brush travels too close to the surface.", i);
           else if (flat < 0.3) fail("still", "The brush comes straight down or up on one spot.", i);
           else if (flat > 3) fail("clear", "A long travel move runs too close to the surface.", i);
@@ -170,7 +188,7 @@ export function checkFile(text: string, original?: string): SafetyReport {
     else if (code === "M220 S100") fullSpeed = true;
     else if (code.startsWith("EXCLUDE_OBJECT")) {
       const name = code.slice(code.indexOf("=") + 1), start = code.startsWith("EXCLUDE_OBJECT_START");
-      if (!print.objects.some((o) => o.name === name) || (start ? object !== "" : object !== name)) fail("known", `“${name.slice(0, 40)}” is not an object of this print, or its start and end do not match.`, i);
+      if (!OBJECT_NAME.test(name) || !print.objects.some((o) => o.name === name) || (start ? object !== "" : object !== name)) fail("known", `“${name.slice(0, 40)}” is not an object of this print, or its start and end do not match.`, i);
       object = start ? name : "";
     } else if (code.startsWith("SET_VELOCITY")) accel = Number(code.split("=")[1]);
   }

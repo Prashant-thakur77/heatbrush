@@ -309,7 +309,9 @@
      "reason": "",
      "topMm": 6.05,
      "head": 1,
-     "notes": []
+     "notes": [
+      "One part on this bed is lower than the highest face and will stay plain. Put parts of different heights in separate prints."
+     ]
     },
     {
      "name": "three plates of two sizes",

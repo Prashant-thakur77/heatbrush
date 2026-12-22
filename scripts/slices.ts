@@ -77,6 +77,9 @@ if (process.argv.includes("--firmware")) {
   firmware = { accepted: `${ready.length - refused.length} of ${ready.length}`, largestPathErrorMm: far, brushHeadFilamentSteps: steps, refused };
 }
 const right = rows.filter((r) => r.got === r.expected).length, saved = "docs/evidence/slices.json", all = existsSync(saved) ? (JSON.parse(readFileSync(saved, "utf8")) as { runs: Record<string, unknown> }) : { runs: {} };
+const before = all.runs[version] as { firmware?: typeof firmware } | undefined;
+// Without --firmware the last firmware result stays.
+firmware ??= before?.firmware;
 all.runs[version] = { slicer: `Snapmaker Orca ${version}`, asExpected: `${right} of ${rows.length}`, accepted: rows.filter((r) => r.got === "accept").length, refusedWithAReason: rows.filter((r) => r.got === "refuse").length, firmware, rows };
 writeFileSync(saved, `${JSON.stringify({ what: "Parts and slicer settings a U1 owner might bring. The expected answer was written down before the first run. Every accepted file was burned and polished and passed the safety check.", ...all }, null, 1)}\n`);
 for (const r of rows) if (r.got !== r.expected) console.log(`  ${r.name}: expected ${r.expected}, got ${r.got}. ${r.reason}`);

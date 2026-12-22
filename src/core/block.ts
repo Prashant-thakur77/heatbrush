@@ -1,4 +1,4 @@
-import { BLOCK_END, BLOCK_START, BRUSH_HEAD } from "./u1";
+import { BLOCK_END, BLOCK_START, BRUSH_HEAD, OBJECT_NAME } from "./u1";
 import type { SlicedPrint } from "./gcode";
 import type { Plan } from "./plan";
 
@@ -14,7 +14,10 @@ const feed = (mmPerS: number) => String(Math.round(mmPerS * 600) / 10);
 /** The object a point belongs to, so the printer can skip the brush on an object that was cancelled. */
 function objectAt(objects: SlicedPrint["objects"], x: number, y: number): string | undefined {
   const inside = ({ outline: o }: SlicedPrint["objects"][number]) => o.reduce((odd, [ax, ay], i) => { const [bx, by] = o[(i + 1) % o.length]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd; }, false);
-  return (objects.length === 1 ? objects[0] : objects.find(inside))?.name;
+  const size = ({ outline: o }: SlicedPrint["objects"][number]) => Math.abs(o.reduce((a, [ax, ay], i) => { const [bx, by] = o[(i + 1) % o.length]; return a + ax * by - bx * ay; }, 0));
+  // A plate can lie inside a ring, so the smallest outline around the point is the one.
+  const name = (objects.length === 1 ? objects[0] : objects.filter(inside).sort((a, b) => size(a) - size(b))[0])?.name;
+  return name && OBJECT_NAME.test(name) ? name : undefined;
 }
 
 /** Puts one brush block in front of the end sequence. Every original line stays as it was. */
