@@ -25,9 +25,9 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
   const out: string[] = [
     BLOCK_START,
     `; HeatBrush ${version}. Head ${B + 1} must be EMPTY and CLEAN. Stay with the printer and ventilate the room.`,
-    `; brush ${b.temp} C, rows ${b.pitch} mm, ${b.slowest}-${b.fastest} mm/s, about ${Math.ceil(plan.brushSeconds / 60)} min of brushing`,
+    `; ${b.shine ? "shine" : "brush"} ${b.temp} C, rows ${b.pitch} mm, ${b.shine ? b.slowest : `${b.slowest}-${b.fastest}`} mm/s, about ${Math.ceil(plan.brushSeconds / 60)} min of brushing`,
     `; brush height ${mm(b.trim)} mm from the top face`,
-    `; shades are predicted from ${b.profile.measured ? "a measured test plate" : "published data"}`,
+    b.shine ? "; polishes ordinary PLA: shiny shapes on a matt top" : `; shades are predicted from ${b.profile.measured ? "a measured test plate" : "published data"}`,
     "G90",
     `G1 Z${mm(high)} F600`,
     `M104 S0 T${tool}`,

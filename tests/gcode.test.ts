@@ -47,6 +47,6 @@ describe("files it refuses", () => {
   it.each(cases)("%s", (_, text, message) => expect(() => readSliced(text)).toThrow(message));
   it("warns when the filament is not wood", () => {
     const p = readSliced(plate.replace(/Snapmaker PLA Wood @U1 0.4 nozzle/g, "Generic PLA"));
-    expect(p.warnings[0]).toMatch(/needs wood-filled PLA/);
+    expect(p.warnings[0]).toMatch(/will not burn dark like wood-filled PLA/);
   });
 });

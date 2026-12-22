@@ -55,19 +55,36 @@ export function triangulate(poly: Point[]): [number, number, number][] {
   return out;
 }
 
-/** Binary STL of a flat plate standing on Z = 0. */
-export function plateStl(shape: Shape, size: number, thickness = 3): Uint8Array<ArrayBuffer> {
+/** Gap between the plates of a set, mm */
+const GAP = 8;
+/** The part of the bed a set may cover, mm. It leaves room for a prime tower and the brim. */
+const BED = 230;
+
+/** Middles of `count` equal plates laid out in rows, centred on 0,0. */
+export function layout(shape: Shape, size: number, count: number): Point[] {
+  const ys = outline(shape, size).map((p) => p[1]), tall = Math.max(...ys) - Math.min(...ys);
+  const cols = Math.min(count, Math.max(1, Math.round(Math.sqrt((count * tall) / size)))), rows = Math.ceil(count / cols);
+  if (cols * (size + GAP) - GAP > BED || rows * (tall + GAP) - GAP > BED) throw new Error(`${count} plates of ${size} mm do not fit on the bed. Make them smaller, or make fewer.`);
+  return Array.from({ length: count }, (_, i) => [((i % cols) - (cols - 1) / 2) * (size + GAP), ((rows - 1) / 2 - Math.floor(i / cols)) * (tall + GAP)]);
+}
+
+/** Binary STL of one flat plate, or a set of equal ones, standing on Z = 0. */
+export function plateStl(shape: Shape, size: number, thickness = 3, count = 1): Uint8Array<ArrayBuffer> {
   if (!(size >= 20 && size <= 250)) throw new Error("Plate size must be 20 to 250 mm.");
-  const p = outline(shape, size);
+  if (!(Number.isInteger(count) && count >= 1 && count <= 20)) throw new Error("A set has 1 to 20 plates.");
+  const one = outline(shape, size), cut = triangulate(one);
   const faces: [number, number, number][][] = [];
-  for (const [a, b, c] of triangulate(p)) {
-    faces.push([[...p[a], thickness], [...p[b], thickness], [...p[c], thickness]]);
-    faces.push([[...p[a], 0], [...p[c], 0], [...p[b], 0]]);
+  for (const [dx, dy] of count === 1 ? [[0, 0]] : layout(shape, size, count)) {
+    const p = one.map(([x, y]): Point => [x + dx, y + dy]);
+    for (const [a, b, c] of cut) {
+      faces.push([[...p[a], thickness], [...p[b], thickness], [...p[c], thickness]]);
+      faces.push([[...p[a], 0], [...p[c], 0], [...p[b], 0]]);
+    }
+    p.forEach((a, i) => {
+      const b = p[(i + 1) % p.length];
+      faces.push([[...a, 0], [...b, 0], [...b, thickness]], [[...a, 0], [...b, thickness], [...a, thickness]]);
+    });
   }
-  p.forEach((a, i) => {
-    const b = p[(i + 1) % p.length];
-    faces.push([[...a, 0], [...b, 0], [...b, thickness]], [[...a, 0], [...b, thickness], [...a, thickness]]);
-  });
   const buf = new ArrayBuffer(84 + faces.length * 50);
   const view = new DataView(buf);
   view.setUint32(80, faces.length, true);

@@ -129,7 +129,7 @@ export function readSliced(text: string): SlicedPrint {
 
   const filament = (setting(lines, "filament_settings_id") ?? setting(lines, "filament_type") ?? "").split(";")[topTool]?.replace(/"/g, "").trim() ?? "";
   const warnings: string[] = [];
-  if (!/wood/i.test(filament)) warnings.push(`This file was sliced for ${filament || "an unnamed filament"}. HeatBrush needs wood-filled PLA: other filaments will not darken the same way.`);
+  if (!/wood/i.test(filament)) warnings.push(`This file was sliced for ${filament || "an unnamed filament"}. It will not burn dark like wood-filled PLA. To polish a picture into ordinary PLA, use Shine.`);
   return {
     lines, topZ, tool: topTool, toolsUsed: [...used].sort(), nozzleTemp: temps[topTool] || 210,
     bedTemp: Number((setting(lines, "hot_plate_temp") ?? "").split(",")[0]) || 0,

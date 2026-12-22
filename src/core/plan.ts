@@ -15,6 +15,8 @@ export interface BrushSettings {
   /** Allow for heat from neighbouring rows. Off = the plain mapping, used as the baseline. */
   correct: boolean;
   profile: Profile;
+  /** Polishes ordinary PLA instead of burning wood */
+  shine?: boolean;
 }
 
 export const defaultBrush: BrushSettings = {
