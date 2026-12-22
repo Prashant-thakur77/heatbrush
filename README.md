@@ -6,12 +6,13 @@
 
 You have one spool of wood filament and want your dog on a coaster. Four colours would mean four spools and a head change on every layer. HeatBrush uses the spool you have: the U1 prints a plain wood plate, swaps once to an empty hot head, and burns the picture into the top. Slow strokes come out dark, fast strokes light.
 
-> **Not printed yet.** The picture above is a preview, drawn from a finished print file. The files run through Snapmaker's own firmware code in a simulator, but no real U1 has burned one. A [test plate](docs/GUIDE.md#match-your-own-spool) is ready for the first person who tries.
+> **Not printed yet.** The picture above is a preview, drawn from a finished print file. The brush step runs through Snapmaker's own firmware code in a simulator, but no real U1 has burned one. A [test plate](docs/GUIDE.md#match-your-own-spool) is ready for the first person who tries.
 
 | | |
 |---|---|
 | Use it | [Guide](docs/GUIDE.md) |
 | Check the numbers | [What was measured](docs/EVAL.md), [every number and its source](docs/CLAIMS.md) |
+| Own a U1? | [Print the test plate and share a photo](docs/TESTERS.md) |
 | Firmware run | [How the simulator check works](docs/firmware-check.md) |
 
 ## Try it in three steps
@@ -25,7 +26,7 @@ npm run dev      # then open the address it prints
 
 1. A sample portrait starts burning as soon as the page opens. Drag the slider to move through it.
 2. Pick another picture, or open **Try it by hand** and burn the wood with your mouse.
-3. Press **Download the print file**, and look for `HEATBRUSH BLOCK START` near the end.
+3. Press **Download the print file**, and search it for `HEATBRUSH BLOCK START`. The brush step sits between the last printed layer and the end of the print.
 
 Everything runs in the browser. Your photos never leave your device.
 
@@ -41,9 +42,9 @@ Everything runs in the browser. Your photos never leave your device.
 
 | What the U1 has | What HeatBrush does with it |
 |---|---|
-| Four heads that park themselves | One spare head becomes the brush. It carries no filament, so it cannot leave any on the wood |
+| Four heads that park themselves | One spare head becomes the brush. It carries no filament, so no plastic flows out of it onto the picture |
 | Fast, exact head changes | One swap out and one back for the whole picture |
-| Heads that reach 300 °C | Hot enough, on paper, to give the full range of shades |
+| Heads that reach 300 °C | Hot enough, on paper, to match the shades measured at a hotter setting in the lab data |
 | Snapmaker's wipe station | The brush heats up and is wiped there, away from your print |
 | Published firmware source | Every file can be tested on the real firmware code first |
 | Wood PLA profiles in Snapmaker Orca | The plate slices with stock settings |
@@ -59,7 +60,7 @@ All of this comes from computer checks, not prints.
 | Does it move where it should? | 16728 strokes, at most 0.011 mm from the plan |
 | Does the brush head push filament? | 0 motor steps |
 | Does the safety check work? | Passes 8 of 8 good files, refuses 34 of 34 broken ones |
-| How long does a picture take? | 26.6 to 90.2 minutes of brushing, depending on size and darkness |
+| How long does a picture take? | 26.6 to 90.2 minutes of brushing at full size and darkness. Quick mode: 6.6 to 23 minutes, smaller and lighter |
 
 `npm run evidence` works these out again on your computer.
 
