@@ -1,0 +1,190 @@
+import { likeGrid, type Grid } from "../core/grid";
+import { addDose } from "../core/render";
+import { CONTACT, rate, type Profile } from "../core/heat";
+import type { Stroke } from "../core/plan";
+import type { WrittenStrokes } from "../core/readback";
+import type { RGB } from "../core/colour";
+
+const STEPS = 512;
+
+/** Draws a wooden plate and the shades burned into it. */
+export class Board {
+  readonly dose: Grid;
+  private image: ImageData;
+  private buffer: HTMLCanvasElement;
+  private grain: Float32Array;
+  private table = new Uint8ClampedArray((STEPS + 1) * 3);
+  private doseTop = 1.05;
+
+  constructor(readonly canvas: HTMLCanvasElement, private mask: Grid, private profile: Profile) {
+    this.dose = likeGrid(mask);
+    this.buffer = document.createElement("canvas");
+    this.buffer.width = mask.w;
+    this.buffer.height = mask.h;
+    this.image = new ImageData(mask.w, mask.h);
+    this.grain = woodGrain(mask);
+    this.setProfile(profile);
+  }
+
+  setProfile(p: Profile): void {
+    this.profile = p;
+    for (let i = 0; i <= STEPS; i++) this.table.set(this.profile.colour(this.profile.shade((i / STEPS) * this.doseTop)) as RGB, i * 3);
+  }
+
+  clear(): void { this.dose.data.fill(0); }
+
+  paint(shades?: { grid: Grid; scale: number }): void {
+    const { w, h, data: m } = this.mask;
+    const px = this.image.data;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const n = j * w + i, o = ((h - 1 - j) * w + i) * 4;
+      if (!m[n]) { px[o + 3] = 0; continue; }
+      let r: number, g: number, b: number;
+      if (shades) {
+        [r, g, b] = this.profile.colour(sampleAt(shades.grid, this.mask.x0 + i * this.mask.cell, this.mask.y0 + j * this.mask.cell) * shades.scale);
+      } else {
+        const t = Math.min(STEPS, Math.round((this.dose.data[n] / this.doseTop) * STEPS)) * 3;
+        r = this.table[t]; g = this.table[t + 1]; b = this.table[t + 2];
+      }
+      const k = this.grain[n];
+      px[o] = r * k; px[o + 1] = g * k; px[o + 2] = b * k; px[o + 3] = 255;
+    }
+    this.show();
+  }
+
+  private show(): void {
+    const { w, h } = this.mask;
+    this.buffer.getContext("2d")!.putImageData(this.image, 0, 0);
+    const c = this.canvas.getContext("2d")!;
+    c.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = "high";
+    const { s, ox, oy } = this.fit();
+    c.drawImage(this.buffer, ox, oy, w * s, h * s);
+  }
+
+  /** Shows how fast the nozzle moves: dark where it is slow. */
+  speeds(s: WrittenStrokes, count: number): void {
+    const { w, h, cell, x0, y0, data: m } = this.mask, px = this.image.data;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = ((h - 1 - j) * w + i) * 4; px[o] = 240; px[o + 1] = 233; px[o + 2] = 222; px[o + 3] = m[j * w + i] ? 255 : 0; }
+    for (let n = 0; n < count; n++) {
+      const [x1, y1, x2, y2, v] = s.data.subarray(n * 5, n * 5 + 5);
+      const [r, g, b] = speedColour(v), steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / cell));
+      for (let k = 0; k <= steps; k++) {
+        const i = Math.round((x1 + ((x2 - x1) * k) / steps - x0) / cell), j = Math.round((y1 + ((y2 - y1) * k) / steps - y0) / cell);
+        for (const q of [j, j + 1]) if (i >= 0 && q >= 0 && i < w && q < h && m[q * w + i]) { const o = ((h - 1 - q) * w + i) * 4; px[o] = r; px[o + 1] = g; px[o + 2] = b; }
+      }
+    }
+    this.show();
+  }
+
+  /** Canvas pixels per cell, and the offset of the plate */
+  private fit() {
+    const s = Math.min(this.canvas.width / this.mask.w, this.canvas.height / this.mask.h);
+    return { s, ox: (this.canvas.width - this.mask.w * s) / 2, oy: (this.canvas.height - this.mask.h * s) / 2 };
+  }
+
+  toBed(px: number, py: number): { x: number; y: number } {
+    const { s, ox, oy } = this.fit();
+    return { x: this.mask.x0 + ((px - ox) / s - 0.5) * this.mask.cell, y: this.mask.y0 + (this.mask.h - 0.5 - (py - oy) / s) * this.mask.cell };
+  }
+
+  toCanvas(x: number, y: number): { px: number; py: number } {
+    const { s, ox, oy } = this.fit();
+    return { px: ox + ((x - this.mask.x0) / this.mask.cell + 0.5) * s, py: oy + (this.mask.h - 0.5 - (y - this.mask.y0) / this.mask.cell) * s };
+  }
+
+  /** The hot nozzle, drawn at its real width */
+  nozzle(x: number, y: number): void {
+    const c = this.canvas.getContext("2d")!;
+    const { px, py } = this.toCanvas(x, y);
+    const r = ((CONTACT / 2) / this.mask.cell) * this.fit().s;
+    const glow = c.createRadialGradient(px, py, r * 0.4, px, py, r * 5);
+    glow.addColorStop(0, "rgba(255,150,40,.85)");
+    glow.addColorStop(0.25, "rgba(255,96,20,.4)");
+    glow.addColorStop(1, "rgba(255,80,10,0)");
+    c.fillStyle = glow;
+    c.beginPath(); c.arc(px, py, r * 5, 0, 7); c.fill();
+    c.fillStyle = "#fff3d6";
+    c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
+  }
+
+  /** Holds the nozzle still for some seconds */
+  hold(x: number, y: number, seconds: number, temp: number): void {
+    const R = CONTACT / 2, g = this.dose, add = (seconds * rate(temp)) / CONTACT;
+    for (let j = Math.max(0, Math.ceil((y - R - g.y0) / g.cell)); j <= Math.min(g.h - 1, (y + R - g.y0) / g.cell); j++)
+      for (let i = Math.max(0, Math.ceil((x - R - g.x0) / g.cell)); i <= Math.min(g.w - 1, (x + R - g.x0) / g.cell); i++)
+        if (Math.hypot(g.x0 + i * g.cell - x, g.y0 + j * g.cell - y) <= R) g.data[j * g.w + i] += add;
+  }
+}
+
+/** Slow is dark, fast is pale, on a log scale from 1 to 40 mm/s. */
+export function speedColour(v: number): RGB {
+  const t = Math.min(1, Math.max(0, Math.log(v) / Math.log(40)));
+  const stops: RGB[] = [[74, 20, 8], [190, 62, 18], [240, 154, 78], [250, 224, 196]];
+  const i = Math.min(2, Math.floor(t * 3)), f = t * 3 - i;
+  return stops[i].map((c, k) => c + (stops[i + 1][k] - c) * f) as RGB;
+}
+
+const sampleAt = (g: Grid, x: number, y: number) => {
+  const i = Math.round((x - g.x0) / g.cell), j = Math.round((y - g.y0) / g.cell);
+  return i < 0 || j < 0 || i >= g.w || j >= g.h ? 0 : g.data[j * g.w + i];
+};
+
+/** Plays the brush moves back in order. Keeps snapshots so the slider can go both ways. */
+export class Playback {
+  private at = 0;
+  private keep = new Map<number, Float32Array>();
+  private ends: Float64Array;
+  readonly seconds: number;
+
+  constructor(private board: Board, private s: WrittenStrokes) {
+    this.ends = new Float64Array(s.count);
+    let t = 0;
+    for (let i = 0; i < s.count; i++) { const [x1, y1, x2, y2, v] = this.row(i); t += Math.hypot(x2 - x1, y2 - y1) / v; this.ends[i] = t; }
+    this.seconds = t;
+    board.clear();
+  }
+  /** Strokes played so far */
+  get done(): number { return this.at; }
+  private row(i: number) { return this.s.data.subarray(i * 5, i * 5 + 5); }
+
+  /** Moves to a point in time, 0 to 1, and returns where the nozzle is. */
+  seek(part: number): { x: number; y: number; speed: number } {
+    const goal = part >= 1 ? this.s.count : this.find(part * this.seconds);
+    if (goal < this.at) {
+      let from = 0;
+      for (const k of this.keep.keys()) if (k <= goal && k > from) from = k;
+      if (from) this.board.dose.data.set(this.keep.get(from)!); else this.board.clear();
+      this.at = from;
+    }
+    const every = Math.ceil(this.s.count / 16);
+    while (this.at < goal) {
+      const stop = Math.min(goal, (Math.floor(this.at / every) + 1) * every);
+      addDose(this.board.dose, this.range(this.at, stop), this.s.temp);
+      this.at = stop;
+      if (stop % every === 0 && !this.keep.has(stop)) this.keep.set(stop, this.board.dose.data.slice());
+    }
+    const r = this.row(Math.max(0, goal - 1));
+    return { x: r[2], y: r[3], speed: r[4] };
+  }
+  private find(t: number): number { let lo = 0, hi = this.s.count; while (lo < hi) { const m = (lo + hi) >> 1; if (this.ends[m] <= t) lo = m + 1; else hi = m; } return lo; }
+  private *range(a: number, b: number): Generator<Stroke> { for (let i = a; i < b; i++) { const [x1, y1, x2, y2, speed] = this.row(i); yield { x1, y1, x2, y2, speed }; } }
+}
+
+/** Soft streaks along the plate, a few percent light and dark. */
+function woodGrain(g: Grid): Float32Array {
+  const out = new Float32Array(g.w * g.h);
+  const rand = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const noise = (x: number, y: number) => {
+    const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+    const r = (p: number, q: number) => rand(p * 57 + q * 131);
+    return (r(i, j) * (1 - a) + r(i + 1, j) * a) * (1 - b) + (r(i, j + 1) * (1 - a) + r(i + 1, j + 1) * a) * b;
+  };
+  for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
+    const x = i * g.cell, y = j * g.cell;
+    const bend = y + 3 * noise(x / 26, y / 18);
+    out[j * g.w + i] = 0.955 + 0.05 * noise(x / 22, bend * 1.5) + 0.03 * noise(x / 7, bend * 4) + 0.018 * (rand(i * 7.3 + j * 91.7) - 0.5);
+  }
+  return out;
+}

@@ -13,7 +13,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 4612.469,
+      "simulatedSeconds": 4612.415,
       "filamentMotorSteps": {
         "head 1": 2624277,
         "head 2": 0,
@@ -23,7 +23,7 @@
       "dockVisits": [
         "810.6 s: head 1",
         "811.8 s: head 4",
-        "4593.0 s: head 4",
+        "4592.9 s: head 4",
         "4594.2 s: head 1",
         "4607.0 s: head 1"
       ],
@@ -33,7 +33,7 @@
         "lengthMm": 7670,
         "largestPathErrorMm": 0.011,
         "meanPathErrorMm": 0.0052,
-        "largestUnvisitedGapMm": 0.183,
+        "largestUnvisitedGapMm": 0.195,
         "secondsInContact": 3775.2,
         "secondsWritten": 3759.7,
         "slowestSpeedMmPerS": 1.49,
@@ -54,7 +54,7 @@
         "the dock catching a head",
         "plastic, colour or damage"
       ],
-      "simulatedSeconds": 4612.469,
+      "simulatedSeconds": 4612.415,
       "filamentMotorSteps": {
         "head 1": 2624277,
         "head 2": 0,
@@ -64,7 +64,7 @@
       "dockVisits": [
         "810.6 s: head 1",
         "811.8 s: head 4",
-        "4593.0 s: head 4",
+        "4592.9 s: head 4",
         "4594.2 s: head 1",
         "4607.0 s: head 1"
       ],
@@ -74,7 +74,7 @@
         "lengthMm": 7670,
         "largestPathErrorMm": 0.011,
         "meanPathErrorMm": 0.0052,
-        "largestUnvisitedGapMm": 0.183,
+        "largestUnvisitedGapMm": 0.195,
         "secondsInContact": 3775.2,
         "secondsWritten": 3759.7,
         "slowestSpeedMmPerS": 1.49,

@@ -195,7 +195,8 @@ function toRuns(s: Float64Array, on: Uint8Array, cols: number, rows: number, x0:
   const runs: Run[] = [];
   let open: Run | undefined;
   let right = true;
-  for (let j = 0; j < rows; j++) {
+  // From the back of the plate to the front, so the picture appears from its top.
+  for (let j = rows - 1; j >= 0; j--) {
     const spans: [number, number][] = [];
     for (let i = 0; i < cols; i++) if (on[j * cols + i]) { let e = i; while (e + 1 < cols && on[j * cols + e + 1]) e++; if (e - i >= 2) spans.push([i, e]); i = e; }
     if (!spans.length) { open = undefined; continue; }

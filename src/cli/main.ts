@@ -2,10 +2,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { PNG } from "pngjs";
-import { strFromU8, unzipSync } from "fflate";
+import { sliceText } from "../core/threemf";
 import { burn, VERSION } from "../core/job";
 import { checkFile } from "../core/safety";
-import { RefusedFile, readSliced } from "../core/gcode";
+import { readSliced } from "../core/gcode";
 import { planTestPlate } from "../core/testplate";
 import { writeBrushed } from "../core/block";
 import { plateStl, SHAPES, type Shape } from "../core/plate";
@@ -30,14 +30,7 @@ const HELP = `heatbrush ${VERSION}  Burn a picture into a wood PLA print with an
 
 Head 4 must be empty and clean. Stay with the printer. Shades are predictions until you print the test plate.`;
 
-const readGcode = (path: string): string => {
-  const bytes = readFileSync(path);
-  if (!/\.3mf$/i.test(path)) return bytes.toString("utf8");
-  const files = unzipSync(bytes, { filter: (f) => /^Metadata\/plate_\d+\.gcode$/.test(f.name) });
-  const names = Object.keys(files);
-  if (names.length !== 1) throw new RefusedFile(names.length ? "This 3MF holds more than one plate. Export one plate at a time." : "This 3MF holds no sliced plate. Slice it first, then export the sliced file.");
-  return strFromU8(files[names[0]]);
-};
+const readGcode = (path: string): string => sliceText(readFileSync(path), path);
 
 function main(): number {
   const { values: v, positionals: [command, ...rest] } = parseArgs({

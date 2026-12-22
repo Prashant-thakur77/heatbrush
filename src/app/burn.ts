@@ -1,0 +1,222 @@
+import { ask } from "./ask";
+import { Board, Playback } from "./board";
+import { $, calm, fileBox, minutes, readPictureFile, save } from "./dom";
+import { profile, samplePlate } from "./state";
+import { sliceText } from "../core/threemf";
+import { plateStl, type Shape } from "../core/plate";
+import type { Picture } from "../core/image";
+import type { BurnResult, PlateInfo } from "./worker";
+
+const PICTURES = import.meta.glob<string>("../../samples/*.jpg", { query: "?url", import: "default", eager: true });
+const THUMBS = import.meta.glob<string>("../../samples/thumbs/*.webp", { query: "?url", import: "default", eager: true });
+const SAMPLES: [string, string][] = [
+  ["pearl", "Girl with a Pearl Earring"], ["dog", "A dog"], ["wave", "The Great Wave"], ["hare", "Young Hare"],
+  ["mona", "Mona Lisa"], ["vangogh", "Van Gogh"], ["lincoln", "Abraham Lincoln"], ["earth", "Earth from space"],
+];
+
+type View = "burned" | "wanted" | "speeds";
+
+const canvas = $<HTMLCanvasElement>("board");
+const seek = $<HTMLInputElement>("seek");
+let picture: Picture | undefined;
+let pictureName = "pearl";
+let plate: PlateInfo | undefined;
+let plateName = "sample plaque";
+let result: BurnResult | undefined;
+let board: Board | undefined;
+let play: Playback | undefined;
+let view: View = "burned";
+let raf = 0;
+let asked = 0;
+let drawing = false;
+let timer = 0;
+
+const num = (id: string) => Number($<HTMLInputElement>(id).value);
+const on = (id: string) => $<HTMLInputElement>(id).checked;
+const say = (text: string, kind: "" | "busy" | "bad" = "") => { const s = $("status"); s.textContent = text; s.className = `status ${kind}`; };
+
+/** Asks for a new plan soon; a burst of slider moves makes one plan. */
+export function replan(wait = 180): void { clearTimeout(timer); timer = window.setTimeout(() => void run(), wait); }
+
+async function run(): Promise<void> {
+  if (!picture || !plate) return;
+  const mine = ++asked;
+  say("Planning the strokes…", "busy");
+  $<HTMLButtonElement>("download").disabled = true;
+  try {
+    const r = await ask("burn", {
+      picture,
+      look: { size: num("size"), cx: num("left"), cy: num("up"), brightness: num("brightness"), contrast: num("contrast"), mode: on("line") ? "line" : "photo", localContrast: on("even"), sharpen: on("sharpen"), invert: on("invert"), fade: on("fade") ? 4 : 0 },
+      brush: { temp: num("temp"), slowest: num("slowest"), pitch: num("pitch") },
+      profile: profile.saved,
+    });
+    if (mine !== asked) return;
+    show(r);
+  } catch (e) {
+    if (mine !== asked) return;
+    stop();
+    result = undefined;
+    drawEmpty();
+    facts();
+    say((e as Error).message, "bad");
+  }
+}
+
+function show(r: BurnResult): void {
+  result = r;
+  board = new Board(canvas, plate!.mask, profile.curve);
+  play = new Playback(board, r.strokes);
+  facts();
+  const ok = r.safety.safe;
+  $<HTMLButtonElement>("download").disabled = !ok;
+  say(ok ? "Ready. The print file passed every safety check." : "This file failed a safety check, so it cannot be downloaded.", ok ? "" : "bad");
+  if (view !== "burned" || calm()) { seek.value = "1000"; draw(); } else animate();
+}
+
+function drawEmpty(): void {
+  if (!plate) return;
+  board = new Board(canvas, plate.mask, profile.curve);
+  play = undefined;
+  board.paint();
+}
+
+function draw(): void {
+  if (!board || !result || !play) return;
+  const part = Number(seek.value) / 1000;
+  $("legend").hidden = view !== "speeds";
+  if (view === "wanted") board.paint({ grid: result.want, scale: result.darkest });
+  else {
+    const at = play.seek(part);
+    if (view === "speeds") board.speeds(result.strokes, play.done); else board.paint();
+    if (part < 1) board.nozzle(at.x, at.y);
+    $("clock").textContent = part < 1 ? `${minutes(part * play.seconds)} of ${minutes(play.seconds)}, moving at ${at.speed.toFixed(1)} mm/s` : `Finished after ${minutes(play.seconds)} of brushing`;
+  }
+  $("timeline").classList.toggle("off", view === "wanted");
+  seek.setAttribute("aria-valuetext", $("clock").textContent ?? "");
+}
+
+function stop(): void { cancelAnimationFrame(raf); raf = 0; $("play").textContent = "Play"; }
+
+function animate(): void {
+  stop();
+  const LENGTH = 9000;
+  if (Number(seek.value) >= 1000) seek.value = "0";
+  const from = performance.now() - (Number(seek.value) / 1000) * LENGTH;
+  $("play").textContent = "Pause";
+  const step = (now: number) => {
+    const part = Math.min(1, (now - from) / LENGTH);
+    seek.value = String(Math.round(part * 1000));
+    draw();
+    if (part < 1) raf = requestAnimationFrame(step); else stop();
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function facts(): void {
+  const p = plate, r = result;
+  $("plate-name").textContent = p ? `${plateName}: ${Math.round(p.width)} × ${Math.round(p.height)} mm top face, ${p.topZ} mm high, head ${p.tool + 1}, ${p.filament}` : "No sliced file yet";
+  $("warnings").replaceChildren(...(p?.warnings ?? []).map((w) => Object.assign(document.createElement("li"), { textContent: w })));
+  $("fact-time").textContent = r ? minutes(r.safety.brushSeconds) : "–";
+  $("fact-path").textContent = r ? `${(r.contactMm / 1000).toFixed(1)} m` : "–";
+  $("fact-temp").textContent = r ? `${r.strokes.temp} °C` : "–";
+  const list = $("checks");
+  list.replaceChildren(...(r?.safety.findings ?? []).map((f) => {
+    const li = document.createElement("li");
+    li.className = f.ok ? "ok" : "bad";
+    li.textContent = f.ok ? f.rule : `${f.rule}: ${f.detail}${f.line ? ` (line ${f.line})` : ""}`;
+    return li;
+  }));
+  $("check-title").textContent = r ? `${r.safety.findings.filter((f) => f.ok).length} of ${r.safety.findings.length} safety checks passed` : "Safety checks";
+  $("source").textContent = profile.saved ? `Shades come from your own test plate, “${profile.saved.name}”.` : "Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.";
+  $("forget").hidden = !profile.saved;
+}
+
+export function setPicture(p: Picture, name: string, mode: "photo" | "line" | "drawing"): void {
+  picture = p;
+  pictureName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "picture";
+  $<HTMLInputElement>(mode === "line" ? "line" : "photo").checked = true;
+  // A drawing already has the shades it wants, so nothing is evened out or sharpened.
+  if (mode === "drawing") {
+    const size = $<HTMLInputElement>("size");
+    size.value = size.max;
+    label(size);
+    $<HTMLInputElement>("even").checked = $<HTMLInputElement>("sharpen").checked = false;
+  } else if (drawing) $<HTMLInputElement>("even").checked = $<HTMLInputElement>("sharpen").checked = true;
+  drawing = mode === "drawing";
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#samples button")) b.setAttribute("aria-pressed", String(b.dataset.name === name));
+  replan(0);
+}
+
+async function takePicture(b: Blob, name: string): Promise<void> {
+  try { setPicture(await readPictureFile(b), name, "photo"); } catch (e) { say((e as Error).message, "bad"); }
+}
+
+async function takePlate(load: () => Promise<PlateInfo>, name: string): Promise<void> {
+  say("Reading the sliced file…", "busy");
+  try {
+    plate = await load();
+    plateName = name;
+    const size = $<HTMLInputElement>("size");
+    size.max = String(Math.max(20, Math.floor(Math.max(plate.width, plate.height))));
+    size.value = String(Math.min(60, Math.round(Math.min(plate.width, plate.height) - 8)));
+    label(size);
+    replan(0);
+  } catch (e) { say((e as Error).message, "bad"); }
+}
+
+/** Draws a name or a short line of text as a picture. */
+function textPicture(text: string): Picture {
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true })!;
+  const font = getComputedStyle($("words")).getPropertyValue("--burn-font") || "Georgia, serif";
+  g.font = `600 200px ${font}`;
+  const w = g.measureText(text).width;
+  c.width = Math.ceil(w + 60);
+  c.height = 300;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#000"; g.font = `600 200px ${font}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(text, c.width / 2, 150);
+  return g.getImageData(0, 0, c.width, c.height);
+}
+
+function label(input: HTMLInputElement): void {
+  const o = document.querySelector<HTMLOutputElement>(`output[for="${input.id}"]`);
+  if (o) o.textContent = `${input.value}${input.dataset.unit ?? ""}`;
+}
+
+export function startBurn(): void {
+  for (const [key, title] of SAMPLES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.name = title; b.title = title;
+    b.innerHTML = `<img src="${THUMBS[`../../samples/thumbs/${key}.webp`]}" alt="${title}" width="72" height="72">`;
+    b.addEventListener("click", async () => {
+      try { await takePicture(await (await fetch(PICTURES[`../../samples/${key}.jpg`])).blob(), title); } catch { say("The sample could not be loaded. Check your connection and try again.", "bad"); }
+    });
+    $("samples").append(b);
+  }
+  fileBox($("picture-box"), $<HTMLInputElement>("picture-file"), (f) => void takePicture(f, f.name.replace(/\.\w+$/, "")));
+  $("words-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = $<HTMLInputElement>("words").value.trim();
+    if (t) setPicture(textPicture(t), t, "line");
+  });
+  fileBox($("plate-box"), $<HTMLInputElement>("plate-file"), (f) => void takePlate(async () => ask("sliced", { text: sliceText(new Uint8Array(await f.arrayBuffer()), f.name) }), f.name));
+  $("plate-sample").addEventListener("click", () => void takePlate(samplePlate, "Sample plaque"));
+  $("stl").addEventListener("click", () => {
+    const shape = $<HTMLSelectElement>("shape").value as Shape, size = num("plate-size");
+    save(plateStl(shape, size), `heatbrush-${shape}-${size}.stl`, "model/stl");
+  });
+  for (const i of document.querySelectorAll<HTMLInputElement>("#burn input[type=range]:not(#seek), #burn .plan-input")) {
+    label(i);
+    i.addEventListener("input", () => { label(i); if (i.id !== "plate-size") replan(); });
+  }
+  seek.addEventListener("input", () => { stop(); draw(); });
+  $("play").addEventListener("click", () => (raf ? stop() : animate()));
+  for (const r of document.querySelectorAll<HTMLInputElement>("input[name=view]")) r.addEventListener("change", () => { view = r.value as View; stop(); if (view !== "burned") seek.value = "1000"; draw(); });
+  $("download").addEventListener("click", () => { if (result?.safety.safe) save(result.output, `${pictureName}-heatbrush.gcode`); });
+  $("forget").addEventListener("click", () => profile.set());
+  profile.watch(() => { facts(); replan(0); });
+  void (async () => {
+    await takePlate(samplePlate, "Sample plaque");
+    document.querySelector<HTMLButtonElement>("#samples button")!.click();
+  })();
+}

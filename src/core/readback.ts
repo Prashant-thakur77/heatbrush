@@ -1,0 +1,27 @@
+import { BLOCK_END, BLOCK_START } from "./u1";
+import { words } from "./gcode";
+
+/** Brush moves as written in a finished file: x1, y1, x2, y2, speed for each. */
+export interface WrittenStrokes { data: Float32Array; count: number; temp: number; topZ: number; seconds: number }
+
+export function strokesFromFile(text: string): WrittenStrokes {
+  const a = text.indexOf(BLOCK_START), z = text.indexOf(BLOCK_END);
+  if (a < 0 || z < a) throw new Error("This file has no brush step.");
+  const lines = text.slice(a, z).split("\n");
+  const from = lines.indexOf("; brushing"), to = lines.indexOf("; brushing done");
+  let temp = 0;
+  for (const l of lines) { const m = /^M109 S(\d+(?:\.\d+)?) T3 A0/.exec(l); if (m) temp = Number(m[1]); }
+  let topZ = Infinity;
+  for (let i = from; i < to; i++) { const m = / Z([\d.]+)/.exec(lines[i]); if (m) topZ = Math.min(topZ, Number(m[1])); }
+  const out: number[] = [];
+  let x = 0, y = 0, h = Infinity, feed = 0, seconds = 0;
+  for (let i = from + 1; i < to; i++) {
+    if (!lines[i].startsWith("G1")) continue;
+    const w = words(lines[i]);
+    const nx = w.X ?? x, ny = w.Y ?? y, nh = w.Z ?? h;
+    feed = w.F ?? feed;
+    if (h === topZ && nh === topZ) { out.push(x, y, nx, ny, feed / 60); seconds += Math.hypot(nx - x, ny - y) / (feed / 60); }
+    x = nx; y = ny; h = nh;
+  }
+  return { data: Float32Array.from(out), count: out.length / 5, temp, topZ, seconds };
+}
