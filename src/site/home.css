@@ -76,3 +76,8 @@
 @media (max-height: 700px) and (min-width: 901px) { .hint { bottom: 12px; } }
 @media (max-width: 900px) and (max-height: 700px) { .hint { top: 60px; padding: 5px 12px 5px 9px; font-size: 14px; } .hint::before { width: 12px; height: 12px; } }
 @media (max-width: 900px) and (max-height: 720px) { .track { top: 45%; bottom: 148px; } .walk-num span { min-height: 0; font-size: 15px; } }
+/* The last chapter has a full bench behind it, so its words get a ground of their own. */
+@media (min-width: 901px) { .worlds #you .say { justify-self: start; align-self: start; width: min(100%, 610px); margin: -26px 0 0 -30px; padding: 26px 30px 30px; border-radius: 22px; background: #2c0c36d9; } }
+.heat-scale b::after { content: "nozzle"; display: block; font: 500 13px/1 var(--text); font-stretch: 100%; text-align: right; margin-top: 4px; }
+/* A link to a chapter lands where its text is already open: a little further in when the one before it scrolls past in front. */
+.ch { scroll-margin-top: -90px; } .ch.free + .ch:not(.free) { scroll-margin-top: calc(-90px - 22svh); }

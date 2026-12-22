@@ -42,7 +42,7 @@ const bars = "<i></i><i></i><i></i><i></i>";
 export const header = (here: string) => `<a class="skip" href="#main">Skip to the page</a><i class="nib" aria-hidden="true"></i>
 <header class="top"><a class="brand" href="./" aria-label="HeatBrush, home">${mark}${word}</a>
 <nav aria-label="Pages">${PAGES.slice(1).map((p) => link(here, p.file, p.name)).join("")}</nav>
-<button type="button" class="sound" aria-pressed="false" aria-label="Sound" title="Sound">${bars}</button>
+<button type="button" class="sound named" aria-pressed="false" aria-label="Sound" title="Turn the sound on or off">${bars}<span>Sound</span></button>
 ${link(here, "burn", "Burn a picture", "btn small")}
 <button type="button" class="menu-open" aria-haspopup="dialog" aria-label="Open the menu"><i></i><i></i><i></i></button></header>
 <dialog class="menu" aria-label="Menu"><div class="menu-top"><a class="brand" href="./" aria-label="HeatBrush, home">${mark}${word}</a><button type="button" class="sound" aria-pressed="false" aria-label="Sound" title="Sound">${bars}</button><button type="button" class="menu-shut btn ghost small">Close</button></div>

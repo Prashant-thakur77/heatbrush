@@ -329,7 +329,7 @@ function rooms(): void {
   ruler.classList.toggle("pale", chapters[now].el.classList.contains("on-deep")); ruler.classList.toggle("gone", gone); document.body.classList.toggle("ending", ending);
 }
 // Tab into a chapter and the page goes there.
-for (const c of chapters) if (c.pin) c.pin.addEventListener("focusin", (e) => { if (!c.el.classList.contains("on") && (e.target as HTMLElement).matches(":focus-visible")) scrollTo({ top: c.el.offsetTop + 2, behavior: "instant" }); });
+for (const c of chapters) if (c.pin) c.pin.addEventListener("focusin", (e) => { if (!c.el.classList.contains("on") && (e.target as HTMLElement).matches(":focus-visible")) scrollTo({ top: c.el.offsetTop + (chapters[chapters.indexOf(c) - 1]?.pin === null ? innerHeight * 0.22 : 2), behavior: "instant" }); });
 
 /** Every pose is approached softly. A long jump, such as a link to another chapter, starts from the new place. */
 let still: Pose | undefined, unsettled = false;

@@ -87,6 +87,9 @@ for (const [name, fixture, paint] of [["shine-test", "pla-test-plate", "Orange"]
   const text = readFileSync(`samples/ready/${name}.gcode`, "utf8"), c = centre(mask), high = Math.round((wide * c.height) / c.width);
   if (!paint) { draw(`ready-${name}`, burned(shadesFrom(each(strokesFromFile(text)), mask, 300, P)), wide, high); continue; }
   const px = new Uint8ClampedArray(mask.w * mask.h * 4); const two = name === "shine-two" ? bothOf(text) : undefined;
-  paintGloss(px, mask, two ? two[0] : coverOf(text), FILAMENTS[paint], two ? { x: 0.47, y: 0.95 } : { x: 0.42, y: 0.6 }, 0, mask.h - 1, two?.[1]);
+  const cover = two ? two[0] : coverOf(text), light = two ? { x: 0.47, y: 0.95 } : { x: 0.42, y: 0.6 };
+  paintGloss(px, mask, cover, FILAMENTS[paint], light, 0, mask.h - 1, two?.[1]);
+  // Six small tags: each column is held in the light in turn, so no shape stays in the dark.
+  if (name === "shine-tags") for (const [x, a, b] of [[0.27, 0, 0.5], [0.73, 0.5, 1]] as const) { const lit = new Uint8ClampedArray(px.length); paintGloss(lit, mask, cover, FILAMENTS[paint], { x, y: 0.55 }, 0, mask.h - 1); for (let j = 0; j < mask.h; j++) { const from = (j * mask.w + Math.round(a * mask.w)) * 4, to = (j * mask.w + Math.round(b * mask.w)) * 4; px.set(lit.subarray(from, to), from); } }
   draw(`ready-${name}`, (x, y) => { const o = ((mask.h - 1 - Math.round((y - mask.y0) / mask.cell)) * mask.w + Math.round((x - mask.x0) / mask.cell)) * 4; return [px[o], px[o + 1], px[o + 2]]; }, wide, high);
 }
