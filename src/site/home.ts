@@ -94,7 +94,7 @@ const hero = (() => {
       return true;
     },
     head: () => ({ i: 3, h: spot, reach: 1, dock: 1 }),
-    take: () => { mine = true; arrive = 1; win("hand"); $("again").hidden = false; return board("hero"); },
+    take: () => { mine = true; arrive = 1; $("again").hidden = false; return board("hero"); },
     again: () => { mine = false; t = calm() ? 1 : 0; drew = -1; $("again").hidden = true; },
     mine: () => mine, spot: (h) => { spot = h; },
   };
@@ -176,7 +176,9 @@ const closeUp = (() => {
     frame: (_, __, k) => {
       p = calm() ? 0.5 : k; if (!stage || stage instanceof FlatStage) { document.getElementById("calls")!.classList.add("plain"); return false; }
       const n = Math.min(3, Math.floor(p * 4.2)); if (n !== said) { said = n; calls.forEach((c, i) => c.classList.toggle("lit", i === n)); }
-      calls.forEach((c, i) => { const q = (stage as Stage).toScreen(...SPOTS[i]); c.style.setProperty("--px", `${q.x.toFixed(1)}px`); c.style.setProperty("--py", `${q.y.toFixed(1)}px`); });
+      // The words stand in even rows. A line runs from each part of the head to its words.
+      const X = innerWidth * 0.76, Y0 = Math.max(118, innerHeight * 0.17), step = (innerHeight * 0.8 - Y0) / 3;
+      calls.forEach((c, i) => { const q = (stage as Stage).toScreen(...SPOTS[i]), dx = X - q.x, dy = Y0 + step * i - q.y; for (const [k, v] of [["--px", q.x], ["--py", q.y], ["--lx", dx], ["--ly", dy], ["--len", Math.hypot(dx, dy) - 30]] as const) c.style.setProperty(k, `${v.toFixed(1)}px`); c.style.setProperty("--ang", `${Math.atan2(dy, dx).toFixed(4)}rad`); });
       return false;
     },
     head: () => ({ i: 3, h: { x: 0, y: 0, up: 0, hot: 0.35 + 0.65 * smooth(p * 3 - 1.4) }, reach: 1, dock: 0 }),
@@ -254,7 +256,7 @@ const you = (() => {
       if (!result.safety.safe) throw new Error("This one failed a safety check. Try another name.");
       const s = result.strokes, data = s.data.map((v, i) => (i % 5 === 4 ? v : i % 5 % 2 ? v - plate!.y : v - plate!.x));
       play = new Playback(board("you"), { ...s, data }); t = 0; label = name; win("head");
-      say(`${Math.round(result.safety.brushSeconds / 60)} minutes of brushing on a real printer. All ${result.safety.findings.length} safety checks passed.`);
+      say(`About ${Math.round(result.safety.brushSeconds / 60)} minutes of brushing, by our estimate. All ${result.safety.findings.length} safety checks passed.`);
       $("name-done").hidden = false; $<HTMLAnchorElement>("name-open").href = `./burn?name=${encodeURIComponent(name)}`;
     } catch (err) { say((err as Error).message); }
   });
@@ -267,7 +269,7 @@ const you = (() => {
       if (!dirty) return false; dirty = false; board("you").paint(); return true;
     },
     head: () => ({ i: 3, h: spot, reach: 1, dock: 1 }),
-    take: () => { win("hand"); if (t < 1) { t = 1; play = undefined; } return board("you"); },
+    take: () => { if (t < 1) { t = 1; play = undefined; } return board("you"); },
     spot: (h: Head) => { spot = h; }, touch: () => { dirty = true; },
   } satisfies Act & Record<string, unknown>;
 })();
@@ -358,17 +360,21 @@ function pads(on: Act | undefined): void {
 }
 const airOf = (x: Act) => WORLDS[Object.keys(ACTS).find((k) => ACTS[k] === x)!];
 let sizeKey = ""; const born = performance.now(), arriving = () => performance.now() - born < 6000;
+let dragged = 0;
 const drawer = () => (current === you ? you : hero);
-pad.addEventListener("pointerdown", (e) => { const q = stage?.under(e.clientX, e.clientY); if (!q) return; pad.setPointerCapture(e.pointerId); at = wasAt = q; lastAt = performance.now(); $("hint").hidden = true; drawer().take(); requestAnimationFrame(burnHere); });
+pad.addEventListener("pointerdown", (e) => { const q = stage?.under(e.clientX, e.clientY); if (!q) return; pad.setPointerCapture(e.pointerId); at = wasAt = q; lastAt = performance.now(); dragged = 0; $("hint").hidden = true; drawer().take(); requestAnimationFrame(burnHere); });
 pad.addEventListener("pointermove", (e) => { if (at) at = stage?.under(e.clientX, e.clientY) ?? at; });
-for (const n of ["pointerup", "pointercancel"]) pad.addEventListener(n, () => { if (at) { hiss(0); drawer().spot({ ...at, up: 14, hot: 0.6 }); at = undefined; sig = ""; } });
-/** Ten seconds on the printer for each second here. */
+for (const n of ["pointerup", "pointercancel"]) pad.addEventListener(n, () => { if (at) { if (dragged > 25) win("hand"); hiss(0); drawer().spot({ ...(wasAt ?? at), up: 14, hot: 0.6 }); at = undefined; sig = ""; } });
+/** Forty seconds on the printer for each second here, in three rows side by side, so a quick drag already leaves a clear mark. */
 function burnHere(now: number): void {
   if (!at || !wasAt || !stage) return;
-  const dt = Math.min(0.1, (now - lastAt) / 1000) * 10, b = drawer().take(), n = Math.max(1, Math.ceil(Math.hypot(at.x - wasAt.x, at.y - wasAt.y) / 0.15)); lastAt = now;
-  hiss(1, Math.min(1, Math.hypot(at.x - wasAt.x, at.y - wasAt.y) / dt / 20));
-  for (let i = 1; i <= n; i++) b.hold(mix(wasAt.x, at.x, i / n), mix(wasAt.y, at.y, i / n), dt / n, 300);
-  wasAt = at; b.paint(); stage.texture.needsUpdate = true; drawer().spot({ ...at, up: 0, hot: 1 }); sig = "";
+  // The head follows the pointer a little late, so the line has no gaps between two pointer events.
+  const real = Math.min(0.1, (now - lastAt) / 1000), k = 1 - Math.exp(-real * 16), to = { x: mix(wasAt.x, at.x, k), y: mix(wasAt.y, at.y, k) };
+  const dt = real * 40, b = drawer().take(), dx = to.x - wasAt.x, dy = to.y - wasAt.y, far = Math.hypot(dx, dy), n = Math.max(1, Math.ceil(far / 0.15)), nx = far > 0.01 ? -dy / far : 0, ny = far > 0.01 ? dx / far : 1; lastAt = now;
+  dragged += far;
+  hiss(1, Math.min(1, far / dt / 20));
+  for (const row of [-0.8, 0, 0.8]) for (let i = 1; i <= n; i++) b.hold(mix(wasAt.x, to.x, i / n) + nx * row, mix(wasAt.y, to.y, i / n) + ny * row, dt / n, 300);
+  wasAt = to; b.paint(); stage.texture.needsUpdate = true; drawer().spot({ ...to, up: 0, hot: 1 }); sig = "";
   requestAnimationFrame(burnHere);
 }
 $("again").addEventListener("click", () => { hero.again(); $("hint").hidden = false; sig = ""; });

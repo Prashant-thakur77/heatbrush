@@ -17,7 +17,7 @@ const refused = () => `<div class="tries" id="tries" hidden><div class="judge"><
 const rules = () => `<ul class="rules">${Object.values(RULES).map((r) => `<li>${r}</li>`).join("")}</ul>`;
 const shades = () => `<ul class="predicted">${Object.entries(saved<{ predictedDeltaE: Record<string, number> }>("model").predictedDeltaE).map(([v, d]) => `<li><i data-shade="${d}"></i><b>${d}</b><span>${v}</span></li>`).join("")}</ul>`;
 const page = (file: string) => PAGES.find((p) => p.file === file)!;
-const next = (file: string) => `<nav class="next" aria-label="Next page" style="--paint:var(${page(file).paint});--on:var(${page(file).on})"><a href="./${file}"><canvas data-art="${NEXT[file][0]}" data-rows="44" aria-hidden="true"></canvas><span class="display">${NEXT[file][1]}</span></a></nav>`;
+const next = (file: string) => `<nav class="next" aria-label="Next page" style="--paint:var(${page(file).paint.replace("--fire", "--pink")});--on:var(${page(file).on})"><a href="./${file}"><canvas data-art="${NEXT[file][0]}" data-rows="44" aria-hidden="true"></canvas><span class="display">${NEXT[file][1]}</span></a></nav>`;
 
 export const blocks = (html: string): string => html
   .replace("<!--pictures-->", pictures).replace("<!--refused-->", refused).replace("<!--rules-->", rules).replace("<!--shades-->", shades)

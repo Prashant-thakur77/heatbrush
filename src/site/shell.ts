@@ -48,7 +48,7 @@ ${link(here, "burn", "Burn a picture", "btn small")}
 <nav aria-label="All pages">${PAGES.map((p) => `<a href="./${p.file}" style="--paint:var(${p.paint});--on:var(${p.on})"${here === p.file ? ' aria-current="page"' : ""}><span>${p.name}</span></a>`).join("")}</nav></dialog>`;
 
 export const footer = (here: string) => `<footer class="foot on-paint on-fire">
-<div class="foot-top"><p class="foot-line">Three heads print. The fourth one draws.</p>
+<div class="foot-top"><p class="foot-line"><span>Three heads print. </span><span>The fourth one draws.</span></p>
 <form class="words" id="board-form"><label for="board-word">Give it something to draw. Then move over the wood: where you linger, it burns.</label><div><input id="board-word" type="text" maxlength="12" autocomplete="off" placeholder="Your word"><button type="submit" class="btn">Draw it</button></div></form></div>
 <div class="foot-rows"><canvas aria-hidden="true"></canvas></div>
 <div class="foot-low"><div class="tray"><canvas class="yard" id="yard" aria-hidden="true"></canvas>

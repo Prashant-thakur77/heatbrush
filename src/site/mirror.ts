@@ -65,7 +65,7 @@ export function startMirror(): void {
   }
   function buttons(): void {
     acts.replaceChildren(...(mode === "live" ? [button("Hold still", true, freeze), button("Turn it off", false, () => { off(); mode = "face"; was = ""; buttons(); say.textContent = "The camera is off."; wake(); })]
-      : mode === "still" ? [button("Burn it for real", true, () => { if (still) hand(still, "Me", "photo"); }), button("Save the picture", false, keep), button("Again", false, () => void start())]
+      : mode === "still" ? [button("Make a print file", true, () => { if (still) hand(still, "Me", "photo"); }), button("Save the picture", false, keep), button("Again", false, () => void start())]
       : [button("Turn on the mirror", true, () => void start()), button("Use a photo", false, () => pick.click())]));
   }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { if (c.width < 10 || c.width === 300) fit(c); wake(); } else if (mode === "live") { off(); mode = "face"; was = ""; buttons(); say.textContent = "The camera turned off when you scrolled away."; } }, { threshold: 0.05 }).observe(c);

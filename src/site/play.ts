@@ -8,7 +8,7 @@ import { CONTACT, publishedProfile, rate } from "../core/heat";
 import { win } from "./coins";
 import { hand } from "./hand-over";
 import { startMirror } from "./mirror";
-import { artTone, drawnTone, fit, type Tone } from "./rows";
+import { artTone, drawnTone, fit, run, type Tone } from "./rows";
 import { clack, found, hiss } from "./sound";
 
 const rgb = (s: number, k = 1) => `rgb(${publishedProfile.colour(s).map((v) => Math.round(Math.max(0, Math.min(255, v * k)))).join()})`;
@@ -34,6 +34,18 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
     if (hot && at !== undefined) { const x = (at / MM) * W, y = (top + gap + H) / 2, r = H * 0.5, f = g.createRadialGradient(x, y, 2, x, y, r); f.addColorStop(0, "#fff4cf"); f.addColorStop(0.1, "#ffb14a"); f.addColorStop(0.35, "#ff5a1e88"); f.addColorStop(1, "#ff3a0a00"); g.fillStyle = f; g.fillRect(x - r, 0, r * 2, H); }
     g.restore();
   }
+  /** The end: all five shades beside what you burned. */
+  let tries: { want: number; got: Float32Array; points: number }[] = [];
+  function finish(part = 1): void {
+    const W = c.width, H = c.height, gap = W * 0.014, w = (W - gap * 4) / 5; g.clearRect(0, 0, W, H);
+    tries.forEach((t, k) => {
+      const in_ = Math.max(0, Math.min(1, part * 5 - k)); if (!in_) return; const x = k * (w + gap), mid = H * 0.42;
+      g.save(); g.beginPath(); g.roundRect(x, H * (1 - in_) * 0.2, w, H, H * 0.07); g.clip(); g.globalAlpha = in_;
+      for (let i = 0; i < N; i += 3) { g.fillStyle = rgb(t.want, grain[i]); g.fillRect(x + (i / N) * w, 0, (w / N) * 3 + 1, mid); g.fillStyle = rgb(publishedProfile.shade(t.got[i]), grain[i]); g.fillRect(x + (i / N) * w, mid, (w / N) * 3 + 1, H); }
+      g.fillStyle = "#1e1238"; g.fillRect(x, H * 0.72, w, H); g.fillStyle = "#fff4e4"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `880 ${Math.min(H * 0.22, w * 0.4)}px Archivo`; g.fillText(String(t.points), x + w / 2, H * 0.865); g.restore();
+    });
+  }
+  const over = () => round >= ROUNDS && tries.length === ROUNDS;
   function start(): void { got = new Float32Array(N); target = shown(); far = 0; $("shade-round").textContent = `Round ${round + 1} of ${ROUNDS}`; draw(); }
   function heat(from: number, to: number, seconds: number): void {
     // Every spot under the tip gathers heat for as long as the tip is over it.
@@ -45,10 +57,10 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
     busy = true; hiss(0);
     const a = Math.round(N * 0.08), b = Math.round(N * 0.92); let off = 0, lean = 0;
     for (let i = a; i < b; i++) { const d = publishedProfile.shade(got[i]) - target; off += Math.abs(d); lean += d; } off /= b - a; lean /= b - a;
-    const points = Math.round(100 * Math.exp(-((off / 0.28) ** 1.2))); marks.push(points); sum += points; total.textContent = String(Math.round(sum / marks.length)); clack(0.7);
+    const points = Math.round(100 * Math.exp(-((off / 0.28) ** 1.2))); marks.push(points); tries.push({ want: target, got: got.slice(), points }); sum += points; total.textContent = String(Math.round(sum / marks.length)); clack(0.7);
     say.textContent = `${points} out of 100. ${points > 88 ? "That is the shade." : lean > 0.04 ? "Too dark. Move faster." : lean < -0.04 ? "Too light. Move slower." : "Right on average, but uneven."}`;
     if (++round < ROUNDS) setTimeout(() => { busy = false; start(); }, 1500);
-    else setTimeout(() => { const s = Math.round(sum / ROUNDS); $("shade-round").textContent = "Final score"; say.textContent = s >= 75 ? `${s} out of 100. You have an eye for browns.` : `${s} out of 100. The planner has it easier: it can do the sums first.`; $("shade-end").hidden = false; if (s >= 75) { win("moth"); found(); } }, 1200);
+    else setTimeout(() => { const s = Math.round(sum / ROUNDS); $("shade-round").textContent = "Final score"; say.textContent = s >= 75 ? `${s} out of 100. You have an eye for browns.` : `${s} out of 100. The planner has it easier: it can do the sums first.`; $("shade-end").hidden = false; document.querySelector<HTMLElement>(".by-key")!.hidden = true; run(900, finish); if (s >= 75) { win("moth"); found(); } }, 1200);
   }
   const mm = (e: PointerEvent) => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(MM, ((e.clientX - r.left) / r.width) * MM)); };
   // The tip follows the hand a moment late, along the evened-out path, so a steady drag gives a steady stroke.
@@ -72,9 +84,9 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
     if (calm()) { got.fill(d); draw(); mark(); return; }
     const from = performance.now(), ms = Math.min(2600, Math.max(350, (MM / pace / FASTER) * 1000)); const go = (now: number) => { const t = Math.min(1, (now - from) / ms); got.fill(d, 0, Math.round(t * N)); at = t * MM; draw(1); if (t < 1) requestAnimationFrame(go); else { at = undefined; draw(); mark(); } }; requestAnimationFrame(go);
   });
-  $("shade-again").addEventListener("click", () => { round = sum = 0; marks = []; busy = false; total.textContent = "0"; $("shade-end").hidden = true; say.textContent = "A new set of shades."; deal(); start(); });
+  $("shade-again").addEventListener("click", () => { round = sum = 0; marks = []; busy = false; total.textContent = "0"; $("shade-end").hidden = true; document.querySelector<HTMLElement>(".by-key")!.hidden = false; tries = []; say.textContent = "A new set of shades."; deal(); start(); });
   $("shade-share").addEventListener("click", async (e) => { const text = `I matched burned wood shades by hand: ${total.textContent} out of 100. ${location.origin}/play`; try { await navigator.clipboard.writeText(text); (e.target as HTMLElement).textContent = "Copied"; } catch { say.textContent = text; } });
-  const size = () => { fit(c); draw(); }; deal(); target = shown(); size(); start(); addEventListener("resize", size);
+  const size = () => { fit(c); if (over()) finish(); else draw(); }; deal(); target = shown(); size(); start(); addEventListener("resize", size);
 }
 
 // ---------- stamps ----------

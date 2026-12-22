@@ -44,7 +44,7 @@ await step("wanted and speed views", async () => {
   await page.getByText("Speed", { exact: true }).click(); await page.screenshot({ path: "out/app/speed.png" });
   await page.getByText("Wanted", { exact: true }).click(); await page.screenshot({ path: "out/app/wanted.png" }); await page.getByText("Burned", { exact: true }).click();
 });
-await step("a typed name", async () => { await page.fill("#words", "Maya"); await page.click("#words-form button"); await page.waitForTimeout(300); await ready(page); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/name.png" }); });
+await step("a typed name", async () => { await page.fill("#words", "Maya"); await page.click("#words-form button"); await page.waitForTimeout(300); await ready(page); expect(!(await page.locator("#oval").isChecked()), "the oval cuts the ends off a name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/name.png" }); });
 await step("your own picture", async () => { await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(300); await ready(page); });
 await step("a broken picture is refused with a reason", async () => { await page.setInputFiles("#picture-file", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("nope") }); await page.getByText("could not be opened").waitFor(); });
 }
@@ -73,7 +73,7 @@ await step("test plate: file, practice photo, saved shades", async () => {
   await page.locator("#tabs").getByRole("link", { name: "Test plate" }).click();
   const [d] = await Promise.all([page.waitForEvent("download"), page.click("#test-sample")]);
   expect(checkFile(readFileSync((await d.path())!, "utf8"), readFileSync("tests/fixtures/test-plate.gcode", "utf8")).safe, "unsafe");
-  await page.click("#photo-sample"); await page.getByText("real shades").waitFor(); await page.screenshot({ path: "out/app/test.png", fullPage: true });
+  await page.click("#photo-sample"); await page.getByText("step down clearly").waitFor(); await page.screenshot({ path: "out/app/test.png", fullPage: true });
   await page.locator(".pin").first().focus(); await page.keyboard.press("ArrowRight");
   await page.fill("#profile-name", "Oak"); await page.click("#use-profile");
   await page.locator("#tabs").getByRole("link", { name: "From a picture" }).click(); await ready(page); expect((await text(page, "#source")).includes("Oak"), "profile not used"); await page.click("#forget");
@@ -98,7 +98,7 @@ await step("shade game: five rounds and a score", async () => {
 });
 await step("mirror: camera on, held still, off again", async () => {
   await page.getByRole("button", { name: "Turn on the mirror" }).click(); await page.getByRole("button", { name: "Hold still" }).waitFor(); await page.waitForTimeout(400);
-  await page.getByRole("button", { name: "Hold still" }).click(); await page.getByRole("button", { name: "Burn it for real" }).waitFor(); await page.locator("#mirror-say", { hasText: "Done." }).waitFor();
+  await page.getByRole("button", { name: "Hold still" }).click(); await page.locator("#mirror").getByRole("button", { name: "Make a print file" }).waitFor(); await page.locator("#mirror-say", { hasText: "Done." }).waitFor();
 });
 await step("stamps become a print file the checker accepts", async () => {
   await page.locator("#inks button").nth(1).click(); await page.locator("#stamp-plate").focus();

@@ -29,7 +29,8 @@ if (at("layers")) void import("./how").then((m) => m.start());
 const side = [...document.querySelectorAll<HTMLAnchorElement>(".side a")];
 if (side.length) {
   const parts = side.map((a) => document.querySelector<HTMLElement>(a.hash)!);
-  const mark = () => { let n = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * 0.4) n = i; }); side.forEach((a, i) => { if (i === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); };
+  let here = -1;
+  const mark = () => { let n = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * 0.4) n = i; }); side.forEach((a, i) => { if (i === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); if (n !== here) { here = n; const a = side[n], box = a.parentElement!; box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" }); } };
   addEventListener("scroll", mark, { passive: true }); mark();
 }
 const ticks = [...document.querySelectorAll<HTMLInputElement>(".todo input")];
@@ -66,6 +67,8 @@ const STEPS: Record<string, (g: CanvasRenderingContext2D) => void> = {
   slice: (g) => { for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#888" : "#000"; g.beginPath(); g.roundRect(16 + i * 5, 74 - i * 17, 68 - i * 10, 12, 6); g.fill(); } },
   save: shape("M28 14h28l18 18v54h-46zM51 38v28M39 55l12 12l12-12"),
   face: (g) => { g.fillStyle = "#000"; g.beginPath(); g.ellipse(50, 38, 17, 21, 0, 0, 7); g.fill(); g.fillStyle = "#777"; g.beginPath(); g.ellipse(50, 92, 36, 27, 0, 0, 7); g.fill(); },
+  photo: (g) => { shape("M14 34h18l8-12h20l8 12h18v46H14z")(g); g.beginPath(); g.arc(50, 56, 12, 0, 7); g.stroke(); },
+  send: shape("M14 50L86 18L62 84L48 58zM48 58L86 18"),
   add: shape("M50 20v60M20 50h60"),
   print: (g) => { g.fillStyle = "#000"; g.beginPath(); g.roundRect(32, 12, 36, 34, 6); g.fill(); g.fillStyle = "#777"; g.fillRect(40, 48, 20, 10); g.fillStyle = "#000"; g.beginPath(); g.moveTo(41, 60); g.lineTo(59, 60); g.lineTo(52, 74); g.lineTo(48, 74); g.fill(); g.fillRect(12, 80, 40, 8); },
 };
