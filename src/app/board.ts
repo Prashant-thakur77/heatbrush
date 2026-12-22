@@ -5,6 +5,7 @@ import type { Stroke } from "../core/plan";
 import type { WrittenStrokes } from "../core/readback";
 import type { RGB } from "../core/colour";
 import { woodGrain } from "../core/grain";
+import { coverFrom, paintGloss, PASS, type Light } from "../core/gloss";
 
 const STEPS = 512;
 
@@ -18,6 +19,9 @@ export class Board {
   private doseTop = 1.05;
   /** The picture in hand shows the burned shades, so a small change needs a small repaint */
   private fresh = false;
+  private cover?: Float32Array;
+  /** Ordinary PLA in this colour, with polished parts, instead of wood */
+  gloss?: { base: RGB; light: Light };
 
   constructor(readonly canvas: HTMLCanvasElement, private mask: Grid, private profile: Profile, grain?: Float32Array) {
     this.dose = likeGrid(mask);
@@ -29,18 +33,27 @@ export class Board {
     this.setProfile(profile);
   }
 
+  /** Moves the lamp over a polished plate */
+  shineOn(light: Light): void { if (!this.gloss) return; this.gloss.light = light; if (this.cover) { paintGloss(this.image.data, this.mask, this.cover, this.gloss.base, light); this.show(); } }
+
   setProfile(p: Profile): void {
     this.profile = p; this.fresh = false;
     for (let i = 0; i <= STEPS; i++) this.table.set(this.profile.colour(this.profile.shade((i / STEPS) * this.doseTop)) as RGB, i * 3);
   }
 
-  clear(): void { this.dose.data.fill(0); this.fresh = false; }
+  clear(): void { this.dose.data.fill(0); this.fresh = false; this.cover = undefined; }
 
   /** Draws the burned shades, or the wanted ones. A band in millimetres redraws only the rows that changed. */
   paint(shades?: { grid: Grid; scale: number }, band?: [number, number]): void {
     const { w, h, data: m, y0, cell } = this.mask, part = band && this.fresh && !shades;
     const from = part ? Math.max(0, Math.floor((band[0] - y0) / cell)) : 0, to = part ? Math.min(h - 1, Math.ceil((band[1] - y0) / cell)) : h - 1;
     const px = this.image.data;
+    if (this.gloss && !shades) {
+      if (to < from) return;
+      if (part && this.cover) this.cover.set(coverFrom(this.dose.data.subarray(from * w, (to + 1) * w)), from * w); else this.cover = coverFrom(this.dose.data);
+      paintGloss(px, this.mask, this.cover, this.gloss.base, this.gloss.light, from, to);
+      this.fresh = true; this.show(from, to); return;
+    }
     for (let j = from; j <= to; j++) for (let i = 0; i < w; i++) {
       const n = j * w + i, o = ((h - 1 - j) * w + i) * 4;
       if (!m[n]) { px[o + 3] = 0; continue; }
@@ -170,7 +183,7 @@ export class Playback {
     const every = Math.ceil(this.s.count / 16);
     while (this.at < goal) {
       const stop = Math.min(goal, (Math.floor(this.at / every) + 1) * every);
-      addDose(this.board.dose, this.range(this.at, stop), this.s.temp);
+      addDose(this.board.dose, this.range(this.at, stop), this.board.gloss ? 300 : this.s.temp);
       for (let i = this.at; i < stop; i++) { const s = this.row(i); this.band[0] = Math.min(this.band[0], s[1] - CONTACT, s[3] - CONTACT); this.band[1] = Math.max(this.band[1], s[1] + CONTACT, s[3] + CONTACT); }
       this.at = stop;
       if (stop % every === 0 && !this.keep.has(stop)) this.keep.set(stop, this.board.dose.data.slice());
@@ -181,5 +194,5 @@ export class Playback {
   /** Shows the plate as it is now, redrawing only what changed since the last time. */
   paint(): void { this.board.paint(undefined, this.band); this.band = [Infinity, -Infinity]; }
   private find(t: number): number { let lo = 0, hi = this.s.count; while (lo < hi) { const m = (lo + hi) >> 1; if (this.ends[m] <= t) lo = m + 1; else hi = m; } return lo; }
-  private *range(a: number, b: number): Generator<Stroke> { for (let i = a; i < b; i++) { const [x1, y1, x2, y2, speed] = this.row(i); yield { x1, y1, x2, y2, speed }; } }
+  private *range(a: number, b: number): Generator<Stroke> { for (let i = a; i < b; i++) { const [x1, y1, x2, y2, speed] = this.row(i); yield { x1, y1, x2, y2, speed: this.board.gloss ? PASS : speed }; } }
 }

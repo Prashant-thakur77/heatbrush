@@ -41,7 +41,7 @@ await step("slider goes back and forward", async () => {
   await page.screenshot({ path: "out/app/done.png", fullPage: true });
 });
 await step("wanted and speed views", async () => {
-  await page.getByText("Speed", { exact: true }).click(); await page.screenshot({ path: "out/app/speed.png" });
+  await page.locator(".switch").getByText("Speed", { exact: true }).click(); await page.screenshot({ path: "out/app/speed.png" });
   await page.getByText("Wanted", { exact: true }).click(); await page.screenshot({ path: "out/app/wanted.png" }); await page.getByText("Burned", { exact: true }).click();
 });
 await step("a typed name", async () => { await page.fill("#words", "Maya"); await page.click("#words-form button"); await page.waitForTimeout(300); await ready(page); expect(!(await page.locator("#oval").isChecked()), "the oval cuts the ends off a name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/name.png" }); });
@@ -121,6 +121,29 @@ await step("stamps become a print file the checker accepts", async () => {
 });
 }
 
+/** Any PLA: shapes that shine, six names in one file, the shine test and the ready files. */
+async function shiny(): Promise<void> {
+const page = await visitor(), plain = (n: string) => readFileSync(`tests/fixtures/${n}.gcode`, "utf8");
+const got = async (click: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(click)]); return readFileSync((await d.path())!, "utf8"); };
+await step("shine: a shape on any PLA", async () => {
+  await page.goto(`${url}?finish=shine&picture=star`); await ready(page); await page.locator("#seek").fill("1000"); await page.waitForTimeout(300); await page.screenshot({ path: "out/app/shine.png" });
+  const r = checkFile(await got("#download"), plain("pla-plaque-70")); expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok))); expect((await text(page, "#fact-temp")).includes("220"), "not at print heat");
+  await page.getByText("Wood PLA", { exact: false }).first().click(); await page.waitForTimeout(300); await ready(page); expect((await text(page, "#fact-temp")).includes("300"), "wood is not at 300");
+});
+await step("six names on six tags, one swap", async () => {
+  await page.goto(`${url}?plate=tags&name=Maya,Leo,Zara,Sam,Ivy,Noor`); await ready(page); const out = await got("#download"), r = checkFile(out, plain("tags-60-x6"));
+  expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok))); expect(out.match(/^T3 A0/gm)?.length === 1, "more than one swap"); await page.locator("#seek").fill("1000"); await page.waitForTimeout(300); await page.screenshot({ path: "out/app/names.png" });
+});
+await step("shine test: file, best square, used by the next shape", async () => {
+  await page.goto(`${url}#test`); const r = checkFile(await got("#shine-sample"), plain("pla-test-plate")); expect(r.safe, "unsafe");
+  await page.locator("#shine-plate button").nth(6).click(); await page.getByRole("button", { name: "Polish a shape with it" }).click(); await ready(page); expect(await page.inputValue("#shine-speed") === "15", "the best speed is not used");
+});
+await step("seven ready files download and pass", async () => {
+  await page.goto(`${root}testers`); const links = page.locator("#ready a[download]"), n = await links.count(); expect(n === 7, `${n} files`);
+  for (let i = 0; i < n; i++) { const r = await page.request.get(await links.nth(i).evaluate((a) => (a as HTMLAnchorElement).href)); const c = checkFile(await r.text()); expect(r.ok() && c.safe, `file ${i + 1}`); }
+});
+}
+
 /** Every page opens, fits a phone, and links only to pages and headings that exist. */
 async function pages(): Promise<void> {
 const page = await visitor(); await page.setViewportSize({ width: 360, height: 780 });
@@ -140,7 +163,7 @@ await step(`${links.size} links between pages`, async () => {
 });
 }
 
-await Promise.all([pictures(), plates(), testPlate(), phone(), toys(), pages()]);
+await Promise.all([pictures(), plates(), testPlate(), phone(), toys(), shiny(), pages()]);
 if (errors.length) { failed++; console.log("FAIL  page errors:", [...new Set(errors)].join("\n")); }
 await browser.close(); server.close();
 console.log(failed ? `${failed} failed` : "All app checks passed.");

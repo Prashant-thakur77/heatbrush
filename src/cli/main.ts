@@ -3,10 +3,11 @@ import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { PNG } from "pngjs";
 import { sliceText } from "../core/threemf";
-import { burn, QUICK, VERSION } from "../core/job";
+import { make, QUICK, VERSION } from "../core/job";
 import { checkFile } from "../core/safety";
 import { readSliced } from "../core/gcode";
 import { planTestPlate } from "../core/testplate";
+import { planShineTest, SHINE } from "../core/shine";
 import { writeBrushed } from "../core/block";
 import { plateStl, SHAPES, type Shape } from "../core/plate";
 import { shadesFrom } from "../core/render";
@@ -14,9 +15,9 @@ import { loadProfile, type SavedProfile } from "../core/calibrate";
 import { publishedProfile } from "../core/heat";
 import { readPicture } from "./files";
 
-const HELP = `heatbrush ${VERSION}  Burn a picture into a wood PLA print with an empty Snapmaker U1 head.
+const HELP = `heatbrush ${VERSION}  Draw on a finished print with an empty, hot Snapmaker U1 head.
 
-  heatbrush burn <picture> <sliced.gcode> -o out.gcode   add the brush step to a sliced file
+  heatbrush burn <picture...> <sliced.gcode> -o out.gcode   burn pictures into wood PLA
       --size 60        width of the picture, mm
       --mode photo     photo or line
       --temp 300       brush temperature, 200 to 300 C
@@ -27,11 +28,16 @@ const HELP = `heatbrush ${VERSION}  Burn a picture into a wood PLA print with an
       --quick          smaller, lighter and in an oval: under half an hour
       --profile f.json use your own measured shades
       --preview f.png  save the predicted picture
-  heatbrush check <file.gcode> [sliced.gcode]            is this file safe to print?
-  heatbrush plate <${SHAPES.join("|")}> -o plate.stl     make a plate to slice (--size 70)
-  heatbrush test-plate <sliced.gcode> -o out.gcode       add the seven test patches
+  heatbrush shine <picture...> <sliced.gcode> -o out.gcode  polish shapes into any PLA
+      --size, --height as above, --temp ${SHINE.coolest} to ${SHINE.hottest} C (default: the print's own heat)
+  heatbrush check <file.gcode> [sliced.gcode]               is this file safe to print?
+  heatbrush plate <${SHAPES.join("|")}> -o plate.stl        make a plate to slice (--size 70, --count 6)
+  heatbrush test-plate <sliced.gcode> -o out.gcode          add the seven test patches for wood
+  heatbrush shine-test <sliced.gcode> -o out.gcode          add the fifteen shine patches for any PLA
 
-Head 4 must be empty and clean. Stay with the printer. Shades are predictions until you print the test plate.`;
+Several plates in one file: give one picture for all of them, or one each, from the back left to the front right.
+Use --in-place instead of -o to write into the sliced file, for example as a post-processing script in Orca.
+Head 4 must be empty and clean. Stay with the printer. Results are predictions until you print a test plate.`;
 
 const readGcode = (path: string): string => sliceText(readFileSync(path), path);
 
@@ -40,29 +46,35 @@ function main(): number {
     allowPositionals: true,
     options: {
       out: { type: "string", short: "o" }, size: { type: "string" }, mode: { type: "string" }, temp: { type: "string" }, slowest: { type: "string" },
-      pitch: { type: "string" }, profile: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, quick: { type: "boolean" }, help: { type: "boolean", short: "h" },
+      pitch: { type: "string" }, profile: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, count: { type: "string" }, "in-place": { type: "boolean" }, quick: { type: "boolean" }, help: { type: "boolean", short: "h" },
     },
   });
   const num = (s: string | undefined, fallback: number) => { const n = s === undefined ? fallback : Number(s); if (!Number.isFinite(n)) throw new Error(`“${s}” is not a number.`); return n; };
   const need = (n: number, what: string) => { if (rest.length < n) throw new Error(`${what} Run “heatbrush --help” for examples.`); };
-  const outPath = () => { if (!v.out) throw new Error("Add -o and a file name for the result."); return v.out; };
+  const outPath = () => { if (v["in-place"]) return rest[rest.length - 1]; if (!v.out) throw new Error("Add -o and a file name for the result."); return v.out; };
   const save = (text: string, source: string, minutes: number) => {
     const r = checkFile(text, source);
     if (!r.safe) { console.error("Not safe to print, so nothing was saved:"); for (const f of r.findings) if (!f.ok) console.error(`  ${f.rule}: ${f.detail}`); return 1; }
     writeFileSync(outPath(), text);
-    console.log(`Saved ${v.out}: ${Math.ceil(minutes)} min of brushing, ${(r.contactMm / 1000).toFixed(1)} m, all ${r.findings.length} safety checks passed.`);
+    console.log(`Saved ${outPath()}: ${Math.ceil(minutes)} min of brushing, ${(r.contactMm / 1000).toFixed(1)} m, all ${r.findings.length} safety checks passed.`);
     return 0;
   };
 
   if (v.help || !command) { console.log(HELP); return command || v.help ? 0 : 2; }
+  if (command === "shine") {
+    need(2, "Give a picture and a sliced file.");
+    const source = readGcode(rest[rest.length - 1]);
+    const job = make(rest.slice(0, -1).map(readPicture), source, v.size ? { size: num(v.size, 60) } : {}, { shine: true, brush: { trim: num(v.height, 0), ...(v.temp ? { temp: num(v.temp, 0) } : {}) } });
+    return save(job.output, source, job.plan.brushSeconds / 60);
+  }
   if (command === "burn") {
     need(2, "Give a picture and a sliced file.");
     if (v.mode && v.mode !== "photo" && v.mode !== "line") throw new Error("Mode is photo or line.");
-    const source = readGcode(rest[1]);
+    const source = readGcode(rest[rest.length - 1]);
     const saved = v.profile ? (JSON.parse(readFileSync(v.profile, "utf8")) as SavedProfile) : undefined;
     const profile = saved ? loadProfile(saved) : publishedProfile;
-    const picture = readPicture(rest[0]);
-    const job = burn(picture, source, { size: num(v.size, v.quick ? QUICK.size * Math.min(1, picture.width / picture.height) : 60), oval: v.oval ?? v.quick ?? false, mode: (v.mode as "photo" | "line") ?? "photo" }, { temp: num(v.temp, 300), slowest: num(v.slowest, v.quick ? QUICK.slowest : 1.5), trim: num(v.height, profile === publishedProfile ? 0 : saved?.trim ?? 0), pitch: num(v.pitch, 0.4), profile });
+    const all = rest.slice(0, -1).map(readPicture), picture = all[0];
+    const job = make(all, source, { size: num(v.size, v.quick ? QUICK.size * Math.min(1, picture.width / picture.height) : 60), oval: v.oval ?? v.quick ?? false, mode: (v.mode as "photo" | "line") ?? "photo" }, { brush: { temp: num(v.temp, 300), slowest: num(v.slowest, v.quick ? QUICK.slowest : 1.5), trim: num(v.height, profile === publishedProfile ? 0 : saved?.trim ?? 0), pitch: num(v.pitch, 0.4), profile } });
     for (const w of job.print.warnings) console.error(`Note: ${w}`);
     if (v.preview) {
       const g = shadesFrom(job.plan.runs.flat(), job.want, job.plan.settings.temp, profile);
@@ -83,8 +95,8 @@ function main(): number {
   if (command === "plate") {
     need(1, "Give a shape.");
     if (!SHAPES.includes(rest[0] as Shape)) throw new Error(`Shapes: ${SHAPES.join(", ")}.`);
-    writeFileSync(outPath(), plateStl(rest[0] as Shape, rest[0] === "test" ? 80 : num(v.size, 70)));
-    console.log(`Saved ${v.out}. Slice it in Snapmaker Orca with a wood PLA profile on head 1.`);
+    writeFileSync(outPath(), plateStl(rest[0] as Shape, rest[0] === "test" ? 80 : num(v.size, 70), 3, num(v.count, 1)));
+    console.log(`Saved ${v.out}. Slice it in Snapmaker Orca for the U1, on head 1, 2 or 3.`);
     return 0;
   }
   if (command === "test-plate") {
@@ -92,6 +104,11 @@ function main(): number {
     const source = readGcode(rest[0]);
     const print = readSliced(source);
     const plan = planTestPlate(print, { temp: num(v.temp, 300) });
+    return save(writeBrushed(print, plan, VERSION), source, plan.brushSeconds / 60);
+  }
+  if (command === "shine-test") {
+    need(1, "Give the sliced test plate.");
+    const source = readGcode(rest[0]), print = readSliced(source), plan = planShineTest(print, v.temp ? num(v.temp, 0) : undefined);
     return save(writeBrushed(print, plan, VERSION), source, plan.brushSeconds / 60);
   }
   throw new Error(`Unknown command “${command}”. Run “heatbrush --help”.`);

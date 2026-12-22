@@ -3,7 +3,7 @@ import type { Grid } from "./grid";
 import { defaultPicture, toneMap, type Picture, type PictureSettings } from "./image";
 import { defaultBrush, planBrush, type BrushSettings, type Plan } from "./plan";
 import { writeBrushed } from "./block";
-import { pieces } from "./pieces";
+import { isSet, pieces } from "./pieces";
 import { planShine, shineTemp, type ShineSettings } from "./shine";
 import { makeGrid } from "./grid";
 
@@ -43,7 +43,7 @@ export function burnSet(pictures: Picture[], sliced: string | SlicedPrint, look:
   const jobs = plates.slice(0, pictures.length === 1 ? plates.length : pictures.length).map((p, i) => {
     const pic = pictures.length === 1 ? pictures[0] : pictures[i], ratio = pic.width / pic.height;
     const size = Math.min(look.size ?? Infinity, p.width - 2 * MARGIN, (p.height - 2 * MARGIN) * ratio);
-    const want = toneMap(pic, { ...defaultPicture, ...look, size, cx: p.x, cy: p.y });
+    const want = toneMap(pic, { ...defaultPicture, ...look, size, cx: p.x + (look.cx ?? 0), cy: p.y + (look.cy ?? 0) });
     return { want, plan: plan(want, { ...print, mask: p.mask }, f) };
   });
   const m = print.mask, want = makeGrid(m.x0, m.y0, m.x0 + (m.w - 1) * m.cell, m.y0 + (m.h - 1) * m.cell, m.cell);
@@ -53,6 +53,14 @@ export function burnSet(pictures: Picture[], sliced: string | SlicedPrint, look:
   }
   const all: Plan = { ...jobs[0].plan, runs: jobs.flatMap((j) => j.plan.runs), contactMm: jobs.reduce((s, j) => s + j.plan.contactMm, 0), brushSeconds: jobs.reduce((s, j) => s + j.plan.brushSeconds, 0) };
   return { print, want, plan: all, output: writeBrushed(print, all, VERSION) };
+}
+
+/** Picks the right way: one picture on one plate, or a set when there are several plates or pictures. */
+export function make(pictures: Picture[], sliced: string | SlicedPrint, look: Partial<PictureSettings> = {}, f: Finish = {}): Job {
+  const print = open(sliced);
+  if (pictures.length > 1 || isSet(pieces(print.mask))) return burnSet(pictures, print, f.shine ? { mode: "line", ...look } : look, f);
+  if (!pictures.length) throw new Error("Add at least one picture or name.");
+  return f.shine ? shine(pictures[0], print, look, f.brush) : burn(pictures[0], print, look, f.brush);
 }
 
 /** Picture + sliced file in, polished file out: shiny shapes on ordinary PLA. */

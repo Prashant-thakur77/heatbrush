@@ -2,6 +2,9 @@ import { loadProfile, type SavedProfile } from "../core/calibrate";
 import { publishedProfile, type Profile } from "../core/heat";
 import { ask } from "./ask";
 import plaque from "../../tests/fixtures/plaque-70.gcode?url";
+import tags from "../../tests/fixtures/tags-60-x6.gcode?url";
+import plainPlaque from "../../tests/fixtures/pla-plaque-70.gcode?url";
+import plainTags from "../../tests/fixtures/pla-tags-60-x6.gcode?url";
 import type { PlateInfo } from "./worker";
 
 const KEY = "heatbrush-profile";
@@ -20,6 +23,14 @@ export const profile = {
   watch(f: () => void): void { watchers.add(f); },
 };
 
+/** The patch that came out shiniest on the visitor's own shine test */
+export interface BestShine { speed: number; trim: number }
+const SHINE_KEY = "heatbrush-shine";
+export const bestShine = {
+  get(): BestShine | undefined { try { const b = JSON.parse(localStorage.getItem(SHINE_KEY) ?? "null") as BestShine | null; return b && b.speed >= 5 && b.speed <= 60 && Math.abs(b.trim) <= 0.1 ? b : undefined; } catch { return undefined; } },
+  set(b: BestShine): void { try { localStorage.setItem(SHINE_KEY, JSON.stringify(b)); } catch { /* private window */ } },
+};
+
 export async function getText(url: string): Promise<string> {
   const r = await fetch(url);
   if (!r.ok) throw new Error("The sample could not be loaded. Check your connection and try again.");
@@ -27,3 +38,6 @@ export async function getText(url: string): Promise<string> {
 }
 
 export async function samplePlate(peek = false): Promise<PlateInfo> { return ask("sliced", { text: await getText(plaque), peek }); }
+
+/** Sliced samples: one plaque or six tags, in wood or ordinary PLA */
+export const sample = async (set: boolean, shine: boolean): Promise<PlateInfo> => ask("sliced", { text: await getText(shine ? (set ? plainTags : plainPlaque) : set ? tags : plaque) });

@@ -21,44 +21,51 @@
         <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Move through the burn">
       </div>
       <p id="clock" class="clock"></p>
-      <fieldset class="switch"><legend class="hide">What to show</legend>
+      <fieldset class="switch on-wood-only"><legend class="hide">What to show</legend>
         <label><input type="radio" name="view" value="burned" checked><span>Burned</span></label>
         <label><input type="radio" name="view" value="wanted"><span>Wanted</span></label>
         <label><input type="radio" name="view" value="speeds"><span>Speed</span></label>
       </fieldset>
+      <div class="paints" id="paints" role="group" aria-label="Filament colour in the preview"></div>
       <p id="legend" class="legend" hidden><span>1 mm/s, dark</span><i></i><span>40 mm/s, light</span></p>
       <p id="source" class="note">Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.</p>
       <button type="button" id="snap" class="link">Save a picture of this preview</button>
       <button type="button" id="forget" class="link" hidden>Go back to the lab data</button>
     </div>
     <div class="steps">
-      <div class="intro"><h1 id="burn-title">Burn a picture</h1><p class="lead">Pick a picture, add your sliced plate, download one print file. The plate you see is drawn from that file.</p></div>
+      <div class="intro"><h1 id="burn-title">Burn a picture</h1><p class="lead" id="burn-lead">Pick a picture, add your sliced plate, download one print file. The plate you see is drawn from that file.</p>
+        <fieldset class="switch finish"><legend>Which filament do you have?</legend>
+          <label><input type="radio" name="finish" value="wood" checked><span>Wood PLA<small>burns brown</small></span></label>
+          <label><input type="radio" name="finish" value="shine"><span>Any other PLA<small>turns shiny</small></span></label>
+        </fieldset></div>
       <section aria-labelledby="s1">
         <h2 id="s1">1. Pick a picture</h2>
-        <div id="samples" class="samples"></div>
+        <div id="samples" class="samples on-wood-only"></div>
+        <div id="shapes" class="samples shapes on-shine-only"></div>
         <div id="picture-box" class="drop"><label class="soft" for="picture-file">Choose a picture</label><input class="hide" type="file" id="picture-file" accept="image/*"><span>or drop one here. It stays on your device.</span></div>
-        <p class="note">No picture? <a href="./play#mirror">Use your camera</a> or <a href="./play#stamps">stamp one</a>.</p>
-        <form id="words-form" class="row"><label for="words">Or write a name</label><input id="words" type="text" maxlength="24" autocomplete="off" placeholder="Maya"><button type="submit" class="soft">Use it</button></form>
+        <p class="note on-wood-only">No picture? <a href="./play#mirror">Use your camera</a> or <a href="./play#stamps">stamp one</a>.</p>
+        <form id="words-form" class="row"><label for="words" id="words-label">Or write a name</label><input id="words" type="text" maxlength="120" autocomplete="off" placeholder="Maya"><button type="submit" class="soft">Use it</button></form>
+        <p id="set-note" class="note" hidden></p>
         <div class="sliders">
           <label for="size">Width</label><input type="range" id="size" min="15" max="70" value="60" data-unit=" mm"><output for="size"></output>
           <label for="brightness">Lighter or darker</label><input type="range" id="brightness" min="-100" max="100" value="0"><output for="brightness"></output>
-          <label for="contrast">Contrast</label><input type="range" id="contrast" min="-100" max="100" value="0"><output for="contrast"></output>
-        </div>
-        <fieldset class="switch"><legend class="hide">Kind of picture</legend>
+          </div>
+        <div class="sliders on-wood-only"><label for="contrast">Contrast</label><input type="range" id="contrast" min="-100" max="100" value="0"><output for="contrast"></output></div>
+        <fieldset class="switch on-wood-only"><legend class="hide">Kind of picture</legend>
           <label><input class="plan-input" type="radio" name="mode" id="photo" checked><span>Photo</span></label>
           <label><input class="plan-input" type="radio" name="mode" id="line"><span>Line art</span></label>
         </fieldset>
-        <p class="ticks"><label><input class="plan-input" type="checkbox" id="oval" checked> Oval, with bare corners</label></p>
+        <p class="ticks on-wood-only"><label><input class="plan-input" type="checkbox" id="oval" checked> Oval, with bare corners</label></p>
         <details><summary>More picture settings</summary>
           <div class="sliders">
             <label for="left">Left or right</label><input type="range" id="left" min="-60" max="60" value="0" data-unit=" mm"><output for="left"></output>
             <label for="up">Down or up</label><input type="range" id="up" min="-60" max="60" value="0" data-unit=" mm"><output for="up"></output>
           </div>
           <div class="ticks">
-            <label><input class="plan-input" type="checkbox" id="even" checked> Even out light and dark areas</label>
-            <label><input class="plan-input" type="checkbox" id="sharpen" checked> Sharpen edges for the wide nozzle</label>
+            <label class="on-wood-only"><input class="plan-input" type="checkbox" id="even" checked> Even out light and dark areas</label>
+            <label class="on-wood-only"><input class="plan-input" type="checkbox" id="sharpen" checked> Sharpen edges for the wide nozzle</label>
             <label><input class="plan-input" type="checkbox" id="invert"> Swap light and dark</label>
-            <label><input class="plan-input" type="checkbox" id="fade"> Fade out at the border</label>
+            <label class="on-wood-only"><input class="plan-input" type="checkbox" id="fade"> Fade out at the border</label>
           </div>
         </details>
       </section>
@@ -67,28 +74,35 @@
         <p id="plate-name" class="plate-name"></p>
         <ul id="warnings" class="warnings"></ul>
         <div id="plate-box" class="drop"><label class="soft" for="plate-file">Choose your sliced file</label><input class="hide" type="file" id="plate-file" accept=".gcode,.3mf"><span>A .gcode or sliced .3mf from Snapmaker Orca.</span></div>
-        <button type="button" id="plate-sample" class="link">Use the sample plaque</button>
+        <p class="links"><button type="button" id="plate-sample" class="link">Use the sample plaque</button><button type="button" id="plate-set" class="link">Use six name tags</button></p>
         <details><summary>Need a plate? Make one here</summary>
           <div class="row"><label for="shape">Shape</label><select id="shape"><option value="plaque">Square plaque</option><option value="coaster">Round coaster</option><option value="tag">Name tag</option><option value="heart">Heart</option></select></div>
-          <div class="sliders"><label for="plate-size">Width</label><input type="range" id="plate-size" min="30" max="200" step="5" value="70" data-unit=" mm"><output for="plate-size"></output></div>
+          <div class="sliders"><label for="plate-size">Width</label><input type="range" id="plate-size" min="30" max="200" step="5" value="70" data-unit=" mm"><output for="plate-size"></output>
+            <label for="plate-count">How many</label><input type="range" id="plate-count" min="1" max="12" value="1"><output for="plate-count"></output></div>
+          <p id="stl-say" class="note" role="status"></p>
           <button type="button" id="stl" class="soft">Download the plate (STL)</button>
-          <ol class="how"><li>Open it in Snapmaker Orca with the U1 selected.</li><li>Choose a wood PLA. Print it with head 1, 2 or 3.</li><li>Keep head 4 empty, with a clean 0.4 mm nozzle. Calibrate the head offsets first.</li><li>Slice, export the G-code, and add it above.</li></ol>
+          <ol class="how"><li>Open it in Snapmaker Orca with the U1 selected.</li><li><span class="on-wood-only">Choose a wood PLA.</span><span class="on-shine-only">Choose any PLA, and leave ironing off so the rest stays matt.</span> Print it with head 1, 2 or 3.</li><li>Keep head 4 empty, with a clean 0.4 mm nozzle. Calibrate the head offsets first.</li><li>Slice, export the G-code, and add it above.</li></ol>
         </details>
       </section>
       <section aria-labelledby="s3">
         <h2 id="s3">3. Check and download</h2>
         
-        <button type="button" id="quick" class="soft">Make it quicker: smaller and lighter</button>
+        <button type="button" id="quick" class="soft on-wood-only">Make it quicker: smaller and lighter</button>
         <details><summary id="check-title">Safety checks</summary><ul id="checks" class="checks"></ul></details>
         <details><summary>Brush settings</summary>
-          <div class="sliders">
+          <div class="sliders on-shine-only">
+            <label for="shine-temp">Brush heat</label><input type="range" id="shine-temp" min="200" max="260" step="5" value="220" data-unit=" °C"><output for="shine-temp"></output>
+            <label for="shine-speed">Speed</label><input type="range" id="shine-speed" min="10" max="45" step="5" value="20" data-unit=" mm/s"><output for="shine-speed"></output>
+            <label for="shine-trim">Brush height</label><input type="range" id="shine-trim" min="-0.1" max="0.1" step="0.05" value="0" data-unit=" mm"><output for="shine-trim"></output>
+          </div>
+          <div class="sliders on-wood-only">
             <label for="temp">Brush heat</label><input type="range" id="temp" min="240" max="300" step="5" value="300" data-unit=" °C"><output for="temp"></output>
             <label for="slowest">Slowest speed</label><input type="range" id="slowest" min="1" max="5" step="0.5" value="1.5" data-unit=" mm/s"><output for="slowest"></output>
             <label for="trim">Brush height</label><input type="range" id="trim" min="-0.1" max="0.1" step="0.05" value="0" data-unit=" mm"><output for="trim"></output>
             <label for="pitch">Row spacing</label><input type="range" id="pitch" min="0.3" max="0.8" step="0.1" value="0.4" data-unit=" mm"><output for="pitch"></output>
           </div>
         </details>
-        <p class="note"><strong>Not printed yet.</strong> The file runs through the U1's own firmware code in a simulator, but no real printer has burned a plate so far. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide">guide</a> has every step.</p>
+        <p class="note"><strong>Not printed yet.</strong> The file runs through the U1's own firmware code in a simulator, but no real printer has made a plate so far. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide">guide</a> has every step.</p>
       </section>
       <div class="bar"><button type="button" class="mini" id="mini" hidden aria-label="Back to the plate"><canvas width="168" height="168"></canvas></button><dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl><div><p id="status" class="status" role="status"></p><button type="button" id="download" class="btn" disabled>Download the print file</button></div></div>
     </div>
@@ -104,10 +118,10 @@
   </div></div>
 </section>
 <section id="test" aria-labelledby="test-title" hidden>
-  <div class="intro"><h1 id="test-title">Match your own wood</h1><p class="lead">Every wood filament burns a little differently. One small plate and one photo tell HeatBrush how yours behaves.</p></div>
+  <div class="intro"><h1 id="test-title">Test your filament</h1><p class="lead">Every spool behaves a little differently. One small plate tells HeatBrush how yours does.</p></div>
   <div class="two">
     <section aria-labelledby="t1">
-      <h2 id="t1">1. Burn the test plate</h2>
+      <h2 id="t1">1. Wood: burn the test plate</h2>
       <ol class="how"><li>Download the plate and slice it for the U1. Keep the long side left to right.</li><li>Add the sliced file. You get it back with seven patches, seven pairs of lines and five height lines to burn.</li><li>Print it. Keep head 4 empty and clean.</li></ol>
       <button type="button" id="test-stl" class="soft">Download the test plate (STL)</button>
       <div class="sliders"><label for="test-temp">Brush heat</label><input type="range" id="test-temp" min="240" max="300" step="5" value="300"><output for="test-temp">300 °C</output></div>
@@ -135,6 +149,16 @@
       <p class="ticks"><label class="soft" for="load-profile">Use someone else's profile</label><input class="hide" type="file" id="load-profile" accept=".json"></p>
     </section>
   </div>
+  <section class="shine-try" aria-labelledby="t3">
+    <div><h2 id="t3">No wood filament? Do the shine test</h2>
+      <p>It uses the same small plate in any plain PLA. The empty head polishes fifteen squares at five speeds and three heights, in about 4 minutes.</p>
+      <ol class="how"><li>Download the plate above and slice it with your PLA. Leave ironing off.</li><li>Add the sliced file here, print what you get back, and tilt it under a lamp.</li><li>Press the square that shines most, with no groove around it.</li></ol>
+      <div id="shine-box" class="drop"><label class="soft" for="shine-file">Choose the sliced test plate</label><input class="hide" type="file" id="shine-file" accept=".gcode,.3mf"><span>The file with the brush step downloads right away.</span></div>
+      <button type="button" id="shine-sample" class="link">Use the sliced sample</button>
+      <p id="shine-status" class="status" role="status"></p></div>
+    <div><div class="shine-plate" id="shine-plate" role="group" aria-label="The fifteen squares, seen from above with the front of the bed at the bottom"></div>
+      <p class="note" id="shine-pick">Which one shines most?</p></div>
+  </section>
 </section>
 </main>
 <!--footer-->

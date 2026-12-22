@@ -17,6 +17,9 @@ export const shineTemp = (print: SlicedPrint) => Math.min(SHINE.hottest, Math.ma
 /** The nozzle polishes a little beyond its path, so shapes are drawn this much smaller. Thin lines keep their full width. */
 const SHRINK = CONTACT / 2 - 0.15;
 
+/** Longest move along the surface from one row to the next, mm */
+const JOIN = 1.5;
+
 export interface ShineSettings { temp: number; speed: number; pitch: number; trim: number; inset: number }
 
 export function planShine(want: Grid, print: SlicedPrint, s: Partial<ShineSettings> = {}): Plan {
@@ -27,26 +30,43 @@ export function planShine(want: Grid, print: SlicedPrint, s: Partial<ShineSettin
   checkTrim(b.trim);
   const top = print.mask, edge = distanceTo(top, (v) => v === 0);
   const shape: Grid = { ...top, data: Float32Array.from(edge, (d, n) => (d >= b.inset + top.cell && sample(want, top.x0 + (n % top.w) * top.cell, top.y0 + Math.floor(n / top.w) * top.cell) > 0.5 ? 1 : 0)) };
-  const deep = distanceTo(shape, (v) => v === 0), core: Grid = { ...shape, data: deep.map((d) => (d >= SHRINK ? 1 : 0)) };
   if (!shape.data.includes(1)) throw new Error("Nothing to polish: the picture is blank, or it does not sit on the plate.");
-  const reach = core.data.includes(1) ? distanceTo(core, (v) => v === 1) : core.data.map(() => Infinity);
-  const on = shape.data.map((v, n) => (v && (core.data[n] || reach[n] > SHRINK + 2 * top.cell) ? 1 : 0));
+  // Wide parts are drawn smaller by what the nozzle adds. Thin lines give up less, so they never break into dots.
+  const deep = distanceTo(shape, (v) => v === 0), R = Math.round(0.6 / top.cell);
+  const on = shape.data.map((v, n) => {
+    if (!v) return 0;
+    let most = 0;
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i * i + j * j <= R * R) most = Math.max(most, deep[n + j * top.w + i] ?? 0);
+    return deep[n] >= Math.min(SHRINK, most / 2) ? 1 : 0;
+  });
 
-  const runs: Run[] = [];
-  let open: Run | undefined, right = true;
+  // Rows run left to right. Each part of the shape is finished in one go, back and forth, so the head lifts as little as it can.
+  const done: Run[] = [];
+  let open: { run: Run; lo: number; hi: number }[] = [];
   const rows = Math.floor(((top.h - 1) * top.cell) / b.pitch);
   for (let r = rows; r >= 0; r--) {
-    const y = top.y0 + r * b.pitch, j = Math.round((y - top.y0) / top.cell), spans: [number, number][] = [];
-    for (let i = 0; i < top.w; i++) if (on[j * top.w + i]) { let e = i; while (e + 1 < top.w && on[j * top.w + e + 1]) e++; if (e - i >= 2) spans.push([i, e]); i = e; }
-    if (!spans.length) { open = undefined; continue; }
-    if (!right) spans.reverse();
-    for (const [lo, hi] of spans) {
-      const [x1, x2] = (right ? [lo, hi] : [hi, lo]).map((i) => top.x0 + i * top.cell), last = open?.[open.length - 1];
-      if (open && Math.hypot(x1 - last!.x2, y - last!.y2) <= 0.8) open.push({ x1: last!.x2, y1: last!.y2, x2: x1, y2: y, speed: b.speed });
-      else { open = []; runs.push(open); }
-      open.push({ x1, y1: y, x2, y2: y, speed: b.speed });
+    const y = top.y0 + r * b.pitch, j = Math.round((y - top.y0) / top.cell), next: typeof open = [];
+    for (let i = 0; i < top.w; i++) if (on[j * top.w + i]) {
+      let e = i; while (e + 1 < top.w && on[j * top.w + e + 1]) e++;
+      const lo = i, hi = e, x = (n: number) => top.x0 + n * top.cell; i = e;
+      if (hi - lo < 2) continue;
+      // Carry on from the part above when it ended close to one end of this row.
+      let best = -1, near: number = JOIN, from = lo;
+      open.forEach((o, n) => { if (o.lo > hi || o.hi < lo) return; const m = o.run[o.run.length - 1]; for (const end of [lo, hi]) { const d = Math.hypot(x(end) - m.x2, y - m.y2); if (d < near) { near = d; best = n; from = end; } } });
+      const [x1, x2] = from === lo ? [x(lo), x(hi)] : [x(hi), x(lo)];
+      let run: Run = [];
+      if (best >= 0) { run = open.splice(best, 1)[0].run; const m = run[run.length - 1]; run.push({ x1: m.x2, y1: m.y2, x2: x1, y2: y, speed: b.speed }); } else done.push(run);
+      run.push({ x1, y1: y, x2, y2: y, speed: b.speed }); next.push({ run, lo, hi });
     }
-    right = !right;
+    open = next;
+  }
+  // A dab under a millimetre is only a landing and a lift, so it is left out. Then the nearest part comes next.
+  const runs: Run[] = [];
+  for (let k = done.length - 1; k >= 0; k--) if (done[k].reduce((l, m) => l + Math.hypot(m.x2 - m.x1, m.y2 - m.y1), 0) < 1) done.splice(k, 1);
+  for (let at = done[0]?.[0]; done.length;) {
+    let n = 0, near = Infinity;
+    done.forEach((q, k) => { const d = Math.hypot(q[0].x1 - at.x2, q[0].y1 - at.y2); if (d < near) { near = d; n = k; } });
+    const [q] = done.splice(n, 1); runs.push(q); at = q[q.length - 1];
   }
   if (!runs.length) throw new Error("The lines in this picture are too thin to polish. Make it larger or bolder.");
   return finish(runs, b);

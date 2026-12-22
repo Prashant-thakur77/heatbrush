@@ -28,13 +28,20 @@ describe("shine on ordinary PLA", () => {
     expect(job.output.slice(job.output.indexOf("; brushing"), job.output.indexOf("; brushing done"))).not.toMatch(/ E-?[\d.]/);
   });
   it("polishes the disc and leaves the rest matt", () => {
-    const c = { x: (job.want.x0 + job.want.x0 + (job.want.w - 1) * job.want.cell) / 2, y: (job.want.y0 + job.want.y0 + (job.want.h - 1) * job.want.cell) / 2 };
-    const far = Math.max(...job.plan.runs.flat().flatMap((m) => [Math.hypot(m.x1 - c.x, m.y1 - c.y), Math.hypot(m.x2 - c.x, m.y2 - c.y)]));
-    expect(far).toBeGreaterThan(18.8); expect(far).toBeLessThan(20.2);
+    const m = job.plan.runs.flat(), size = (v: number[]) => Math.max(...v) - Math.min(...v);
+    for (const v of [size(m.flatMap((q) => [q.x1, q.x2])), size(m.flatMap((q) => [q.y1, q.y2]))]) { expect(v).toBeGreaterThan(38); expect(v).toBeLessThan(39.8); }
   });
   it("covers the disc with rows 0.2 mm apart", () => {
     const area = job.plan.contactMm * SHINE.pitch;
     expect(area / (Math.PI * 19.6 ** 2)).toBeGreaterThan(0.93); expect(area / (Math.PI * 19.6 ** 2)).toBeLessThan(1.1);
+  });
+  it("keeps thin lines", () => {
+    const n = 200, line: Picture = { width: n, height: n, data: new Uint8ClampedArray(n * n * 4).fill(255) };
+    for (const w of [4, 5, 6, 8]) {
+      line.data.fill(255); for (let y = 20; y < 180; y++) for (let x = 100; x < 100 + w; x++) line.data.set([0, 0, 0], (y * n + x) * 4);
+      const ys = shine(line, sliced, { size: 50 }).plan.runs.flat().flatMap((m) => [m.y1, m.y2]);
+      expect(Math.max(...ys) - Math.min(...ys), `${w / 4} mm wide`).toBeGreaterThan(38);
+    }
   });
   it("refuses a blank picture and burning heat", () => {
     expect(() => shine(flat(255), sliced)).toThrow(/Nothing to polish/);

@@ -22,3 +22,9 @@ export function pieces(top: Grid): Piece[] {
   // Plates that overlap in height stand in one row.
   return big.sort((a, b) => (Math.abs(a.y - b.y) > Math.min(a.height, b.height) / 2 ? b.y - a.y : a.x - b.x));
 }
+
+/** Several plates of about the same size, so each should get its own picture. A frame with a small badge beside it is not a set. */
+export function isSet(all: Piece[]): boolean {
+  const area = all.map((p) => p.width * p.height);
+  return all.length > 1 && Math.min(...area) > 0.4 * Math.max(...area);
+}

@@ -3,7 +3,10 @@ import { plateStl } from "../core/plate";
 import { sliceText } from "../core/threemf";
 import { ask } from "./ask";
 import { $, fileBox, minutes, readPictureFile, save } from "./dom";
-import { getText, profile } from "./state";
+import { bestShine, getText, profile } from "./state";
+import plain from "../../tests/fixtures/pla-test-plate.gcode?url";
+import { SHINE_TEST } from "../core/shine";
+import { setFinish } from "./burn";
 import fixture from "../../tests/fixtures/test-plate.gcode?url";
 import practice from "../../samples/practice/test-plate-photo.jpg?url";
 
@@ -40,6 +43,31 @@ export function startTestPlate(): void {
   $("test-stl").addEventListener("click", () => save(plateStl("test", 80), "heatbrush-test-plate.stl", "model/stl"));
   fileBox($("test-box"), $<HTMLInputElement>("test-file"), (f) => void f.arrayBuffer().then((b) => { try { void make(sliceText(new Uint8Array(b), f.name)); } catch (e) { say((e as Error).message, true); } }));
   $("test-sample").addEventListener("click", () => void getText(fixture).then(make, (e: Error) => say(e.message, true)));
+
+  const sayShine = (t: string, bad = false) => { const s = $("shine-status"); s.textContent = t; s.className = `status ${bad ? "bad" : ""}`; };
+  const makeShine = async (text: string) => {
+    try {
+      const r = await ask("test-plate", { text, shine: true });
+      if (!r.safety.safe) throw new Error("This file failed a safety check: " + r.safety.findings.find((f) => !f.ok)!.detail);
+      save(r.output, "shine-test-heatbrush.gcode");
+      sayShine(`Saved. The brush part takes ${minutes(r.safety.brushSeconds)} at ${r.strokes.temp} °C. All ${r.safety.findings.length} safety checks passed.`);
+    } catch (e) { sayShine((e as Error).message, true); }
+  };
+  fileBox($("shine-box"), $<HTMLInputElement>("shine-file"), (f) => void f.arrayBuffer().then((b) => { try { void makeShine(sliceText(new Uint8Array(b), f.name)); } catch (e) { sayShine((e as Error).message, true); } }));
+  $("shine-sample").addEventListener("click", () => void getText(plain).then(makeShine, (e: Error) => sayShine(e.message, true)));
+  const best = bestShine.get();
+  SHINE_TEST.heights.forEach((trim, row) => SHINE_TEST.speeds.forEach((speed) => {
+    const b = document.createElement("button"), height = ["at the surface", "0.05 mm lower", "0.1 mm lower"][row];
+    b.type = "button"; b.setAttribute("aria-label", `${speed} mm/s, ${height}`); b.setAttribute("aria-pressed", String(best?.speed === speed && best.trim === trim));
+    b.addEventListener("click", () => {
+      bestShine.set({ speed, trim });
+      for (const o of $("shine-plate").children) o.setAttribute("aria-pressed", String(o === b));
+      const go = Object.assign(document.createElement("button"), { type: "button", className: "link", textContent: "Polish a shape with it" });
+      go.addEventListener("click", () => { setFinish("shine"); location.hash = "burn"; });
+      $("shine-pick").replaceChildren(`Saved: ${speed} mm/s, ${height}. `, go);
+    });
+    $("shine-plate").append(b);
+  }));
 
   const place = () => pins.forEach((b, i) => { b.style.left = `${(corners[i].x / photo!.width) * 100}%`; b.style.top = `${(corners[i].y / photo!.height) * 100}%`; });
   const read = async () => {
