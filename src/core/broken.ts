@@ -3,7 +3,7 @@ export interface Broken { name: string; rule: string; text: string }
 
 export function broken(good: string): Broken[] {
   const lines = good.split("\n");
-  const at = lines.indexOf("; brushing") + 1;
+  const at = lines.findIndex((l, i) => i > lines.indexOf("; brushing") && l.startsWith("G1"));
   const end = lines.indexOf("; brushing done");
   const stroke = lines.findIndex((l, i) => i > at + 40 && i < end && /^G1 X\S+ Y\S+ F/.test(l) && !/F12000/.test(l));
   const edit = (f: (l: string[]) => void) => { const c = [...lines]; f(c); return c.join("\n"); };
@@ -43,6 +43,10 @@ export function broken(good: string): Broken[] {
     { name: "the print head stays hot during brushing", rule: "cool", text: swap("M104 S0 T0", "; still hot") },
     { name: "the print head comes back too hot", rule: "back", text: edit((l) => { const i = l.findLastIndex((x) => /^M109 S\d+ T0$/.test(x)); l[i] = "M109 S300 T0"; }) },
     { name: "a third head is heated", rule: "known", text: edit((l) => l.splice(at - 1, 0, "M104 S300 T1")) },
+    { name: "a slower print speed is left as it is", rule: "slow", text: lines.filter((l) => l !== "M220 S100").join("\n") },
+    { name: "the print speed is set to half", rule: "known", text: edit((l) => l.splice(at, 0, "M220 S50")) },
+    { name: "an object that is not in the print", rule: "known", text: edit((l) => { const i = l.findIndex((x, n) => n > at - 3 && x.startsWith("EXCLUDE_OBJECT_START")); l[i] += "_other"; }) },
+    { name: "the loaded head comes back down to the picture", rule: "back", text: edit((l) => l.splice(lastBack + 2, 0, "G1 X150 Y140 F12000", "G1 Z3.05 F600")) },
     { name: "an unknown command slips in", rule: "known", text: edit((l) => l.splice(at, 0, "SAVE_CONFIG")) },
   ];
 }

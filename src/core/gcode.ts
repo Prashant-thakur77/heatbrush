@@ -4,6 +4,9 @@ import { distanceTo, makeGrid, type Grid } from "./grid";
 /** A sliced file we will not touch, with a reason the user can act on. */
 export class RefusedFile extends Error {}
 
+/** Something to know before printing. With `only`, it matters for burning or for shine alone. */
+export interface Note { text: string; only?: "burn" | "shine" }
+
 export interface SlicedPrint {
   lines: string[];
   /** Height of the finished top face, mm */
@@ -18,9 +21,13 @@ export interface SlicedPrint {
   mask: Grid;
   /** The brush block goes before this line */
   insertAt: number;
+  /** What each head is heated to just before insertAt, °C. Heads that wait their turn are kept warm. */
+  heats: number[];
+  /** Objects the printer can skip by name, with their outline on the bed */
+  objects: { name: string; outline: [number, number][] }[];
   /** Machine state just before insertAt */
   state: { x: number; y: number; z: number; feed: number; accel: number; relativeE: boolean };
-  warnings: string[];
+  warnings: Note[];
 }
 
 const NOT_THE_PART = /^(Prime tower|Skirt|Brim|Support|Support interface|Support transition|Custom|Undefined)$/i;
@@ -61,7 +68,9 @@ export function readSliced(text: string): SlicedPrint {
   let printing = false;
   let topZ = -Infinity, topTool = 0, lastExtrusion = -1;
   let top: Stroke[] = [];
-  const temps = [0, 0, 0, 0];
+  const temps = [0, 0, 0, 0], now = [0, 0, 0, 0];
+  let heats = now;
+  const objects: SlicedPrint["objects"] = [];
   const used = new Set<number>();
   let state: SlicedPrint["state"] | undefined;
   let insertAt = -1;
@@ -71,7 +80,7 @@ export function readSliced(text: string): SlicedPrint {
     if (line.startsWith(";")) {
       if (line.startsWith(";TYPE:")) {
         type = line.slice(6).trim();
-        if (type === "Custom" && printing) { insertAt = i; state = { x, y, z, feed, accel, relativeE }; }
+        if (type === "Custom" && printing) { insertAt = i; heats = [...now]; state = { x, y, z, feed, accel, relativeE }; }
       } else if (line.startsWith(";WIDTH:")) width = Number(line.slice(7)) || width;
       else if (line.startsWith(";LAYER_CHANGE")) printing = true;
       continue;
@@ -109,6 +118,10 @@ export function readSliced(text: string): SlicedPrint {
       const w = words(c);
       const t = w.T ?? tool;
       if (w.S > 0 && t < 4) temps[t] = w.S;
+      if (w.S >= 0 && t < 4) now[t] = w.S;
+    } else if (c.startsWith("EXCLUDE_OBJECT_DEFINE")) {
+      const name = /\bNAME=(\S+)/.exec(c)?.[1], points = /\bPOLYGON=(\[\S*\])/.exec(c)?.[1];
+      if (name) { let outline: [number, number][] = []; try { outline = JSON.parse(points ?? "[]") as [number, number][]; } catch { /* a name is enough when there is one object */ } objects.push({ name, outline }); }
     } else if (/^SET_VELOCITY_LIMIT\b/i.test(c)) {
       const m = /\bACCEL=(\d+(?:\.\d+)?)/i.exec(c);
       if (m) accel = Number(m[1]);
@@ -125,16 +138,33 @@ export function readSliced(text: string): SlicedPrint {
   const depth = distanceTo(mask, (v) => v === 0);
   let deepest = 0;
   for (const d of depth) if (d > deepest) deepest = d;
-  if (deepest < 5) throw new RefusedFile("The top face is too small. The brush needs a flat top at least 10 x 10 mm.");
+  if (deepest < 5) throw new RefusedFile("The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.");
 
   const filament = (setting(lines, "filament_settings_id") ?? setting(lines, "filament_type") ?? "").split(";")[topTool]?.replace(/"/g, "").trim() ?? "";
-  const warnings: string[] = [];
-  if (!/wood/i.test(filament)) warnings.push(`This file was sliced for ${filament || "an unnamed filament"}. It will not burn dark like wood-filled PLA. To polish a picture into ordinary PLA, use Shine.`);
   return {
     lines, topZ, tool: topTool, toolsUsed: [...used].sort(), nozzleTemp: temps[topTool] || 210,
     bedTemp: Number((setting(lines, "hot_plate_temp") ?? "").split(",")[0]) || 0,
-    filament, mask, insertAt, state, warnings,
+    filament, mask, insertAt, heats, objects, state, warnings: notes(lines, topTool, filament),
   };
+}
+
+/** Thinnest solid skin under the top face that we trust under a 300 °C tip, mm. The stock 0.20 mm profile has 1 mm, the 0.12 mm one only 0.6. */
+const SKIN = 0.8;
+/** The nozzle the lab data and the brush width belong to, mm */
+const NOZZLE = 0.4;
+
+/** The notes that matter for this way of using the brush. */
+export const notesFor = (all: Note[], kind: "burn" | "shine"): string[] => all.filter((n) => !n.only || n.only === kind).map((n) => n.text);
+
+function notes(lines: string[], head: number, filament: string): Note[] {
+  const list = (key: string) => (setting(lines, key) ?? "").split(/[,;]/).map((v) => v.replace(/"/g, "").trim()), num = (key: string) => parseFloat(list(key)[0]);
+  const out: Note[] = [], material = list("filament_type")[head] ?? "", nozzles = list("nozzle_diameter").map(Number), layers = num("top_shell_layers"), skin = Math.max(layers * num("layer_height"), layers > 0 ? num("top_shell_thickness") || 0 : 0);
+  if (material && !/^PLA/i.test(material)) out.push({ text: `This file is for ${material}. The heats and speeds here are worked out for PLA only.` });
+  if (nozzles[3] && nozzles[3] !== NOZZLE) out.push({ text: `This file is set up for ${nozzles[3]} mm nozzles. The brush is planned for a ${NOZZLE} mm nozzle in head 4, so check which one is in there.` });
+  if (skin < SKIN - 0.001 && num("sparse_infill_density") < 100) out.push({ text: `There is only ${+skin.toFixed(2)} mm of solid plastic under the top face. The hot brush could sink in. Set at least ${SKIN} mm of top shell and slice again.` });
+  if (list("ironing_type")[0] && list("ironing_type")[0] !== "no ironing") out.push({ text: "The top of this print is ironed, so it is smooth already and the shape may not stand out. Turn ironing off and slice again.", only: "shine" });
+  if (!/wood/i.test(filament)) out.push({ only: "burn", text: `This file was sliced for ${filament || "an unnamed filament"}. It will not burn dark like wood-filled PLA. To polish a picture into ordinary PLA, use Shine.` });
+  return out;
 }
 
 function flattenArc(x1: number, y1: number, x2: number, y2: number, i: number, j: number, clockwise: boolean, width: number): Stroke[] {

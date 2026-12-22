@@ -11,6 +11,12 @@ export const BRUSH_ACCEL = 1000;
 const mm = (v: number) => String(Math.round(v * 1000) / 1000);
 const feed = (mmPerS: number) => String(Math.round(mmPerS * 600) / 10);
 
+/** The object a point belongs to, so the printer can skip the brush on an object that was cancelled. */
+function objectAt(objects: SlicedPrint["objects"], x: number, y: number): string | undefined {
+  const inside = ({ outline: o }: SlicedPrint["objects"][number]) => o.reduce((odd, [ax, ay], i) => { const [bx, by] = o[(i + 1) % o.length]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd; }, false);
+  return (objects.length === 1 ? objects[0] : objects.find(inside))?.name;
+}
+
 /** Puts one brush block in front of the end sequence. Every original line stays as it was. */
 export function writeBrushed(print: SlicedPrint, plan: Plan, version: string): string {
   const block = brushBlock(print, plan, version);
@@ -31,6 +37,7 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
     "G90",
     `G1 Z${mm(high)} F600`,
     `M104 S0 T${tool}`,
+    ...print.heats.flatMap((t, n) => (t > 0 && n !== tool && n !== B ? [`M104 S0 T${n}`] : [])),
     `M104 S${b.temp} T${B} A0`,
     `T${B} A0`,
     "M106 S0",
@@ -42,27 +49,32 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
     `SET_VELOCITY_LIMIT ACCEL=${BRUSH_ACCEL}`,
     "; brushing",
   ];
-  let done = 0, told = -1;
+  let done = 0, told = -1, object: string | undefined;
   plan.runs.forEach((run, r) => {
     const contact = topZ + (plan.heights?.[r] ?? b.trim);
     const first = run[0];
     const l = Math.hypot(first.x2 - first.x1, first.y2 - first.y1) || 1;
     // Come down on a slope so the nozzle never stands still on the wood.
     const sx = first.x1 - ((first.x2 - first.x1) / l) * HOP, sy = first.y1 - ((first.y2 - first.y1) / l) * HOP;
-    out.push(`G1 X${mm(sx)} Y${mm(sy)} F12000`, `G1 X${mm(first.x1)} Y${mm(first.y1)} Z${mm(contact)} F1200`);
+    const here = objectAt(print.objects, first.x1, first.y1);
+    if (here !== object) { if (object) out.push(`EXCLUDE_OBJECT_END NAME=${object}`); if (here) out.push(`EXCLUDE_OBJECT_START NAME=${here}`); object = here; }
+    // Someone may have changed the print speed on the screen. A slower brush would burn deeper, so it goes back to 100% here and every minute.
+    out.push("M220 S100", `G1 X${mm(sx)} Y${mm(sy)} F12000`, `G1 X${mm(first.x1)} Y${mm(first.y1)} Z${mm(contact)} F1200`);
     let lastFeed = "";
     for (const m of run) {
       const f = feed(m.speed);
       out.push(`G1 X${mm(m.x2)} Y${mm(m.y2)}${f === lastFeed ? "" : ` F${f}`}`);
       lastFeed = f;
       done += Math.hypot(m.x2 - m.x1, m.y2 - m.y1) / m.speed;
-      const percent = Math.floor((done / plan.brushSeconds) * 100);
-      if (percent !== told) { told = percent; out.push(`M73 P${Math.min(99, percent)} R${Math.ceil((plan.brushSeconds - done) / 60)}`); }
+      // The slicer has already counted to 99%. Stay there and count the minutes down.
+      const left = Math.ceil((plan.brushSeconds - done) / 60 - 1e-6);
+      if (left !== told) { told = left; out.push(`M73 P99 R${Math.max(0, left)}`, "M220 S100"); }
     }
     const end = run[run.length - 1];
     const k = Math.hypot(end.x2 - end.x1, end.y2 - end.y1) || 1;
     out.push(`G1 X${mm(end.x2 + ((end.x2 - end.x1) / k) * HOP)} Y${mm(end.y2 + ((end.y2 - end.y1) / k) * HOP)} Z${mm(hop)} F1200`);
   });
+  if (object) out.push(`EXCLUDE_OBJECT_END NAME=${object}`);
   out.push(
     "; brushing done",
     `G1 Z${mm(high)} F600`,
@@ -76,8 +88,7 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
     "G90",
     state.relativeE ? "M83" : "M82",
     `SET_VELOCITY_LIMIT ACCEL=${mm(state.accel)}`,
-    `G1 X${mm(state.x)} Y${mm(state.y)} F12000`,
-    `G1 Z${mm(state.z)} F600`,
+    "; the print head stays away from the finished face: the U1's end sequence lifts and parks it from here",
     `G1 F${mm(state.feed || 6000)}`,
     BLOCK_END,
   );

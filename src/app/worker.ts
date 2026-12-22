@@ -1,7 +1,7 @@
 import { centre, make, VERSION } from "../core/job";
 import { isSet, pieces } from "../core/pieces";
 import { planShineTest, shineTemp, type ShineSettings } from "../core/shine";
-import { readSliced, type SlicedPrint } from "../core/gcode";
+import { readSliced, type Note, type SlicedPrint } from "../core/gcode";
 import type { Picture, PictureSettings } from "../core/image";
 import type { BrushSettings } from "../core/plan";
 import { checkFile, type SafetyReport } from "../core/safety";
@@ -14,7 +14,7 @@ import type { Grid } from "../core/grid";
 import { woodGrain } from "../core/grain";
 import { broken } from "../core/broken";
 
-export interface PlateInfo { topZ: number; tool: number; filament: string; nozzleTemp: number; warnings: string[]; mask: Grid; grain: Float32Array; x: number; y: number; width: number; height: number; /** Plates in a set, or 1 */ plates: number; /** Size of one plate */ each: { width: number; height: number }; shineTemp: number }
+export interface PlateInfo { topZ: number; tool: number; filament: string; nozzleTemp: number; warnings: Note[]; mask: Grid; grain: Float32Array; x: number; y: number; width: number; height: number; /** Plates in a set, or 1 */ plates: number; /** Size of one plate */ each: { width: number; height: number }; shineTemp: number }
 export interface BurnResult { output: string; strokes: WrittenStrokes; want: Grid; darkest: number; contactMm: number; safety: SafetyReport }
 /** What the check said about a good file with one thing broken in it */
 export interface BreakResult { safety: SafetyReport; line: number; was: string; now: string }

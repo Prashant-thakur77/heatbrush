@@ -6,7 +6,7 @@ import { sliceText } from "../core/threemf";
 import { centre, make, QUICK, VERSION } from "../core/job";
 import { QR_SQUARE, qrCode } from "../core/qr";
 import { checkFile } from "../core/safety";
-import { readSliced } from "../core/gcode";
+import { notesFor, readSliced, type SlicedPrint } from "../core/gcode";
 import { planTestPlate } from "../core/testplate";
 import { planShineTest, SHINE } from "../core/shine";
 import { writeBrushed } from "../core/block";
@@ -45,7 +45,10 @@ Head 4 must be empty and clean. Stay with the printer. Results are predictions u
 const readGcode = (path: string): string => sliceText(readFileSync(path), path);
 
 function main(): number {
+  // “--height -0.05” reads as two options, so join it first.
+  const args = process.argv.slice(2).reduce<string[]>((all, a) => { if (/^-\.?\d/.test(a) && all.at(-1)?.startsWith("--")) all[all.length - 1] += `=${a}`; else all.push(a); return all; }, []);
   const { values: v, positionals: [command, ...rest] } = parseArgs({
+    args,
     allowPositionals: true,
     options: {
       out: { type: "string", short: "o" }, size: { type: "string" }, mode: { type: "string" }, temp: { type: "string" }, slowest: { type: "string" },
@@ -63,11 +66,14 @@ function main(): number {
     return 0;
   };
 
+  const tell = (p: SlicedPrint, kind: "burn" | "shine") => { for (const w of notesFor(p.warnings, kind)) console.error(`Note: ${w}`); };
+
   if (v.help || !command) { console.log(HELP); return command || v.help ? 0 : 2; }
   if (command === "shine") {
     need(2, "Give a picture and a sliced file.");
     const source = readGcode(rest[rest.length - 1]);
     const job = make(rest.slice(0, -1).map(readPicture), source, v.size ? { size: num(v.size, 60) } : {}, { shine: true, second: v.second ? readPicture(v.second) : undefined, brush: { trim: num(v.height, 0), ...(v.temp ? { temp: num(v.temp, 0) } : {}) } });
+    tell(job.print, "shine");
     return save(job.output, source, job.plan.brushSeconds / 60);
   }
   if (command === "qr") {
@@ -76,6 +82,7 @@ function main(): number {
     if (size / code.squares < QR_SQUARE) throw new Error(`Each square would be ${(size / code.squares).toFixed(1)} mm wide. Use --size ${Math.ceil(code.squares * QR_SQUARE)} or more, or a shorter text.`);
     const job = make([code.picture], source, { size, mode: "line" }, { brush: { trim: num(v.height, 0) } }), top = centre(job.print.mask);
     if (size > Math.min(top.width, top.height)) throw new Error(`The code is ${size} mm wide and the plate ${Math.round(Math.min(top.width, top.height))} mm. Use a larger plate or a shorter text.`);
+    tell(job.print, "burn");
     return save(job.output, source, job.plan.brushSeconds / 60);
   }
   if (command === "burn") {
@@ -86,7 +93,7 @@ function main(): number {
     const profile = saved ? loadProfile(saved) : publishedProfile;
     const all = rest.slice(0, -1).map(readPicture), picture = all[0];
     const job = make(all, source, { size: num(v.size, v.quick ? QUICK.size * Math.min(1, picture.width / picture.height) : 60), oval: v.oval ?? v.quick ?? false, mode: (v.mode as "photo" | "line") ?? "photo" }, { brush: { temp: num(v.temp, 300), slowest: num(v.slowest, v.quick ? QUICK.slowest : 1.5), trim: num(v.height, profile === publishedProfile ? 0 : saved?.trim ?? 0), pitch: num(v.pitch, 0.4), profile } });
-    for (const w of job.print.warnings) console.error(`Note: ${w}`);
+    tell(job.print, "burn");
     if (v.preview) {
       const g = shadesFrom(job.plan.runs.flat(), job.want, job.plan.settings.temp, profile);
       const png = new PNG({ width: g.w, height: g.h });
@@ -115,11 +122,13 @@ function main(): number {
     const source = readGcode(rest[0]);
     const print = readSliced(source);
     const plan = planTestPlate(print, { temp: num(v.temp, 300) });
+    tell(print, "burn");
     return save(writeBrushed(print, plan, VERSION), source, plan.brushSeconds / 60);
   }
   if (command === "shine-test") {
     need(1, "Give the sliced test plate.");
     const source = readGcode(rest[0]), print = readSliced(source), plan = planShineTest(print, v.temp ? num(v.temp, 0) : undefined);
+    tell(print, "shine");
     return save(writeBrushed(print, plan, VERSION), source, plan.brushSeconds / 60);
   }
   throw new Error(`Unknown command “${command}”. Run “heatbrush --help”.`);

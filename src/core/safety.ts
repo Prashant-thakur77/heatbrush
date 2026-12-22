@@ -10,7 +10,7 @@ export interface SafetyReport { safe: boolean; findings: Finding[]; brushSeconds
  * firmware reads "E+5", "G1.0" or full-width digits differently from most readers, so close is not good enough.
  */
 const N = String.raw`\d{1,6}(?:\.\d{1,4})?`;
-const LINE = new RegExp(`^(?:|;[ -~]*|G90|M82|M83|M106 S0|T3 A0|T[0-2]|M10[49] S\\d{1,3} T(?:3 A0|[0-2])|M73 P\\d{1,3} R\\d{1,5}|SET_VELOCITY_LIMIT ACCEL=${N}|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE|G1(?= )(?: X-?${N})?(?: Y-?${N})?(?: Z${N})?(?: F${N})?)$`);
+const LINE = new RegExp(`^(?:|;[ -~]*|G90|M82|M83|M106 S0|T3 A0|T[0-2]|M10[49] S\\d{1,3} T(?:3 A0|[0-2])|M73 P\\d{1,3} R\\d{1,5}|SET_VELOCITY_LIMIT ACCEL=${N}|M220 S100|EXCLUDE_OBJECT_(?:START|END) NAME=[!-:<-~]{1,200}|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE|G1(?= )(?: X-?${N})?(?: Y-?${N})?(?: Z${N})?(?: F${N})?)$`);
 /** The same with filament in it, only to give a clearer reason */
 const PUSHES = /^G\d[^;]*E/i;
 
@@ -36,8 +36,8 @@ export const RULES: Record<string, string> = {
   still: "The brush never stops or lingers on the wood",
   slow: "The brush never goes slower than 1 mm/s",
   reach: "Every move is inside the U1's reach",
-  back: "The print head is back, hot and in place for the end",
-  cool: "The print head is off while the brush works",
+  back: "The print head is back and hot for the end, clear of the picture",
+  cool: "Every other head is off while the brush works",
   off: "The brush head is switched off afterwards",
   known: "Every line is one a brush step may use",
 };
@@ -83,7 +83,9 @@ export function checkFile(text: string, original?: string): SafetyReport {
   /** At the wipe station, where a macro has moved the head: x and y are not known until the next full move. */
   let atWipe = false;
   const heat = [0, 0, 0, 0], waited = [0, 0, 0, 0];
+  print.heats.forEach((t, n) => { heat[n] = waited[n] = t; });
   heat[printHead] = waited[printHead] = print.nozzleTemp;
+  let fullSpeed = false, object = "";
   let seconds = 0, mm = 0;
   const stay = new Map<number, number>();
 
@@ -114,7 +116,8 @@ export function checkFile(text: string, original?: string): SafetyReport {
         if (flat > 0.01 && Math.min(h, nh) < low) fail("clear", "The print head crosses the finished face too low.", i);
       } else if (Math.min(h, nh) < low) {
         if (heat[BRUSH_HEAD] < 200 || waited[BRUSH_HEAD] !== heat[BRUSH_HEAD]) fail("hot", "The brush comes down before it has been told to reach its temperature.", i);
-        if (heat.some((t, n) => n !== BRUSH_HEAD && t > 0)) fail("cool", `Head ${printHead + 1} is still heated while the brush is down.`, i);
+        if (heat.some((t, n) => n !== BRUSH_HEAD && t > 0)) fail("cool", `Head ${heat.findIndex((t, n) => n !== BRUSH_HEAD && t > 0) + 1} is still heated while the brush is down.`, i);
+        if (!fullSpeed) fail("slow", "The brush step does not set the print speed back to 100%. A slower setting on the screen would burn deeper.", i);
         if (accel < LEAST_ACCEL) fail("slow", `Acceleration is set to ${accel}, so the brush would crawl.`, i);
         if (onWood) {
           if (flat === 0) fail("still", "The brush is told to stay where it is while touching the wood.", i);
@@ -142,11 +145,12 @@ export function checkFile(text: string, original?: string): SafetyReport {
       continue;
     }
 
-    if (head === BRUSH_HEAD && !atWipe && h < low) fail("still", `“${code}” runs while the brush is touching the wood.`, i);
+    // Setting the speed back to 100% does not stop the head, so it may happen in the middle of a stroke.
+    if (head === BRUSH_HEAD && !atWipe && h < low && code !== "M220 S100") fail("still", `“${code}” runs while the brush is touching the wood.`, i);
     if (/^M10[49]/.test(code)) {
       const wait = code.startsWith("M109");
       if (w.S > U1.maxHeadTemp) fail("temp", `Head ${w.T + 1} is set to ${w.S} °C.`, i);
-      if (w.T !== BRUSH_HEAD && w.T !== printHead) fail("known", `Head ${w.T + 1} has no part in the brush step.`, i);
+      if (w.T !== BRUSH_HEAD && w.T !== printHead && w.S !== 0) fail("known", `Head ${w.T + 1} has no part in the brush step.`, i);
       if (w.T === printHead && w.S !== 0 && w.S !== print.nozzleTemp) fail("back", `The print head is set to ${w.S} °C. The sliced file uses ${print.nozzleTemp} °C.`, i);
       if (wait && !atWipe) fail("still", "A head heats up over the print instead of at the wipe station.", i);
       heat[w.T] = w.S;
@@ -163,12 +167,18 @@ export function checkFile(text: string, original?: string): SafetyReport {
       if (code.startsWith("ROUGHLY")) absolute = false;
     } else if (code === "G90") absolute = true;
     else if (code === "M82" || code === "M83") relativeE = code === "M83";
-    else if (code.startsWith("SET_VELOCITY")) accel = Number(code.split("=")[1]);
+    else if (code === "M220 S100") fullSpeed = true;
+    else if (code.startsWith("EXCLUDE_OBJECT")) {
+      const name = code.slice(code.indexOf("=") + 1), start = code.startsWith("EXCLUDE_OBJECT_START");
+      if (!print.objects.some((o) => o.name === name) || (start ? object !== "" : object !== name)) fail("known", `“${name.slice(0, 40)}” is not an object of this print, or its start and end do not match.`, i);
+      object = start ? name : "";
+    } else if (code.startsWith("SET_VELOCITY")) accel = Number(code.split("=")[1]);
   }
   if (heat[BRUSH_HEAD] > 0) fail("off", "The brush head is still heating after the brush step.");
   if (head !== printHead) fail("back", `Head ${head + 1} is active at the end instead of head ${printHead + 1}.`);
   else if (waited[printHead] !== print.nozzleTemp || heat[printHead] !== print.nozzleTemp) fail("back", "The print head is not hot again. The end of the print would stop with an error.");
-  else if (atWipe || !absolute || Math.abs(x - s.x) > 0.01 || Math.abs(y - s.y) > 0.01 || Math.abs(h - s.z) > 0.01) fail("back", "The print head does not return to where the sliced file left it.");
+  else if (object) fail("back", "The brush step ends inside an object the printer could skip.");
+  else if (!atWipe || !absolute || h < topZ + 2) fail("back", "The print head does not wait beside the bed, above the print.");
   else if (Math.abs(accel - s.accel) > 0.01) fail("back", "The acceleration is not set back.");
   else if (relativeE !== s.relativeE) fail("back", "The filament mode is not set back.");
   else if (s.feed && Math.abs(feed - s.feed) > 0.01) fail("back", "The speed is not set back.");
