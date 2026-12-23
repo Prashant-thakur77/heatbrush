@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { strToU8, zipSync } from "fflate";
 import { notesFor, readSliced, words } from "../src/core/gcode";
 import { centre } from "../src/core/job";
+import { sliceText } from "../src/core/threemf";
 import { fixture } from "./util";
 
 const area = (name: string) => readSliced(fixture(name)).mask.data.reduce((a, b) => a + b, 0) * 0.04;
@@ -61,4 +63,15 @@ describe("files it refuses", () => {
     expect(says(with_("ironing_type", "top"), "shine")).toMatch(/ironed/);
     expect(says(with_("ironing_type", "top"))).toBe("");
   });
+});
+
+describe("sliced 3MF files", () => {
+  const pack = (files: Record<string, string>) => zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])));
+  const text = fixture("plaque-70");
+  it("reads the plate inside", () => expect(sliceText(pack({ "Metadata/plate_1.gcode": text, "3D/3dmodel.model": "<model/>" }), "plate.gcode.3mf")).toBe(text));
+  it.each([
+    ["a project that was never sliced", pack({ "3D/3dmodel.model": "<model/>" }), "no sliced plate"],
+    ["two plates", pack({ "Metadata/plate_1.gcode": text, "Metadata/plate_2.gcode": text }), "more than one plate"],
+    ["a damaged file", new Uint8Array([80, 75, 3, 4, 9, 9]), "sliced plate"],
+  ])("refuses %s with a reason", (_, bytes, why) => expect(() => sliceText(bytes, "plate.3mf")).toThrow(new RegExp(`${why}|damaged`)));
 });

@@ -128,25 +128,10 @@ If a file with that name is already there, it stops. Add `--replace` to overwrit
 
 This was tried with Snapmaker's own file service running in Docker, not with a real U1. The address may need to be allowed in the printer's settings. If it does not answer, copy the file with a USB stick.
 
-With `--in-place`, the result replaces the sliced file. That is how a slicer's post-processing script hands over a file, so it should also work from there. Nobody has tried it inside Snapmaker Orca's window yet. If you do, export the file and check it, because Orca users report that scripts are skipped when a print is sent straight to the printer.
+### Inside Snapmaker Orca
 
-## When a file is refused
+With one line in the settings, Orca can add the picture to every export by itself. [Orca setup](ORCA.md) has the line for each system.
 
-| Message | What to do |
-|---|---|
-| This is not a Snapmaker U1 file | Choose the U1 in Snapmaker Orca and slice again |
-| This file prints objects one by one | Set the print sequence to "By layer" |
-| This file already has a HeatBrush block | Use the file straight from the slicer |
-| No end sequence found | Put the stock end G-code back in the printer settings |
+## When something goes wrong
 
-## If something looks wrong
-
-Cancel the print. The plate itself is already finished when brushing starts.
-
-- **Smears or shine instead of brown:** the nozzle was not clean, or the filament has little wood.
-- **No mark at all:** head 4 is too high. Lower the brush height, or calibrate the heads again.
-- **A groove:** head 4 is too low. Raise the brush height.
-- **Shine does not show:** the top was ironed, or the filament is already glossy. Turn ironing off, then run the shine test.
-- **Too dark:** raise the slowest speed, or lower the brush heat.
-- **Too light:** set the slowest speed to 1 mm/s.
-- **A mark on one side only:** the plate is not flat. Level the bed and iron the top face.
+Cancel the print first if the printer is moving. The plate itself is already finished when brushing starts. [Troubleshooting](TROUBLESHOOTING.md) has every message, what to do after a pause or a power cut, and what a bad result usually means.
