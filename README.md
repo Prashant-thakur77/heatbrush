@@ -97,6 +97,7 @@ The [evaluation](docs/EVAL.md) has the methods and limits, and [every number has
 ```bash
 npm run evidence -- --firmware
 npm run slices -- --firmware
+npm run uploads
 ```
 
 ## Where the heat data comes from
@@ -115,7 +116,7 @@ HeatBrush burns the flat top of a finished plate instead, after one head swap, a
 - It cannot show fine detail. The hot tip is about 1.3 mm wide in the lab study, and nobody has measured it on a U1.
 - It cannot promise a clean surface. A slow, very hot nozzle can roughen a top face or leave small holes. The test plate is there to show how much.
 - It burns flat tops only, not walls or curves.
-- It does not slice, and it does not send anything to your printer.
+- It does not slice, and it never starts a print. The command line tool can copy a finished file to the printer, but someone has to press print there.
 - It does not promise the exact shade. The first real print will show how far off the prediction is.
 
 ## Inside
@@ -132,6 +133,7 @@ HeatBrush burns the flat top of a finished plate instead, after one head swap, a
 | `src/app` | The tool that makes a print file |
 | `src/cli` | The same tools for the command line |
 | `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
+| `upload-check` | Runs the part of Snapmaker's U1 software that receives print files |
 | `slice-check` | Slices 50 parts in Snapmaker Orca, without a screen, and tries each one |
 | `science` | The lab data, its two sources and the fit |
 | `samples/ready` | Nine finished print files: two tests, a two-in-one plate, a QR code, a portrait, a snowflake, tags and coasters |
@@ -154,7 +156,10 @@ The same planner works from the command line:
 
 ```bash
 npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode
+npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20
 ```
+
+`send` runs the safety check, then copies the file to the printer's list over your own network. It never starts a print. It has been tried on Snapmaker's file service running in Docker, where 9 of 9 ready files arrived unchanged and 42 of 42 broken ones were held back, and never yet on a real U1.
 
 ## Help out
 

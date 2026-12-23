@@ -104,6 +104,7 @@ npm run heatbrush -- plate plaque 70 -o plate.stl
 npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode --preview ready.png
 npm run heatbrush -- burn photo.jpg sliced.gcode -o quick.gcode --quick
 npm run heatbrush -- check ready.gcode sliced.gcode
+npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20
 npm run heatbrush -- test-plate sliced-test-plate.gcode -o test.gcode
 npm run heatbrush -- shine star.png sliced.gcode -o shiny.gcode
 npm run heatbrush -- shine heart.png sliced.gcode --second star.png -o two.gcode
@@ -114,6 +115,18 @@ npm run heatbrush -- burn maya.png leo.png zara.png sliced-tags.gcode -o tags.gc
 ```
 
 Give `check` the sliced file too, and it also confirms that no line from the slicer was changed. It ends with an error code when a file is unsafe, so scripts can stop on it.
+
+### Send a file to the printer
+
+`send` checks the file again, then copies it into the printer's file list over your own network. A file that fails the check is not sent. It never starts a print, because someone has to look at head 4 first.
+
+1. Find the printer's address on its screen, in the network settings.
+2. Run `npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20`, with your own address.
+3. At the printer, check that head 4 is empty and clean. Then choose the file and print it.
+
+If a file with that name is already there, it stops. Add `--replace` to overwrite it. If your printer asks for a key, put it in the `HEATBRUSH_KEY` environment variable.
+
+This was tried with Snapmaker's own file service running in Docker, not with a real U1. The address may need to be allowed in the printer's settings. If it does not answer, copy the file with a USB stick.
 
 With `--in-place`, the result replaces the sliced file. That is how a slicer's post-processing script hands over a file, so it should also work from there. Nobody has tried it inside Snapmaker Orca's window yet. If you do, export the file and check it, because Orca users report that scripts are skipped when a print is sent straight to the printer.
 

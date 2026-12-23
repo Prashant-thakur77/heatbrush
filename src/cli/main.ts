@@ -15,6 +15,7 @@ import { shadesFrom } from "../core/render";
 import { loadProfile, type SavedProfile } from "../core/calibrate";
 import { publishedProfile } from "../core/heat";
 import { readPicture } from "./files";
+import { nameFor, send } from "./send";
 
 const HELP = `heatbrush ${VERSION}  Draw on a finished print with an empty, hot Snapmaker U1 head.
 
@@ -34,6 +35,9 @@ const HELP = `heatbrush ${VERSION}  Draw on a finished print with an empty, hot 
       --size, --height as above, --temp ${SHINE.coolest} to ${SHINE.hottest} C (default: the print's own heat)
   heatbrush qr <text> <sliced.gcode> -o out.gcode           burn a QR code into wood PLA (--size, default 1.8 mm a square)
   heatbrush check <file.gcode> [sliced.gcode]               is this file safe to print?
+  heatbrush send <file.gcode> [sliced.gcode] --printer 192.168.1.20
+                                                            check it, then copy it to the printer. It never starts a print
+      --replace        overwrite a file with the same name
   heatbrush plate <${SHAPES.join("|")}> -o plate.stl        make a plate to slice (--size 70, --count 6)
   heatbrush test-plate <sliced.gcode> -o out.gcode          add the seven test patches for wood
   heatbrush shine-test <sliced.gcode> -o out.gcode          add the fifteen shine patches for any PLA
@@ -44,7 +48,7 @@ Head 4 must be empty and clean. Stay with the printer. Results are predictions u
 
 const readGcode = (path: string): string => sliceText(readFileSync(path), path);
 
-function main(): number {
+async function main(): Promise<number> {
   // “--height -0.05” reads as two options, so join it first.
   const args = process.argv.slice(2).reduce<string[]>((all, a) => { if (/^-\.?\d/.test(a) && all.at(-1)?.startsWith("--")) all[all.length - 1] += `=${a}`; else all.push(a); return all; }, []);
   const { values: v, positionals: [command, ...rest] } = parseArgs({
@@ -52,7 +56,7 @@ function main(): number {
     allowPositionals: true,
     options: {
       out: { type: "string", short: "o" }, size: { type: "string" }, mode: { type: "string" }, temp: { type: "string" }, slowest: { type: "string" },
-      pitch: { type: "string" }, profile: { type: "string" }, second: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, count: { type: "string" }, "in-place": { type: "boolean" }, quick: { type: "boolean" }, help: { type: "boolean", short: "h" },
+      pitch: { type: "string" }, profile: { type: "string" }, second: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, count: { type: "string" }, "in-place": { type: "boolean" }, quick: { type: "boolean" }, printer: { type: "string" }, replace: { type: "boolean" }, help: { type: "boolean", short: "h" },
     },
   });
   const num = (s: string | undefined, fallback: number) => { const n = s === undefined ? fallback : Number(s); if (!Number.isFinite(n)) throw new Error(`“${s}” is not a number.`); return n; };
@@ -110,6 +114,14 @@ function main(): number {
     if (!rest[1]) console.log("Not checked: whether the sliced part was changed. Add the sliced file to check that too.");
     return r.safe ? 0 : 1;
   }
+  if (command === "send") {
+    need(1, "Give a finished file.");
+    if (!v.printer) throw new Error("Add --printer and the address on the U1's screen, for example --printer 192.168.1.20.");
+    const { path, bytes } = await send({ name: nameFor(rest[0]), text: readFileSync(rest[0], "utf8"), sliced: rest[1] ? readGcode(rest[1]) : undefined }, v.printer, { replace: v.replace, key: process.env.HEATBRUSH_KEY });
+    console.log(`Safety check passed. Sent ${path} (${(bytes / 1e6).toFixed(1)} MB). Nothing is printing yet.`);
+    console.log("At the printer: head 4 empty, clean and calibrated. Then choose the file on the screen and stay with it.");
+    return 0;
+  }
   if (command === "plate") {
     need(1, "Give a shape.");
     if (!SHAPES.includes(rest[0] as Shape)) throw new Error(`Shapes: ${SHAPES.join(", ")}.`);
@@ -134,4 +146,4 @@ function main(): number {
   throw new Error(`Unknown command “${command}”. Run “heatbrush --help”.`);
 }
 
-try { process.exitCode = main(); } catch (e) { console.error((e as Error).message); process.exitCode = 2; }
+try { process.exitCode = await main(); } catch (e) { console.error((e as Error).message); process.exitCode = 2; }

@@ -1,0 +1,70 @@
+{
+  "what": "Files sent with “heatbrush send” to Snapmaker's u1-moonraker source, the service that stores print files on a U1, running in Docker with its own settings. The parts that need the printer, its cloud or its screen are left out. No real printer took part.",
+  "firmware": "2.2.0",
+  "source": "5c6acec",
+  "arrivedUnchanged": "9 of 9",
+  "readByTheService": "9 of 9",
+  "brokenFilesRefused": "42 of 42",
+  "brokenFilesThatArrived": 0,
+  "printsStarted": 0,
+  "secondFileWithTheSameName": {
+    "refused": true,
+    "withReplace": true
+  },
+  "files": [
+    {
+      "file": "quick-portrait.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "shine-snowflake.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "shine-tags.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "shine-test.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "shine-two.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "test-plate.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "wood-coasters.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "wood-qr.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    },
+    {
+      "file": "wood-tags.gcode",
+      "sent": true,
+      "sameBytes": true,
+      "readByTheService": true
+    }
+  ]
+}

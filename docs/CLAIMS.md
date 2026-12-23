@@ -1,6 +1,6 @@
 # Every published number and where it comes from
 
-`npm run evidence -- --firmware` writes the saved runs in `docs/evidence/`, and `npm run slices -- --firmware` writes the one about other people's parts. `npm test` fails if a value here differs from the saved run, or if the README, the evaluation or a page of the site uses a number that is not on this page.
+`npm run evidence -- --firmware` writes the saved runs in `docs/evidence/`, and `npm run slices -- --firmware` writes the one about other people's parts, and `npm run uploads` the one about sending files. `npm test` fails if a value here differs from the saved run, or if the README, the evaluation or a page of the site uses a number that is not on this page.
 
 | Claim | Value | Saved in |
 |---|---|---|
@@ -68,6 +68,10 @@
 | QR codes a scanner program read back from the planned shades | `20 of 20` | `ready.qr.readBack` |
 | QR code: smallest square tried, mm | `1.2` | `ready.qr.smallestSquareMm` |
 | QR code: smallest square advised, mm | `1.6` | `ready.qr.advisedSquareMm` |
+| Ready files that arrive unchanged when sent to Snapmaker's file service in Docker | `9 of 9` | `uploads.arrivedUnchanged` |
+| Broken files `send` holds back | `42 of 42` | `uploads.brokenFilesRefused` |
+| Broken files that reached the service | `0` | `uploads.brokenFilesThatArrived` |
+| Prints started by sending | `0` | `uploads.printsStarted` |
 | Heat rate at 300 °C compared with 340 °C | `0.39` | `model.heatRateAt300ComparedWith340` |
 | Heat gain from overlapping rows | `2.55` | `model.overlapGain` |
 | Both together | `0.99` | `model.together` |

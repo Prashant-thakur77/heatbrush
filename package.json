@@ -18,6 +18,7 @@
     "firmware": "scripts/firmware.sh",
     "evidence": "tsx scripts/evidence.ts",
     "slices": "tsx scripts/slices.ts",
+    "uploads": "tsx scripts/uploads.ts",
     "check:app": "tsx scripts/check-app.ts"
   },
   "dependencies": {
