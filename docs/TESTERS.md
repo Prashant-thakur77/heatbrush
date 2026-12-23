@@ -15,6 +15,8 @@ Both files use head 1 to print, head 4 as the brush, 0.4 mm nozzles and Snapmake
 
 ## Before you press print
 
+There is a [card to print and keep next to the printer](../public/test-card.pdf). It has the checklist, both plates at their real size and a code that opens the form.
+
 1. Empty head 4, clean its nozzle, then calibrate the head offsets.
 2. To use your own settings, download the plate under **Test plate** in the app, slice it, add it back and print the result.
 3. Stay with the printer. Do not pause it while the brush works.

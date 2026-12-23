@@ -19,7 +19,9 @@
     "evidence": "tsx scripts/evidence.ts",
     "slices": "tsx scripts/slices.ts",
     "uploads": "tsx scripts/uploads.ts",
-    "check:app": "tsx scripts/check-app.ts"
+    "check:app": "tsx scripts/check-app.ts",
+    "release": "tsx scripts/release.ts",
+    "test-card": "tsx scripts/test-card.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
