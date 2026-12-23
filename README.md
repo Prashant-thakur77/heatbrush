@@ -10,7 +10,7 @@
 <a href="docs/TESTERS.md"><img src="https://img.shields.io/badge/real_prints-looking_for_the_first-ff6236" alt="Real prints: looking for the first"></a>
 </p>
 
-<p align="center"><a href="https://heatbrush.prashantthakur.dev"><b>Try it in your browser</b></a> &nbsp;·&nbsp; <a href="docs/GUIDE.md">Guide</a> &nbsp;·&nbsp; <a href="samples/ready">Ready print files</a> &nbsp;·&nbsp; <a href="docs/EVAL.md">What was measured</a> &nbsp;·&nbsp; <a href="docs/TESTERS.md">Own a U1?</a></p>
+<p align="center"><a href="https://heatbrush.prashantthakur.dev"><b>Try it in your browser</b></a> &nbsp;·&nbsp; <a href="docs/README.md">Docs</a> &nbsp;·&nbsp; <a href="samples/ready">Ready print files</a> &nbsp;·&nbsp; <a href="docs/EVAL.md">What was measured</a> &nbsp;·&nbsp; <a href="docs/TESTERS.md">Own a U1?</a></p>
 
 You have one spool of wood filament and want your dog on a coaster. Printing it in four colours would take four spools and a head change on every layer. HeatBrush uses the spool you have. The U1 prints a plain plate, swaps once to an empty hot head, and that head draws the picture into the top. Slow strokes come out dark, fast strokes light.
 
@@ -34,6 +34,25 @@ If you have no wood filament, the same empty head can polish shapes into any PLA
 The red plate holds two pictures. The rows of the heart run left to right and the rows of the star front to back. Brushed metal lights up when the light comes from across its rows, and this plate should do the same: a heart with the lamp in front, a star with the lamp at the side.
 
 QR codes work for a link, a menu or your Wi-Fi. A scanner program read 20 of 20 codes back from the planned shades. Real wood still has to prove it.
+
+## How far each part is
+
+Every feature has to pass three stages. **Computed** means it makes a file, and that file passes the tests and the safety check. **Simulated** means the finished file also ran through Snapmaker's own published code on a computer. **Printed** means a real U1 did it.
+
+| Feature | Computed | Simulated | Printed |
+|---|---|---|---|
+| Burn a photo or a name into wood PLA | yes | yes | |
+| Shine: glossy shapes on any PLA | yes | yes | |
+| Two pictures in one plate | yes | yes | |
+| QR codes | yes, read back by a scanner program | yes | |
+| Sets of plates with one head swap | yes | yes | |
+| Test plates for wood and for shine | yes | yes | |
+| Your own shades from a photo of the test plate | yes, on drawn photos | does not apply | |
+| Copy a file to the printer with `send` | yes | yes | |
+| As a script inside Snapmaker Orca | yes, called the way Orca calls it | not in Orca's window | |
+| Shades shared by other owners | yes, the list is empty | does not apply | |
+
+The last column is empty because nobody has printed a plate yet. The [roadmap](docs/ROADMAP.md) has the plan for the first week with a real U1, with a limit for each day that decides if it passed.
 
 ## Try it in three steps
 
@@ -119,6 +138,8 @@ HeatBrush burns the flat top of a finished plate instead, after one head swap, a
 - It does not slice, and it never starts a print. The command line tool can copy a finished file to the printer, but someone has to press print there.
 - It does not promise the exact shade. The first real print will show how far off the prediction is.
 
+[All limits and open questions](docs/LIMITS.md).
+
 ## Inside
 
 <img src="docs/images/inside.webp" width="100%" alt="Your picture becomes shades and the sliced file gives the top face. The heat planner turns both into a brush step, which is added to the sliced file. A safety check reads the result and either lets you download it or refuses it.">
@@ -137,6 +158,8 @@ HeatBrush burns the flat top of a finished plate instead, after one head swap, a
 | `slice-check` | Slices 50 parts in Snapmaker Orca, without a screen, and tries each one |
 | `science` | The lab data, its two sources and the fit |
 | `samples/ready` | Nine finished print files: two tests, a two-in-one plate, a QR code, a portrait, a snowflake, tags and coasters |
+| `profiles` | Shades of real filaments, shared by their owners. Empty until the first print |
+| `data` | One row for every patch of a printed test plate. Empty until the first print |
 | `docs/evidence` | Saved runs behind every number |
 
 </details>
@@ -160,6 +183,17 @@ npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20
 ```
 
 `send` runs the safety check, then copies the file to the printer's list over your own network. It never starts a print. It has been tried on Snapmaker's file service running in Docker, where 9 of 9 ready files arrived unchanged and 42 of 42 broken ones were held back, and never yet on a real U1.
+
+Snapmaker Orca has a setting that runs a tool on every export. [Orca setup](docs/ORCA.md) has the line for each system, tested the way Orca calls it but not in its own window yet. The tool is also a single file, `heatbrush.js`, on the [release page](https://github.com/Prashant-thakur77/heatbrush/releases/latest).
+
+## Documentation
+
+| | |
+|---|---|
+| Print | [Guide](docs/GUIDE.md), [compatibility](docs/COMPATIBILITY.md), [Orca setup](docs/ORCA.md), [troubleshooting](docs/TROUBLESHOOTING.md), [questions](docs/FAQ.md) |
+| Test | [Test page](docs/TESTERS.md), [protocol](docs/PROTOCOL.md), [roadmap](docs/ROADMAP.md) |
+| Check the claims | [Evaluation](docs/EVAL.md), [every number](docs/CLAIMS.md), [limits](docs/LIMITS.md), [firmware check](docs/firmware-check.md) |
+| Build on it | [Architecture](docs/ARCHITECTURE.md), [parameters](docs/PARAMETERS.md), [file format](docs/FILE-FORMAT.md), [shared shades](profiles/README.md), [changes](CHANGELOG.md) |
 
 ## Help out
 

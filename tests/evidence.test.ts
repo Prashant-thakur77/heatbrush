@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { VERSION } from "../src/core/job";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -27,12 +28,12 @@ describe("no number is used without a source", () => {
   for (const n of ["1", "2", "3", "4"]) known.add(n);
   const pages = readdirSync(root).filter((f) => f.endsWith(".html"));
   // Scripts, styles, print-file lines and the readouts a script fills in are not claims.
-  const shown = (f: string) => (f.endsWith(".html") ? read(f).replace(/<(script|style|code|dt|head|output)\b[\s\S]*?<\/\1>|<p class="clock">[\s\S]*?<\/p>/g, "") : read(f));
-  it.each(["README.md", ...readdirSync(`${root}docs`).filter((f) => f.endsWith(".md") && f !== "CLAIMS.md").map((f) => `docs/${f}`), "profiles/README.md", ...pages])("%s", (f) => expect(numbers(shown(f)).filter((n) => !known.has(n))).toEqual([]));
+  const shown = (f: string) => (f.endsWith(".html") ? read(f).replace(/<(script|style|code|dt|head|output)\b[\s\S]*?<\/\1>|<p class="clock">[\s\S]*?<\/p>/g, "") : f === "CHANGELOG.md" ? read(f).replace(/^## \S+$|^\d+ \w+ \d{4}$/gm, "") : read(f));
+  it.each(["README.md", "CHANGELOG.md", ...readdirSync(`${root}docs`).filter((f) => f.endsWith(".md") && f !== "CLAIMS.md").map((f) => `docs/${f}`), "profiles/README.md", ...pages])("%s", (f) => expect(numbers(shown(f)).filter((n) => !known.has(n))).toEqual([]));
 });
 
 describe("links between the pages of the repository", () => {
-  const pages = ["README.md", "CONTRIBUTING.md", "profiles/README.md", "samples/ready/README.md", ...readdirSync(`${root}docs`).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)];
+  const pages = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "profiles/README.md", "samples/ready/README.md", ...readdirSync(`${root}docs`).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)];
   /** The name GitHub gives a heading. */
   const anchors = (f: string) => new Set([...read(f).replace(/```[\s\S]*?```/g, "").matchAll(/^#+ (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/`/g, "").replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/ /g, "-")));
   it.each(pages)("%s", (f) => {
@@ -42,4 +43,10 @@ describe("links between the pages of the repository", () => {
     });
     expect(dead).toEqual([]);
   });
+});
+
+it("the version in print files, the package and the newest entry of the changes agree", () => {
+  const { version } = JSON.parse(read("package.json"));
+  expect(VERSION).toBe(version);
+  expect(/^## (\S+)$/m.exec(read("CHANGELOG.md"))?.[1]).toBe(version);
 });

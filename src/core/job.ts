@@ -7,7 +7,7 @@ import { isSet, pieces } from "./pieces";
 import { planShine, planTwo, type ShineSettings } from "./shine";
 import { makeGrid } from "./grid";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.10.0";
 
 /** Settings for a burn in under half an hour: longest side in mm, lighter, in an oval. */
 export const QUICK = { size: 40, slowest: 2 } as const;
