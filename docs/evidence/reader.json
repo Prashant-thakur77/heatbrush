@@ -1,0 +1,627 @@
+{
+  "what": "The photo reader of the Test plate page, tried on photos drawn by a computer from known shades. Colour change in Delta E. No real plate was photographed.",
+  "photos": 14,
+  "patches": 98,
+  "averageError": 0.7,
+  "largestError": 7.3,
+  "byPhoto": {
+    "straight": {
+      "what": "straight, even daylight",
+      "largest": 2.3
+    },
+    "tilted": {
+      "what": "tilted",
+      "largest": 2.3
+    },
+    "uneven": {
+      "what": "one side 25% darker",
+      "largest": 1.8
+    },
+    "dim": {
+      "what": "dim room",
+      "largest": 3.6
+    },
+    "warm": {
+      "what": "warm lamp",
+      "largest": 7.3
+    },
+    "blue": {
+      "what": "blue shade",
+      "largest": 1.8
+    },
+    "everything": {
+      "what": "tilted, dim, warm and uneven",
+      "largest": 2.5
+    }
+  },
+  "readings": [
+    {
+      "photo": "straight",
+      "wood": "darkens as published",
+      "largestError": 2.3,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 63.1,
+          "read": 65.4
+        },
+        {
+          "speed": 1.5,
+          "drawn": 41,
+          "read": 41.5
+        },
+        {
+          "speed": 2,
+          "drawn": 27.8,
+          "read": 29.1
+        },
+        {
+          "speed": 3,
+          "drawn": 14.8,
+          "read": 15.3
+        },
+        {
+          "speed": 5,
+          "drawn": 6.6,
+          "read": 6.8
+        },
+        {
+          "speed": 10,
+          "drawn": 1.8,
+          "read": 1.6
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "straight",
+      "wood": "darkens 40% less",
+      "largestError": 0.9,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 37.9,
+          "read": 38.3
+        },
+        {
+          "speed": 1.5,
+          "drawn": 24.6,
+          "read": 24.9
+        },
+        {
+          "speed": 2,
+          "drawn": 16.7,
+          "read": 17.6
+        },
+        {
+          "speed": 3,
+          "drawn": 8.9,
+          "read": 9.2
+        },
+        {
+          "speed": 5,
+          "drawn": 3.9,
+          "read": 4
+        },
+        {
+          "speed": 10,
+          "drawn": 1.1,
+          "read": 1.2
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "tilted",
+      "wood": "darkens as published",
+      "largestError": 2.3,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 63.1,
+          "read": 65.4
+        },
+        {
+          "speed": 1.5,
+          "drawn": 41,
+          "read": 41.5
+        },
+        {
+          "speed": 2,
+          "drawn": 27.8,
+          "read": 28.4
+        },
+        {
+          "speed": 3,
+          "drawn": 14.8,
+          "read": 15.3
+        },
+        {
+          "speed": 5,
+          "drawn": 6.6,
+          "read": 6.8
+        },
+        {
+          "speed": 10,
+          "drawn": 1.8,
+          "read": 1.6
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0.5
+        }
+      ]
+    },
+    {
+      "photo": "tilted",
+      "wood": "darkens 40% less",
+      "largestError": 0.5,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 37.9,
+          "read": 38.3
+        },
+        {
+          "speed": 1.5,
+          "drawn": 24.6,
+          "read": 24.9
+        },
+        {
+          "speed": 2,
+          "drawn": 16.7,
+          "read": 16.8
+        },
+        {
+          "speed": 3,
+          "drawn": 8.9,
+          "read": 9.2
+        },
+        {
+          "speed": 5,
+          "drawn": 3.9,
+          "read": 3.7
+        },
+        {
+          "speed": 10,
+          "drawn": 1.1,
+          "read": 1.2
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0.5
+        }
+      ]
+    },
+    {
+      "photo": "uneven",
+      "wood": "darkens as published",
+      "largestError": 1.8,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 63.1,
+          "read": 64.9
+        },
+        {
+          "speed": 1.5,
+          "drawn": 41,
+          "read": 41.5
+        },
+        {
+          "speed": 2,
+          "drawn": 27.8,
+          "read": 28
+        },
+        {
+          "speed": 3,
+          "drawn": 14.8,
+          "read": 14.9
+        },
+        {
+          "speed": 5,
+          "drawn": 6.6,
+          "read": 6.4
+        },
+        {
+          "speed": 10,
+          "drawn": 1.8,
+          "read": 1.3
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "uneven",
+      "wood": "darkens 40% less",
+      "largestError": 0.4,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 37.9,
+          "read": 37.9
+        },
+        {
+          "speed": 1.5,
+          "drawn": 24.6,
+          "read": 24.9
+        },
+        {
+          "speed": 2,
+          "drawn": 16.7,
+          "read": 17
+        },
+        {
+          "speed": 3,
+          "drawn": 8.9,
+          "read": 9
+        },
+        {
+          "speed": 5,
+          "drawn": 3.9,
+          "read": 4.3
+        },
+        {
+          "speed": 10,
+          "drawn": 1.1,
+          "read": 0.8
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "dim",
+      "wood": "darkens as published",
+      "largestError": 3.6,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 63.1,
+          "read": 59.5
+        },
+        {
+          "speed": 1.5,
+          "drawn": 41,
+          "read": 39.1
+        },
+        {
+          "speed": 2,
+          "drawn": 27.8,
+          "read": 26.8
+        },
+        {
+          "speed": 3,
+          "drawn": 14.8,
+          "read": 14.1
+        },
+        {
+          "speed": 5,
+          "drawn": 6.6,
+          "read": 6.2
+        },
+        {
+          "speed": 10,
+          "drawn": 1.8,
+          "read": 1.6
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "dim",
+      "wood": "darkens 40% less",
+      "largestError": 2,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 37.9,
+          "read": 35.9
+        },
+        {
+          "speed": 1.5,
+          "drawn": 24.6,
+          "read": 23.3
+        },
+        {
+          "speed": 2,
+          "drawn": 16.7,
+          "read": 16.7
+        },
+        {
+          "speed": 3,
+          "drawn": 8.9,
+          "read": 8.8
+        },
+        {
+          "speed": 5,
+          "drawn": 3.9,
+          "read": 3.7
+        },
+        {
+          "speed": 10,
+          "drawn": 1.1,
+          "read": 1.4
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "warm",
+      "wood": "darkens as published",
+      "largestError": 7.3,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 63.1,
+          "read": 70.4
+        },
+        {
+          "speed": 1.5,
+          "drawn": 41,
+          "read": 42.7
+        },
+        {
+          "speed": 2,
+          "drawn": 27.8,
+          "read": 28.6
+        },
+        {
+          "speed": 3,
+          "drawn": 14.8,
+          "read": 13.8
+        },
+        {
+          "speed": 5,
+          "drawn": 6.6,
+          "read": 6.3
+        },
+        {
+          "speed": 10,
+          "drawn": 1.8,
+          "read": 1.9
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "warm",
+      "wood": "darkens 40% less",
+      "largestError": 1,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 37.9,
+          "read": 38.9
+        },
+        {
+          "speed": 1.5,
+          "drawn": 24.6,
+          "read": 24.1
+        },
+        {
+          "speed": 2,
+          "drawn": 16.7,
+          "read": 15.8
+        },
+        {
+          "speed": 3,
+          "drawn": 8.9,
+          "read": 8.1
+        },
+        {
+          "speed": 5,
+          "drawn": 3.9,
+          "read": 4.3
+        },
+        {
+          "speed": 10,
+          "drawn": 1.1,
+          "read": 1.2
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0
+        }
+      ]
+    },
+    {
+      "photo": "blue",
+      "wood": "darkens as published",
+      "largestError": 1.8,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 63.1,
+          "read": 62.9
+        },
+        {
+          "speed": 1.5,
+          "drawn": 41,
+          "read": 41.9
+        },
+        {
+          "speed": 2,
+          "drawn": 27.8,
+          "read": 29.6
+        },
+        {
+          "speed": 3,
+          "drawn": 14.8,
+          "read": 16.4
+        },
+        {
+          "speed": 5,
+          "drawn": 6.6,
+          "read": 7.2
+        },
+        {
+          "speed": 10,
+          "drawn": 1.8,
+          "read": 1.5
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0.4
+        }
+      ]
+    },
+    {
+      "photo": "blue",
+      "wood": "darkens 40% less",
+      "largestError": 1.5,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 37.9,
+          "read": 38.6
+        },
+        {
+          "speed": 1.5,
+          "drawn": 24.6,
+          "read": 25.8
+        },
+        {
+          "speed": 2,
+          "drawn": 16.7,
+          "read": 18.2
+        },
+        {
+          "speed": 3,
+          "drawn": 8.9,
+          "read": 9.5
+        },
+        {
+          "speed": 5,
+          "drawn": 3.9,
+          "read": 3.7
+        },
+        {
+          "speed": 10,
+          "drawn": 1.1,
+          "read": 1.1
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 0.4
+        }
+      ]
+    },
+    {
+      "photo": "everything",
+      "wood": "darkens as published",
+      "largestError": 2.5,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 63.1,
+          "read": 64.9
+        },
+        {
+          "speed": 1.5,
+          "drawn": 41,
+          "read": 40.3
+        },
+        {
+          "speed": 2,
+          "drawn": 27.8,
+          "read": 26.8
+        },
+        {
+          "speed": 3,
+          "drawn": 14.8,
+          "read": 12.3
+        },
+        {
+          "speed": 5,
+          "drawn": 6.6,
+          "read": 5.2
+        },
+        {
+          "speed": 10,
+          "drawn": 1.8,
+          "read": 1.6
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 1.2
+        }
+      ]
+    },
+    {
+      "photo": "everything",
+      "wood": "darkens 40% less",
+      "largestError": 2,
+      "patches": [
+        {
+          "speed": 1,
+          "drawn": 37.9,
+          "read": 37
+        },
+        {
+          "speed": 1.5,
+          "drawn": 24.6,
+          "read": 22.6
+        },
+        {
+          "speed": 2,
+          "drawn": 16.7,
+          "read": 15.1
+        },
+        {
+          "speed": 3,
+          "drawn": 8.9,
+          "read": 7.4
+        },
+        {
+          "speed": 5,
+          "drawn": 3.9,
+          "read": 3
+        },
+        {
+          "speed": 10,
+          "drawn": 1.1,
+          "read": 1.5
+        },
+        {
+          "speed": 40,
+          "drawn": 0,
+          "read": 1.2
+        }
+      ]
+    }
+  ]
+}

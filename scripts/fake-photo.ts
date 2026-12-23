@@ -8,8 +8,8 @@ import { TEST_PLATE } from "../src/core/testplate";
 import { sample } from "../src/core/grid";
 
 /** Draws the burned test plate as a camera would see it: tilted, unevenly lit and noisy. */
-export function fakePhoto(plan: Plan, like: Grid, c: { x: number; y: number }, truth: Profile, corners: Point[], opts: { light: number; noise: number; w?: number; h?: number }): Picture {
-  const w = opts.w ?? 1000, h = opts.h ?? 600;
+export function fakePhoto(plan: Plan, like: Grid, c: { x: number; y: number }, truth: Profile, corners: Point[], opts: { /** How much darker the right side is, 0 to 1 */ light: number; noise: number; w?: number; h?: number; /** Colour of the light, 1 is neutral */ lamp?: [number, number, number]; /** Brightness of the whole photo */ dim?: number }): Picture {
+  const lamp = opts.lamp ?? [1, 1, 1], dim = opts.dim ?? 1, w = opts.w ?? 1000, h = opts.h ?? 600;
   const shades = shadesFrom(plan.runs.flat(), like, plan.settings.temp, truth);
   const data = new Uint8ClampedArray(w * h * 4).fill(255);
   const map = plateToPhoto(corners);
@@ -22,7 +22,7 @@ export function fakePhoto(plan: Plan, like: Grid, c: { x: number; y: number }, t
     const rgb = truth.colour(sample(shades, c.x + u, c.y + v));
     const light = 1 - opts.light * (X / w);
     const n = rand() * opts.noise;
-    data.set(rgb.map((q) => q * light + n), (Y * w + X) * 4);
+    data.set(rgb.map((q, i) => q * light * dim * lamp[i] + n), (Y * w + X) * 4);
   }
   return { width: w, height: h, data };
 }

@@ -6,11 +6,13 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
-import { burn, make, QUICK, shine, VERSION, type Finish } from "../src/core/job";
+import { burn, centre, make, QUICK, shine, VERSION, type Finish } from "../src/core/job";
 import { readSliced } from "../src/core/gcode";
 import { checkFile } from "../src/core/safety";
 import { rmsError, shadesFrom } from "../src/core/render";
-import { CONTACT, DARKEST_PUBLISHED, overlapGain, publishedProfile, rate } from "../src/core/heat";
+import { CONTACT, DARKEST_PUBLISHED, overlapGain, publishedProfile, rate, type Profile } from "../src/core/heat";
+import { readTestPhoto } from "../src/core/calibrate";
+import { fakePhoto } from "./fake-photo";
 import { planTestPlate } from "../src/core/testplate";
 import { writeBrushed } from "../src/core/block";
 import { readPicture } from "../src/cli/files";
@@ -128,6 +130,26 @@ save("ready", {
   brokenShineFilesRefused: `${shinyBad.filter((b) => b.refused).length} of ${shinyBad.length}`, notRefused: shinyBad.filter((b) => !b.refused).map((b) => b.file),
   shine: { speed: SHINE.speed, rowsMm: SHINE.pitch }, files: ready,
   qr: { what: "QR codes read back by a scanner program from the shades the finished file should burn. Not scanned from a real plate.", readBack: `${codes.filter((c) => c.read).length} of ${codes.length}`, smallestSquareMm: SQUARES[0], advisedSquareMm: QR_SQUARE, codes },
+});
+
+// How well the app reads a photo of the test plate. The photos are drawn by a computer from known shades, so the right answers are known too.
+const flatOn = [{ x: 60, y: 104 }, { x: 940, y: 104 }, { x: 940, y: 456 }, { x: 60, y: 456 }], tilted = [{ x: 90, y: 80 }, { x: 930, y: 130 }, { x: 900, y: 470 }, { x: 60, y: 440 }];
+const LIGHT: Record<string, { what: string; corners: typeof tilted; light: number; lamp?: [number, number, number]; dim?: number }> = {
+  straight: { what: "straight, even daylight", corners: flatOn, light: 0 }, tilted: { what: "tilted", corners: tilted, light: 0 }, uneven: { what: "one side 25% darker", corners: flatOn, light: 0.25 },
+  dim: { what: "dim room", corners: flatOn, light: 0, dim: 0.55 }, warm: { what: "warm lamp", corners: flatOn, light: 0, lamp: [1, 0.86, 0.66] }, blue: { what: "blue shade", corners: flatOn, light: 0, lamp: [0.8, 0.92, 1] },
+  everything: { what: "tilted, dim, warm and uneven", corners: tilted, light: 0.25, dim: 0.6, lamp: [1, 0.86, 0.66] },
+};
+const testPrint = readSliced(testSliced), WOODS: Record<string, Profile> = { "darkens as published": P, "darkens 40% less": { ...P, shade: (d) => 0.6 * P.shade(d) } };
+const readings = Object.entries(LIGHT).flatMap(([photo, o]) => Object.entries(WOODS).map(([wood, truth]) => {
+  const got = readTestPhoto(fakePhoto(testPlan, testPrint.mask, centre(testPrint.mask), truth, o.corners, { ...o, noise: 6 }), o.corners).patches;
+  const patches = got.map((p) => ({ speed: p.speed, drawn: round(truth.shade(Math.min(1, (rate(300) * overlapGain(0.4)) / p.speed)) * truth.maxDeltaE, 1), read: round(p.deltaE, 1) }));
+  return { photo, wood, largestError: round(Math.max(...patches.map((p) => Math.abs(p.read - p.drawn))), 1), patches };
+}));
+const misses = readings.flatMap((r) => r.patches.map((p) => Math.abs(p.read - p.drawn)));
+save("reader", {
+  what: "The photo reader of the Test plate page, tried on photos drawn by a computer from known shades. Colour change in Delta E. No real plate was photographed.",
+  photos: readings.length, patches: misses.length, averageError: round(misses.reduce((a, b) => a + b) / misses.length, 1), largestError: round(Math.max(...misses), 1),
+  byPhoto: Object.fromEntries(Object.entries(LIGHT).map(([k, { what }]) => [k, { what, largest: round(Math.max(...readings.filter((r) => r.photo === k).map((r) => r.largestError)), 1) }])), readings,
 });
 
 // 5. Snapmaker's own firmware, two versions, good and bad files

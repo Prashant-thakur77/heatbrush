@@ -72,6 +72,17 @@
 | Broken files `send` holds back | `42 of 42` | `uploads.brokenFilesRefused` |
 | Broken files that reached the service | `0` | `uploads.brokenFilesThatArrived` |
 | Prints started by sending | `0` | `uploads.printsStarted` |
+| Photo reader: drawn photos tried | `14` | `reader.photos` |
+| Photo reader: patches read | `98` | `reader.patches` |
+| Photo reader: average error, Delta E | `0.7` | `reader.averageError` |
+| Photo reader: largest error, Delta E | `7.3` | `reader.largestError` |
+| Photo reader: largest error, straight and even daylight | `2.3` | `reader.byPhoto.straight.largest` |
+| Photo reader: largest error, tilted | `2.3` | `reader.byPhoto.tilted.largest` |
+| Photo reader: largest error, one side 25% darker | `1.8` | `reader.byPhoto.uneven.largest` |
+| Photo reader: largest error, dim room | `3.6` | `reader.byPhoto.dim.largest` |
+| Photo reader: largest error, warm lamp | `7.3` | `reader.byPhoto.warm.largest` |
+| Photo reader: largest error, blue shade | `1.8` | `reader.byPhoto.blue.largest` |
+| Photo reader: largest error, tilted, dim, warm and uneven | `2.5` | `reader.byPhoto.everything.largest` |
 | Heat rate at 300 °C compared with 340 °C | `0.39` | `model.heatRateAt300ComparedWith340` |
 | Heat gain from overlapping rows | `2.55` | `model.overlapGain` |
 | Both together | `0.99` | `model.together` |

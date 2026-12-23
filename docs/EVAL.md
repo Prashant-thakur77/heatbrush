@@ -140,6 +140,24 @@ For the QR check, five texts were planned at four sizes, with squares from 1.2 t
 - Lines thinner than about 1 mm may look uneven.
 - Two pictures in one plate depends on polished rows reflecting light mostly sideways, as brushed metal does. Printed lines are known to do this. Whether rows made by an empty nozzle do it strongly enough is not known. The preview assumes they do.
 
+## 7. How well does it read a photo of the test plate?
+
+Your own shades come from a phone photo, so a bad reading would spoil every picture after it. No real plate exists yet. Instead, a computer drew 14 photos of test plates from known shades, for two woods, and the photo reader had to find those shades again.
+
+| Photo | Largest miss, Delta E |
+|---|---|
+| Straight, even daylight | 2.3 |
+| Tilted | 2.3 |
+| One side 25% darker | 1.8 |
+| Dim room | 3.6 |
+| Warm lamp | 7.3 |
+| Blue shade | 1.8 |
+| Tilted, dim, warm and uneven | 2.5 |
+
+Over 98 patches the average miss is 0.7. The largest one, 7.3, is the darkest patch under a warm lamp. That is why the guide asks for daylight.
+
+**Limit.** Drawn photos have no wood grain, no shine, no blur and no phone that edits its own pictures. Real photos will be read less well than this.
+
 ## What went wrong on the way
 
 - The first correction method improved pictures by only a few percent and left ripples. Solving for all speeds at once fixed both.
