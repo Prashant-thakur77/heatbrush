@@ -1,0 +1,31 @@
+name: firmware
+# Once a week, and by hand: the ready files through Snapmaker's published firmware source.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Every ready file is accepted, in order and without filament on the brush head
+        run: |
+          failed=0
+          for file in samples/ready/*.gcode; do
+            report=$(scripts/firmware.sh "$file") || report='{}'
+            if echo "$report" | jq -e '.accepted and .brush.brushHeadFilamentSteps == 0 and .brush.inOrder' > /dev/null; then
+              echo "ok    $file: $(echo "$report" | jq -c '.brush | {contactMoves, largestPathErrorMm, secondsInContact, secondsWritten}')"
+            else
+              echo "::error file=$file::Not accepted: $(echo "$report" | jq -c '.reason')"; failed=1
+            fi
+          done
+          exit $failed
+      - name: Has Snapmaker published a newer firmware than the one tested?
+        run: |
+          tested=$(sed -n 's/.*2\.2\.0) commit=\([0-9a-f]*\).*/\1/p' scripts/firmware.sh)
+          latest=$(git ls-remote https://github.com/Snapmaker/u1-klipper.git HEAD | cut -c1-40)
+          case $latest in "$tested"*) echo "2.2.0 is still the newest." ;; *) echo "::warning::u1-klipper has moved to $latest. Tested: $tested. Run the check on the new version before saying it was tried." ;; esac

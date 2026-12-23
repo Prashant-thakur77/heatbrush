@@ -39,7 +39,7 @@ Two more parts sit beside that line. `heat.ts` holds the heat model and its lab 
 | Slicer | 50 parts through Snapmaker Orca, then burned and polished | `slice-check` |
 | Sending | The `send` command against Snapmaker's published file service | `upload-check` |
 
-The first runs on every push. The other three need Docker and are started by hand. Their results are saved in `docs/evidence`.
+The first runs on every push. The firmware check runs once a week on the ready files, and warns when Snapmaker publishes a newer version. The slicer and sending checks need Docker and are started by hand. Their results are saved in `docs/evidence`.
 
 ## Where to change what
 

@@ -9,6 +9,10 @@ npm run firmware -- samples/ready/quick-portrait.gcode 2.1.0
 
 It needs Docker. The first run builds the image in about 3 minutes. After that it works without a network.
 
+The nine ready files also go through it [once a week](https://github.com/Prashant-thakur77/heatbrush/actions/workflows/firmware.yml). That run warns when Snapmaker has published a newer firmware than the one tested.
+
+Accepted means that the firmware reads the brush step and moves as written. It says nothing about what a hot nozzle does to plastic.
+
 ## What happens
 
 1. Docker downloads Snapmaker's `u1-klipper` source at a fixed commit and builds its motion code.

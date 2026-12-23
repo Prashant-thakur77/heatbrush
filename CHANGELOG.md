@@ -12,12 +12,14 @@ No version has been printed on a real U1 yet.
 - Setup for Snapmaker Orca, so every export can come out with the picture in it. The lines are tested the way Orca calls them, but not inside its window.
 - Shades that other owners measured can be picked in the tool and shared as a file. `heatbrush profile check` says what is missing. The list is empty.
 - The command line tool is one file, `heatbrush.js`, that runs with Node and nothing else.
+- A card to print and keep next to the printer, with a checklist and both test plates at their real size.
 - A protocol and a table for test prints. The table is empty.
 
 **Checked**
 
 - The photo reader was tried on 14 drawn photos of test plates, tilted, dim and in coloured light. The average miss is 0.7 Delta E, the largest 7.3 under a warm lamp.
 - A test compares every setting and limit in the docs with the code, and follows every link between the pages.
+- The nine ready files go through Snapmaker's firmware source once a week.
 
 **Docs**
 
