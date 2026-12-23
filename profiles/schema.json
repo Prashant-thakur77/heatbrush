@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prashant-thakur77/heatbrush/blob/main/profiles/schema.json",
+  "title": "HeatBrush shade profile",
+  "description": "The shades one wood filament gave on a printed test plate. The Test plate page of HeatBrush saves this file.",
+  "type": "object",
+  "required": ["kind", "name", "temp", "pitch", "bare", "points"],
+  "properties": {
+    "kind": { "const": "heatbrush-profile" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S", "description": "Brand and filament, as people should see it" },
+    "temp": { "type": "number", "minimum": 200, "maximum": 300, "description": "Brush heat of the test plate, °C" },
+    "pitch": { "type": "number", "minimum": 0.3, "maximum": 0.8, "description": "Space between rows, mm" },
+    "trim": { "type": "number", "minimum": -0.1, "maximum": 0.1, "description": "Brush height compared with the top face, mm. It belongs to one printer, so it is 0 in a shared file" },
+    "bare": { "$ref": "#/$defs/rgb", "description": "Colour of bare wood" },
+    "points": {
+      "type": "array", "minItems": 3, "maxItems": 20,
+      "description": "One entry for each burned patch",
+      "items": {
+        "type": "object", "required": ["speed", "deltaE", "rgb"],
+        "properties": {
+          "speed": { "type": "number", "minimum": 1, "maximum": 60, "description": "Brush speed, mm/s" },
+          "deltaE": { "type": "number", "minimum": 0, "maximum": 120, "description": "Colour change from bare wood (CIE76)" },
+          "rgb": { "$ref": "#/$defs/rgb", "description": "Colour of the patch, evened out for the light in the photo" }
+        }
+      }
+    },
+    "about": {
+      "type": "object", "required": ["brand", "product", "colour", "firmware", "printed", "photo"],
+      "description": "Where the shades come from. Needed for a file in this folder",
+      "properties": {
+        "brand": { "$ref": "#/$defs/label" }, "product": { "$ref": "#/$defs/label" }, "colour": { "$ref": "#/$defs/label" },
+        "firmware": { "$ref": "#/$defs/label", "description": "Firmware version of the U1" },
+        "printed": { "type": "string", "format": "date", "description": "Day of the print, like 2026-12-31" },
+        "photo": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.(jpg|jpeg|png|webp)$", "description": "Photo of the plate, in this folder" },
+        "by": { "$ref": "#/$defs/label", "description": "A name to show, if you want one" },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "\\S" }
+      }
+    }
+  },
+  "$defs": {
+    "rgb": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer", "minimum": 0, "maximum": 255 } },
+    "label": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" }
+  }
+}

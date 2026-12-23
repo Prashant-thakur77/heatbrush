@@ -14,6 +14,7 @@ import { plateStl, SHAPES, type Shape } from "../core/plate";
 import { shadesFrom } from "../core/render";
 import { loadProfile, type SavedProfile } from "../core/calibrate";
 import { publishedProfile } from "../core/heat";
+import { profileProblems } from "../core/profile";
 import { readPicture } from "./files";
 import { nameFor, send } from "./send";
 
@@ -38,6 +39,7 @@ const HELP = `heatbrush ${VERSION}  Draw on a finished print with an empty, hot 
   heatbrush send <file.gcode> [sliced.gcode] --printer 192.168.1.20
                                                             check it, then copy it to the printer. It never starts a print
       --replace        overwrite a file with the same name
+  heatbrush profile check <shades.json...> [--shared]       is this shade profile complete? --shared: fit for everyone
   heatbrush plate <${SHAPES.join("|")}> -o plate.stl        make a plate to slice (--size 70, --count 6)
   heatbrush test-plate <sliced.gcode> -o out.gcode          add the seven test patches for wood
   heatbrush shine-test <sliced.gcode> -o out.gcode          add the fifteen shine patches for any PLA
@@ -46,6 +48,8 @@ Several plates in one file: give one picture for all of them, or one each, from 
 Use --in-place instead of -o to write into the sliced file, for example as a post-processing script in Orca.
 Head 4 must be empty and clean. Stay with the printer. Results are predictions until you print a test plate.`;
 
+const readJson = (path: string): unknown => { try { return JSON.parse(readFileSync(path, "utf8")); } catch (e) { throw new Error(e instanceof SyntaxError ? `${path} is not readable as JSON: ${e.message}` : (e as Error).message); } };
+const readProfile = (path: string): SavedProfile => { const p = readJson(path), wrong = profileProblems(p); if (wrong.length) throw new Error([`${path} cannot be used:`, ...wrong.map((w) => `  ${w}`)].join("\n")); return p as SavedProfile; };
 const readGcode = (path: string): string => sliceText(readFileSync(path), path);
 
 async function main(): Promise<number> {
@@ -56,7 +60,7 @@ async function main(): Promise<number> {
     allowPositionals: true,
     options: {
       out: { type: "string", short: "o" }, size: { type: "string" }, mode: { type: "string" }, temp: { type: "string" }, slowest: { type: "string" },
-      pitch: { type: "string" }, profile: { type: "string" }, second: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, count: { type: "string" }, "in-place": { type: "boolean" }, quick: { type: "boolean" }, printer: { type: "string" }, replace: { type: "boolean" }, help: { type: "boolean", short: "h" },
+      pitch: { type: "string" }, profile: { type: "string" }, second: { type: "string" }, preview: { type: "string" }, height: { type: "string" }, oval: { type: "boolean" }, count: { type: "string" }, "in-place": { type: "boolean" }, quick: { type: "boolean" }, printer: { type: "string" }, replace: { type: "boolean" }, shared: { type: "boolean" }, help: { type: "boolean", short: "h" },
     },
   });
   const num = (s: string | undefined, fallback: number) => { const n = s === undefined ? fallback : Number(s); if (!Number.isFinite(n)) throw new Error(`“${s}” is not a number.`); return n; };
@@ -93,7 +97,7 @@ async function main(): Promise<number> {
     need(2, "Give a picture and a sliced file.");
     if (v.mode && v.mode !== "photo" && v.mode !== "line") throw new Error("Mode is photo or line.");
     const source = readGcode(rest[rest.length - 1]);
-    const saved = v.profile ? (JSON.parse(readFileSync(v.profile, "utf8")) as SavedProfile) : undefined;
+    const saved = v.profile ? readProfile(v.profile) : undefined;
     const profile = saved ? loadProfile(saved) : publishedProfile;
     const all = rest.slice(0, -1).map(readPicture), picture = all[0];
     const job = make(all, source, { size: num(v.size, v.quick ? QUICK.size * Math.min(1, picture.width / picture.height) : 60), oval: v.oval ?? v.quick ?? false, mode: (v.mode as "photo" | "line") ?? "photo" }, { brush: { temp: num(v.temp, 300), slowest: num(v.slowest, v.quick ? QUICK.slowest : 1.5), trim: num(v.height, profile === publishedProfile ? 0 : saved?.trim ?? 0), pitch: num(v.pitch, 0.4), profile } });
@@ -121,6 +125,16 @@ async function main(): Promise<number> {
     console.log(`Safety check passed. Sent ${path} (${(bytes / 1e6).toFixed(1)} MB). Nothing is printing yet.`);
     console.log("At the printer: head 4 empty, clean and calibrated. Then choose the file on the screen and stay with it.");
     return 0;
+  }
+  if (command === "profile") {
+    if (rest[0] !== "check" || rest.length < 2) throw new Error("Use it like this: heatbrush profile check shades.json");
+    let bad = 0;
+    for (const f of rest.slice(1)) {
+      const wrong = profileProblems(readJson(f), v.shared);
+      if (wrong.length) { bad++; console.error(`${f}:`); for (const w of wrong) console.error(`  ${w}`); }
+      else { const p = readJson(f) as SavedProfile, d = p.points.map((q) => q.deltaE); console.log(`${f}: fine. “${p.name}”, ${p.points.length} patches at ${p.temp} °C, colour change ${Math.min(...d)} to ${Math.max(...d)}.`); }
+    }
+    return bad ? 1 : 0;
   }
   if (command === "plate") {
     need(1, "Give a shape.");

@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import type { Page } from "playwright-core";
+import { deltaE, rgbToLab, type RGB } from "../src/core/colour";
 import { checkFile } from "../src/core/safety";
 import { launch, serve } from "./browser";
 
@@ -79,9 +80,23 @@ await step("test plate: file, practice photo, saved shades", async () => {
   const [d] = await Promise.all([page.waitForEvent("download"), page.click("#test-sample")]);
   expect(checkFile(readFileSync((await d.path())!, "utf8"), readFileSync("tests/fixtures/test-plate.gcode", "utf8")).safe, "unsafe");
   await page.click("#photo-sample"); await page.getByText("step down clearly").waitFor(); await page.screenshot({ path: "out/app/test.png", fullPage: true });
+  expect((await text(page, "#community")).includes("Empty so far"), "the empty list of shades does not say so");
   await page.locator(".pin").first().focus(); await page.keyboard.press("ArrowRight");
   await page.fill("#profile-name", "Oak"); await page.click("#use-profile");
   await page.locator("#tabs").getByRole("link", { name: "From a picture" }).click(); await ready(page); expect((await text(page, "#source")).includes("Oak"), "profile not used"); await page.click("#forget");
+});
+await step("test plate: shades from the shared list, good and bad", async () => {
+  // The real list is empty, so this one is made up and lives only in this test.
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), rgb = (k: number) => [194 - 120 * k, 167 - 115 * k, 125 - 90 * k].map(Math.round);
+  const change: Record<number, number> = { 1: 0, 2: 0, 40: 0 }; for (const [v, k] of [[1, 1], [2, 0.5], [40, 0.05]] as const) change[v] = Math.round(deltaE(rgbToLab(rgb(k) as RGB), rgbToLab([194, 167, 125])) * 10) / 10;
+  const made = { kind: "heatbrush-profile", name: "Test Oak", temp: 300, pitch: 0.4, trim: 0.05, bare: [194, 167, 125], points: [[1, 1], [2, 0.5], [40, 0.05]].map(([speed, k]) => ({ speed, deltaE: change[speed], rgb: rgb(k) })) };
+  const row = (file: string, product: string) => ({ file, name: product, brand: "Test", product, colour: "Oak", temp: 300 });
+  await c.route("**/profiles/*.json", (r) => r.fulfill({ json: r.request().url().endsWith("index.json") ? { kind: "heatbrush-profile-index", profiles: [row("good.json", "Oak <b>"), row("bad.json", "Broken"), row("../evil.json", "Outside")] } : r.request().url().endsWith("good.json") ? made : { ...made, temp: 900 } }));
+  await p.goto(`${url}#test`); const pick = p.locator("#shades"); await pick.waitFor();
+  expect((await pick.locator("option").allTextContents()).join("|") === "Test Oak <b>, Oak|Test Broken, Oak", "the list is wrong");
+  await pick.selectOption("1"); await p.locator("#community button").click(); await p.getByText("temp: the brush heat").waitFor();
+  await pick.selectOption("0"); await p.locator("#community button").click(); await p.getByText("“Test Oak” is ready").waitFor(); await p.locator("#community").screenshot({ path: "out/app/community.png" });
+  expect(await p.evaluate(() => (JSON.parse(localStorage.getItem("heatbrush-profile") ?? "{}") as { trim?: number }).trim) === 0, "took over someone else's brush height"); await c.close();
 });
 }
 

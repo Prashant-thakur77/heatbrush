@@ -33,6 +33,7 @@
     "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
     "@types/three": "^0.188.0",
+    "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
     "jsqr": "^1.4.0",
     "playwright-core": "^1.66.1",

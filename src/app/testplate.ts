@@ -1,4 +1,6 @@
-import { loadProfile, toProfile, type Point, type Reading, type SavedProfile } from "../core/calibrate";
+import { toProfile, type Point, type Reading, type SavedProfile } from "../core/calibrate";
+import { profileProblems } from "../core/profile";
+import { community } from "./community";
 import { plateStl } from "../core/plate";
 import { sliceText } from "../core/threemf";
 import { ask } from "./ask";
@@ -118,12 +120,14 @@ export function startTestPlate(): void {
     });
   });
   const named = () => toProfile(reading!, $<HTMLInputElement>("profile-name").value.trim() || (made ? "Practice photo" : "My wood filament"), temp(), 0.4, Number(document.querySelector<HTMLInputElement>("input[name=line]:checked")!.value));
+  /** Takes over the shades of another plate. The brush height belongs to the printer it was measured on, so it stays behind. */
+  const use = (p: unknown) => { const wrong = profileProblems(p); if (wrong.length) throw new Error(wrong[0]); const q = p as SavedProfile; profile.set({ ...q, trim: 0 }); say(`“${q.name}” is ready to use. “Burn a picture” now uses its shades.`); };
   $("use-profile").addEventListener("click", () => { profile.set(named()); say("Saved. “Burn a picture” now uses these shades."); });
   $("save-profile").addEventListener("click", () => save(JSON.stringify(named(), null, 2), "heatbrush-profile.json", "application/json"));
   $<HTMLInputElement>("load-profile").addEventListener("change", async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
-    try { const p = JSON.parse(await f.text()) as SavedProfile; loadProfile(p); profile.set({ ...p, trim: 0 }); // the height belongs to the printer it was measured on
-      say(`“${p.name}” is ready to use.`); } catch { say("This is not a HeatBrush profile.", true); }
+    try { use(JSON.parse(await f.text())); } catch (err) { say(err instanceof SyntaxError ? "This file is not a HeatBrush profile." : (err as Error).message, true); }
   });
+  void community($("community"), use);
 }
