@@ -10,6 +10,8 @@ import { checkTrim, defaultBrush, type BrushSettings, type Plan, type Run } from
  * Nothing burns, so there is one speed and no shades: a spot is shiny or it is not.
  */
 export const SHINE = { speed: 20, pitch: 0.2, coolest: 200, hottest: 260 } as const;
+/** What shine may be set to, mm/s and mm */
+export const SHINE_LIMITS = { speed: [5, 60], pitch: [0.1, 0.4] } as const;
 
 /** Ironing works at the heat the top layer was printed with. */
 export const shineTemp = (print: SlicedPrint) => Math.min(SHINE.hottest, Math.max(SHINE.coolest, print.nozzleTemp));
@@ -25,8 +27,9 @@ export interface ShineSettings { temp: number; speed: number; pitch: number; tri
 const settle = (print: SlicedPrint, s: Partial<ShineSettings>): ShineSettings => {
   const b = { temp: shineTemp(print), speed: SHINE.speed as number, pitch: SHINE.pitch as number, trim: 0, inset: 1, ...s };
   if (!(b.temp >= SHINE.coolest && b.temp <= SHINE.hottest)) throw new Error(`Shine works between ${SHINE.coolest} and ${SHINE.hottest} °C.`);
-  if (!(b.speed >= 5 && b.speed <= 60)) throw new Error("Shine speed must be 5 to 60 mm/s.");
-  if (!(b.pitch >= 0.1 && b.pitch <= 0.4)) throw new Error("Rows for shine must be 0.1 to 0.4 mm apart.");
+  const { speed, pitch } = SHINE_LIMITS;
+  if (!(b.speed >= speed[0] && b.speed <= speed[1])) throw new Error(`Shine speed must be ${speed[0]} to ${speed[1]} mm/s.`);
+  if (!(b.pitch >= pitch[0] && b.pitch <= pitch[1])) throw new Error(`Rows for shine must be ${pitch[0]} to ${pitch[1]} mm apart.`);
   checkTrim(b.trim);
   return b;
 };

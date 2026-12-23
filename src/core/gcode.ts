@@ -5,6 +5,9 @@ import { pieces } from "./pieces";
 /** A sliced file we will not touch, with a reason the user can act on. */
 export class RefusedFile extends Error {}
 
+/** Tallest print that leaves room to lift the head, and the smallest flat face worth brushing, mm */
+export const TALLEST = 262, SMALLEST_FACE = 10;
+
 /** Something to know before printing. With `only`, it matters for burning or for shine alone. */
 export interface Note { text: string; only?: "burn" | "shine" }
 
@@ -133,13 +136,13 @@ export function readSliced(text: string): SlicedPrint {
   if (insertAt < lastExtrusion || !state) throw new RefusedFile("The end of this file does not look like a stock U1 file, so there is no safe place to add the brush.");
   if (used.has(3)) throw new RefusedFile("This print already uses head 4. Keep head 4 empty for the brush and slice again.");
   if ([...used].some((t) => t > 3)) throw new RefusedFile("This print uses more than four filaments. Use heads 1 to 3 only.");
-  if (topZ > 262) throw new RefusedFile("This print is taller than 262 mm, so there is no room to lift the head.");
+  if (topZ > TALLEST) throw new RefusedFile(`This print is taller than ${TALLEST} mm, so there is no room to lift the head.`);
 
   const mask = drawMask(top);
   const depth = distanceTo(mask, (v) => v === 0);
   let deepest = 0;
   for (const d of depth) if (d > deepest) deepest = d;
-  if (deepest < 5) throw new RefusedFile("The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.");
+  if (deepest < SMALLEST_FACE / 2) throw new RefusedFile("The highest face of this print is too small or too narrow. The brush works on the highest face only, and needs a flat area of at least 10 x 10 mm there. A raised rim or a small knob above the plate also causes this.");
 
   const filament = (setting(lines, "filament_settings_id") ?? setting(lines, "filament_type") ?? "").split(";")[topTool]?.replace(/"/g, "").trim() ?? "";
   return {
@@ -150,9 +153,9 @@ export function readSliced(text: string): SlicedPrint {
 }
 
 /** Thinnest solid skin under the top face that we trust under a 300 °C tip, mm. The stock 0.20 mm profile has 1 mm, the 0.12 mm one only 0.6. */
-const SKIN = 0.8;
+export const SKIN = 0.8;
 /** The nozzle the lab data and the brush width belong to, mm */
-const NOZZLE = 0.4;
+export const NOZZLE = 0.4;
 
 /** The notes that matter for this way of using the brush. */
 export const notesFor = (all: Note[], kind: "burn" | "shine"): string[] => all.filter((n) => !n.only || n.only === kind).map((n) => n.text);

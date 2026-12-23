@@ -16,13 +16,15 @@ const PUSHES = /^G\d[^;]*E/i;
 
 export const SLOWEST_ALLOWED = 1;
 /** Slowest move that is not a brush stroke, mm/s */
-const SLOWEST_TRAVEL = 10;
+export const SLOWEST_TRAVEL = 10;
 /** With less acceleration than this, short strokes never reach their speed. mm/s2 */
-const LEAST_ACCEL = 500, MOST_ACCEL = 5000;
+export const LEAST_ACCEL = 500, MOST_ACCEL = 5000;
 /** Deepest and highest the brush may run compared with the top face, mm */
-const DEEPEST = 0.1, HIGHEST = 0.15;
+export const DEEPEST = 0.1, HIGHEST = 0.15;
 /** Longest total time the middle of the nozzle may spend inside any circle as wide as the hot tip, s. Good plans stay under 5. */
-const LONGEST_STAY = 8, TIP = 1.3;
+export const LONGEST_STAY = 8, TIP = 1.3;
+/** Closest the middle of the nozzle may come to the edge of the top face, mm */
+export const EDGE = 0.4;
 /** Time on the wood is counted in squares of this size, mm */
 const SPOT = 0.25;
 const AROUND = Array.from({ length: 49 }, (_, n) => [(n % 7) - 3, Math.floor(n / 7) - 3]).filter(([i, j]) => Math.hypot(i, j) * SPOT <= TIP / 2);
@@ -77,7 +79,7 @@ export function checkFile(text: string, original?: string): SafetyReport {
   const depth = distanceTo(mask, (v) => v === 0);
   const onTop = (x: number, y: number) => {
     const i = Math.round((x - mask.x0) / mask.cell), j = Math.round((y - mask.y0) / mask.cell);
-    return i >= 0 && j >= 0 && i < mask.w && j < mask.h && depth[j * mask.w + i] > 0.4;
+    return i >= 0 && j >= 0 && i < mask.w && j < mask.h && depth[j * mask.w + i] > EDGE;
   };
 
   const s = print.state;

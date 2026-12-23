@@ -30,7 +30,7 @@ const open = (sliced: string | SlicedPrint) => (typeof sliced === "string" ? rea
 const plan = (want: Grid, print: SlicedPrint, f: Finish, other?: Grid): Plan => (f.shine ? (other ? planTwo(want, other, print, f.brush) : planShine(want, print, f.brush)) : planBrush(want, print.mask, { ...defaultBrush, ...f.brush }));
 
 /** Bare edge left around a picture on each plate of a set, mm */
-const MARGIN = 3;
+export const MARGIN = 3;
 
 /**
  * One picture for every plate on the bed, or a picture each, all with a single head swap.
