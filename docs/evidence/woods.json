@@ -1,0 +1,1715 @@
+{
+ "what": "Made-up woods and nozzles that behave differently from the heat model in the planner. Everything is computed. Nothing was printed or photographed.",
+ "error": "How far the finished picture is from the preview the tool showed, RMS Delta E over two pictures.",
+ "woods": 100,
+ "turnedDown": 0,
+ "better": "99 of 100",
+ "errorWithPublishedShades": 9.1,
+ "errorAfterOneTestPlate": 2.1,
+ "worstWithPublishedShades": 25,
+ "worstAfterOneTestPlate": 6.7,
+ "matchWithPublishedShades": 92.8,
+ "matchAfterOneTestPlate": 94.8,
+ "list": [
+  {
+   "wood": 1,
+   "tipMm": 0.96,
+   "energyKJPerMol": 100,
+   "laterRowsCount": 0.92,
+   "shadeAt15mmPerS": 0.53,
+   "mostDeltaE": 58,
+   "verdict": "shades",
+   "before": {
+    "error": 6,
+    "match": 0.922
+   },
+   "after": {
+    "error": 2,
+    "match": 0.942
+   }
+  },
+  {
+   "wood": 2,
+   "tipMm": 1.47,
+   "energyKJPerMol": 57,
+   "laterRowsCount": 0.96,
+   "shadeAt15mmPerS": 0.46,
+   "mostDeltaE": 43,
+   "verdict": "shades",
+   "before": {
+    "error": 14,
+    "match": 0.938
+   },
+   "after": {
+    "error": 1.4,
+    "match": 0.944
+   }
+  },
+  {
+   "wood": 3,
+   "tipMm": 1.18,
+   "energyKJPerMol": 75,
+   "laterRowsCount": 0.72,
+   "shadeAt15mmPerS": 0.81,
+   "mostDeltaE": 34,
+   "verdict": "shades",
+   "before": {
+    "error": 6.9,
+    "match": 0.934
+   },
+   "after": {
+    "error": 2.6,
+    "match": 0.958
+   }
+  },
+  {
+   "wood": 4,
+   "tipMm": 1.48,
+   "energyKJPerMol": 112,
+   "laterRowsCount": 0.47,
+   "shadeAt15mmPerS": 0.56,
+   "mostDeltaE": 36,
+   "verdict": "shades",
+   "before": {
+    "error": 14.7,
+    "match": 0.921
+   },
+   "after": {
+    "error": 1.5,
+    "match": 0.928
+   }
+  },
+  {
+   "wood": 5,
+   "tipMm": 0.93,
+   "energyKJPerMol": 77,
+   "laterRowsCount": 0.58,
+   "shadeAt15mmPerS": 0.45,
+   "mostDeltaE": 34,
+   "verdict": "shades",
+   "before": {
+    "error": 17.2,
+    "match": 0.899
+   },
+   "after": {
+    "error": 1.3,
+    "match": 0.94
+   }
+  },
+  {
+   "wood": 6,
+   "tipMm": 1.5,
+   "energyKJPerMol": 113,
+   "laterRowsCount": 0.97,
+   "shadeAt15mmPerS": 0.59,
+   "mostDeltaE": 60,
+   "verdict": "shades",
+   "before": {
+    "error": 4.5,
+    "match": 0.936
+   },
+   "after": {
+    "error": 3.6,
+    "match": 0.942
+   }
+  },
+  {
+   "wood": 7,
+   "tipMm": 1.29,
+   "energyKJPerMol": 79,
+   "laterRowsCount": 0.97,
+   "shadeAt15mmPerS": 0.38,
+   "mostDeltaE": 48,
+   "verdict": "shades",
+   "before": {
+    "error": 14.5,
+    "match": 0.955
+   },
+   "after": {
+    "error": 1.1,
+    "match": 0.957
+   }
+  },
+  {
+   "wood": 8,
+   "tipMm": 1.31,
+   "energyKJPerMol": 96,
+   "laterRowsCount": 0.97,
+   "shadeAt15mmPerS": 0.62,
+   "mostDeltaE": 46,
+   "verdict": "shades",
+   "before": {
+    "error": 8.3,
+    "match": 0.955
+   },
+   "after": {
+    "error": 2.7,
+    "match": 0.959
+   }
+  },
+  {
+   "wood": 9,
+   "tipMm": 1.29,
+   "energyKJPerMol": 54,
+   "laterRowsCount": 0.45,
+   "shadeAt15mmPerS": 0.9,
+   "mostDeltaE": 35,
+   "verdict": "shades",
+   "before": {
+    "error": 6.3,
+    "match": 0.909
+   },
+   "after": {
+    "error": 2.3,
+    "match": 0.952
+   }
+  },
+  {
+   "wood": 10,
+   "tipMm": 1.22,
+   "energyKJPerMol": 115,
+   "laterRowsCount": 0.91,
+   "shadeAt15mmPerS": 0.9,
+   "mostDeltaE": 38,
+   "verdict": "shades",
+   "before": {
+    "error": 5.4,
+    "match": 0.911
+   },
+   "after": {
+    "error": 2.2,
+    "match": 0.955
+   }
+  },
+  {
+   "wood": 11,
+   "tipMm": 1.14,
+   "energyKJPerMol": 65,
+   "laterRowsCount": 0.83,
+   "shadeAt15mmPerS": 0.83,
+   "mostDeltaE": 30,
+   "verdict": "shades",
+   "before": {
+    "error": 8.6,
+    "match": 0.928
+   },
+   "after": {
+    "error": 1.7,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 12,
+   "tipMm": 1.38,
+   "energyKJPerMol": 51,
+   "laterRowsCount": 0.8,
+   "shadeAt15mmPerS": 0.54,
+   "mostDeltaE": 34,
+   "verdict": "shades",
+   "before": {
+    "error": 15,
+    "match": 0.936
+   },
+   "after": {
+    "error": 1.2,
+    "match": 0.946
+   }
+  },
+  {
+   "wood": 13,
+   "tipMm": 1.47,
+   "energyKJPerMol": 96,
+   "laterRowsCount": 0.8,
+   "shadeAt15mmPerS": 0.61,
+   "mostDeltaE": 43,
+   "verdict": "shades",
+   "before": {
+    "error": 8.4,
+    "match": 0.939
+   },
+   "after": {
+    "error": 2,
+    "match": 0.945
+   }
+  },
+  {
+   "wood": 14,
+   "tipMm": 1.44,
+   "energyKJPerMol": 86,
+   "laterRowsCount": 0.51,
+   "shadeAt15mmPerS": 0.56,
+   "mostDeltaE": 45,
+   "verdict": "shades",
+   "before": {
+    "error": 10.4,
+    "match": 0.931
+   },
+   "after": {
+    "error": 1.9,
+    "match": 0.939
+   }
+  },
+  {
+   "wood": 15,
+   "tipMm": 1.48,
+   "energyKJPerMol": 60,
+   "laterRowsCount": 0.65,
+   "shadeAt15mmPerS": 0.48,
+   "mostDeltaE": 52,
+   "verdict": "shades",
+   "before": {
+    "error": 10.2,
+    "match": 0.933
+   },
+   "after": {
+    "error": 1.6,
+    "match": 0.942
+   }
+  },
+  {
+   "wood": 16,
+   "tipMm": 1.28,
+   "energyKJPerMol": 75,
+   "laterRowsCount": 0.59,
+   "shadeAt15mmPerS": 0.83,
+   "mostDeltaE": 35,
+   "verdict": "shades",
+   "before": {
+    "error": 6.2,
+    "match": 0.934
+   },
+   "after": {
+    "error": 2.7,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 17,
+   "tipMm": 1.16,
+   "energyKJPerMol": 83,
+   "laterRowsCount": 0.41,
+   "shadeAt15mmPerS": 0.74,
+   "mostDeltaE": 60,
+   "verdict": "shades",
+   "before": {
+    "error": 7.4,
+    "match": 0.922
+   },
+   "after": {
+    "error": 5.3,
+    "match": 0.947
+   }
+  },
+  {
+   "wood": 18,
+   "tipMm": 1.22,
+   "energyKJPerMol": 103,
+   "laterRowsCount": 0.5,
+   "shadeAt15mmPerS": 0.82,
+   "mostDeltaE": 32,
+   "verdict": "shades",
+   "before": {
+    "error": 9.3,
+    "match": 0.921
+   },
+   "after": {
+    "error": 1.8,
+    "match": 0.938
+   }
+  },
+  {
+   "wood": 19,
+   "tipMm": 1.41,
+   "energyKJPerMol": 98,
+   "laterRowsCount": 0.61,
+   "shadeAt15mmPerS": 0.79,
+   "mostDeltaE": 58,
+   "verdict": "shades",
+   "before": {
+    "error": 11.9,
+    "match": 0.92
+   },
+   "after": {
+    "error": 4,
+    "match": 0.944
+   }
+  },
+  {
+   "wood": 20,
+   "tipMm": 1.32,
+   "energyKJPerMol": 118,
+   "laterRowsCount": 0.76,
+   "shadeAt15mmPerS": 0.73,
+   "mostDeltaE": 42,
+   "verdict": "shades",
+   "before": {
+    "error": 5.6,
+    "match": 0.938
+   },
+   "after": {
+    "error": 2,
+    "match": 0.954
+   }
+  },
+  {
+   "wood": 21,
+   "tipMm": 1.42,
+   "energyKJPerMol": 56,
+   "laterRowsCount": 0.5,
+   "shadeAt15mmPerS": 0.72,
+   "mostDeltaE": 62,
+   "verdict": "shades",
+   "before": {
+    "error": 11.8,
+    "match": 0.917
+   },
+   "after": {
+    "error": 3.5,
+    "match": 0.94
+   }
+  },
+  {
+   "wood": 22,
+   "tipMm": 1.17,
+   "energyKJPerMol": 91,
+   "laterRowsCount": 0.96,
+   "shadeAt15mmPerS": 0.59,
+   "mostDeltaE": 60,
+   "verdict": "shades",
+   "before": {
+    "error": 4.2,
+    "match": 0.961
+   },
+   "after": {
+    "error": 3.4,
+    "match": 0.962
+   }
+  },
+  {
+   "wood": 23,
+   "tipMm": 1.29,
+   "energyKJPerMol": 102,
+   "laterRowsCount": 0.81,
+   "shadeAt15mmPerS": 0.72,
+   "mostDeltaE": 54,
+   "verdict": "shades",
+   "before": {
+    "error": 6.9,
+    "match": 0.942
+   },
+   "after": {
+    "error": 2.4,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 24,
+   "tipMm": 1.14,
+   "energyKJPerMol": 97,
+   "laterRowsCount": 0.78,
+   "shadeAt15mmPerS": 0.42,
+   "mostDeltaE": 61,
+   "verdict": "shades",
+   "before": {
+    "error": 10,
+    "match": 0.94
+   },
+   "after": {
+    "error": 1.6,
+    "match": 0.949
+   }
+  },
+  {
+   "wood": 25,
+   "tipMm": 1.39,
+   "energyKJPerMol": 62,
+   "laterRowsCount": 0.61,
+   "shadeAt15mmPerS": 0.64,
+   "mostDeltaE": 42,
+   "verdict": "shades",
+   "before": {
+    "error": 8.8,
+    "match": 0.943
+   },
+   "after": {
+    "error": 1.7,
+    "match": 0.951
+   }
+  },
+  {
+   "wood": 26,
+   "tipMm": 1.33,
+   "energyKJPerMol": 86,
+   "laterRowsCount": 0.6,
+   "shadeAt15mmPerS": 0.48,
+   "mostDeltaE": 32,
+   "verdict": "shades",
+   "before": {
+    "error": 19,
+    "match": 0.939
+   },
+   "after": {
+    "error": 1.1,
+    "match": 0.941
+   }
+  },
+  {
+   "wood": 27,
+   "tipMm": 1.37,
+   "energyKJPerMol": 119,
+   "laterRowsCount": 0.8,
+   "shadeAt15mmPerS": 0.63,
+   "mostDeltaE": 64,
+   "verdict": "shades",
+   "before": {
+    "error": 3.9,
+    "match": 0.948
+   },
+   "after": {
+    "error": 2.4,
+    "match": 0.953
+   }
+  },
+  {
+   "wood": 28,
+   "tipMm": 1.47,
+   "energyKJPerMol": 99,
+   "laterRowsCount": 0.99,
+   "shadeAt15mmPerS": 0.37,
+   "mostDeltaE": 60,
+   "verdict": "shades",
+   "before": {
+    "error": 13.7,
+    "match": 0.951
+   },
+   "after": {
+    "error": 1.4,
+    "match": 0.95
+   }
+  },
+  {
+   "wood": 29,
+   "tipMm": 1.24,
+   "energyKJPerMol": 55,
+   "laterRowsCount": 0.93,
+   "shadeAt15mmPerS": 0.93,
+   "mostDeltaE": 32,
+   "verdict": "shades",
+   "before": {
+    "error": 5.9,
+    "match": 0.926
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.961
+   }
+  },
+  {
+   "wood": 30,
+   "tipMm": 1.33,
+   "energyKJPerMol": 90,
+   "laterRowsCount": 0.96,
+   "shadeAt15mmPerS": 0.93,
+   "mostDeltaE": 58,
+   "verdict": "shades",
+   "before": {
+    "error": 19.7,
+    "match": 0.928
+   },
+   "after": {
+    "error": 4,
+    "match": 0.959
+   }
+  },
+  {
+   "wood": 31,
+   "tipMm": 1.5,
+   "energyKJPerMol": 51,
+   "laterRowsCount": 0.56,
+   "shadeAt15mmPerS": 0.49,
+   "mostDeltaE": 38,
+   "verdict": "shades",
+   "before": {
+    "error": 14.6,
+    "match": 0.929
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.938
+   }
+  },
+  {
+   "wood": 32,
+   "tipMm": 0.94,
+   "energyKJPerMol": 83,
+   "laterRowsCount": 0.71,
+   "shadeAt15mmPerS": 0.51,
+   "mostDeltaE": 37,
+   "verdict": "shades",
+   "before": {
+    "error": 16.8,
+    "match": 0.914
+   },
+   "after": {
+    "error": 1.7,
+    "match": 0.919
+   }
+  },
+  {
+   "wood": 33,
+   "tipMm": 1.23,
+   "energyKJPerMol": 90,
+   "laterRowsCount": 0.43,
+   "shadeAt15mmPerS": 0.61,
+   "mostDeltaE": 42,
+   "verdict": "shades",
+   "before": {
+    "error": 10.8,
+    "match": 0.919
+   },
+   "after": {
+    "error": 1.8,
+    "match": 0.936
+   }
+  },
+  {
+   "wood": 34,
+   "tipMm": 1.02,
+   "energyKJPerMol": 93,
+   "laterRowsCount": 0.66,
+   "shadeAt15mmPerS": 0.46,
+   "mostDeltaE": 53,
+   "verdict": "shades",
+   "before": {
+    "error": 13.5,
+    "match": 0.91
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.92
+   }
+  },
+  {
+   "wood": 35,
+   "tipMm": 0.93,
+   "energyKJPerMol": 65,
+   "laterRowsCount": 0.47,
+   "shadeAt15mmPerS": 0.92,
+   "mostDeltaE": 41,
+   "verdict": "shades",
+   "before": {
+    "error": 7.5,
+    "match": 0.857
+   },
+   "after": {
+    "error": 2.3,
+    "match": 0.954
+   }
+  },
+  {
+   "wood": 36,
+   "tipMm": 1,
+   "energyKJPerMol": 94,
+   "laterRowsCount": 0.8,
+   "shadeAt15mmPerS": 0.76,
+   "mostDeltaE": 33,
+   "verdict": "shades",
+   "before": {
+    "error": 11.9,
+    "match": 0.919
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.928
+   }
+  },
+  {
+   "wood": 37,
+   "tipMm": 1.37,
+   "energyKJPerMol": 108,
+   "laterRowsCount": 0.81,
+   "shadeAt15mmPerS": 0.77,
+   "mostDeltaE": 47,
+   "verdict": "shades",
+   "before": {
+    "error": 6.4,
+    "match": 0.929
+   },
+   "after": {
+    "error": 2.7,
+    "match": 0.948
+   }
+  },
+  {
+   "wood": 38,
+   "tipMm": 1.36,
+   "energyKJPerMol": 86,
+   "laterRowsCount": 0.47,
+   "shadeAt15mmPerS": 0.72,
+   "mostDeltaE": 34,
+   "verdict": "shades",
+   "before": {
+    "error": 9.4,
+    "match": 0.913
+   },
+   "after": {
+    "error": 1.7,
+    "match": 0.939
+   }
+  },
+  {
+   "wood": 39,
+   "tipMm": 1.39,
+   "energyKJPerMol": 117,
+   "laterRowsCount": 0.41,
+   "shadeAt15mmPerS": 0.5,
+   "mostDeltaE": 55,
+   "verdict": "shades",
+   "before": {
+    "error": 9.1,
+    "match": 0.932
+   },
+   "after": {
+    "error": 1.9,
+    "match": 0.942
+   }
+  },
+  {
+   "wood": 40,
+   "tipMm": 1,
+   "energyKJPerMol": 82,
+   "laterRowsCount": 0.51,
+   "shadeAt15mmPerS": 0.51,
+   "mostDeltaE": 58,
+   "verdict": "shades",
+   "before": {
+    "error": 9.9,
+    "match": 0.901
+   },
+   "after": {
+    "error": 2.2,
+    "match": 0.915
+   }
+  },
+  {
+   "wood": 41,
+   "tipMm": 1.23,
+   "energyKJPerMol": 54,
+   "laterRowsCount": 0.5,
+   "shadeAt15mmPerS": 0.82,
+   "mostDeltaE": 31,
+   "verdict": "shades",
+   "before": {
+    "error": 9.3,
+    "match": 0.921
+   },
+   "after": {
+    "error": 2,
+    "match": 0.953
+   }
+  },
+  {
+   "wood": 42,
+   "tipMm": 1.09,
+   "energyKJPerMol": 104,
+   "laterRowsCount": 0.74,
+   "shadeAt15mmPerS": 0.39,
+   "mostDeltaE": 49,
+   "verdict": "shades",
+   "before": {
+    "error": 15.5,
+    "match": 0.943
+   },
+   "after": {
+    "error": 1.5,
+    "match": 0.951
+   }
+  },
+  {
+   "wood": 43,
+   "tipMm": 0.91,
+   "energyKJPerMol": 99,
+   "laterRowsCount": 0.65,
+   "shadeAt15mmPerS": 0.76,
+   "mostDeltaE": 38,
+   "verdict": "shades",
+   "before": {
+    "error": 8.1,
+    "match": 0.896
+   },
+   "after": {
+    "error": 2.7,
+    "match": 0.916
+   }
+  },
+  {
+   "wood": 44,
+   "tipMm": 1.48,
+   "energyKJPerMol": 82,
+   "laterRowsCount": 0.77,
+   "shadeAt15mmPerS": 0.76,
+   "mostDeltaE": 35,
+   "verdict": "shades",
+   "before": {
+    "error": 7.8,
+    "match": 0.93
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.945
+   }
+  },
+  {
+   "wood": 45,
+   "tipMm": 1.45,
+   "energyKJPerMol": 55,
+   "laterRowsCount": 0.96,
+   "shadeAt15mmPerS": 0.66,
+   "mostDeltaE": 62,
+   "verdict": "shades",
+   "before": {
+    "error": 8.6,
+    "match": 0.94
+   },
+   "after": {
+    "error": 3.7,
+    "match": 0.943
+   }
+  },
+  {
+   "wood": 46,
+   "tipMm": 1.33,
+   "energyKJPerMol": 103,
+   "laterRowsCount": 0.65,
+   "shadeAt15mmPerS": 0.87,
+   "mostDeltaE": 32,
+   "verdict": "shades",
+   "before": {
+    "error": 7.1,
+    "match": 0.929
+   },
+   "after": {
+    "error": 2,
+    "match": 0.95
+   }
+  },
+  {
+   "wood": 47,
+   "tipMm": 1.39,
+   "energyKJPerMol": 117,
+   "laterRowsCount": 0.48,
+   "shadeAt15mmPerS": 0.95,
+   "mostDeltaE": 62,
+   "verdict": "shades",
+   "before": {
+    "error": 25,
+    "match": 0.899
+   },
+   "after": {
+    "error": 5.1,
+    "match": 0.949
+   }
+  },
+  {
+   "wood": 48,
+   "tipMm": 1.18,
+   "energyKJPerMol": 88,
+   "laterRowsCount": 0.75,
+   "shadeAt15mmPerS": 0.65,
+   "mostDeltaE": 55,
+   "verdict": "shades",
+   "before": {
+    "error": 4,
+    "match": 0.94
+   },
+   "after": {
+    "error": 2.4,
+    "match": 0.954
+   }
+  },
+  {
+   "wood": 49,
+   "tipMm": 1.14,
+   "energyKJPerMol": 53,
+   "laterRowsCount": 0.88,
+   "shadeAt15mmPerS": 0.42,
+   "mostDeltaE": 55,
+   "verdict": "shades",
+   "before": {
+    "error": 11.6,
+    "match": 0.927
+   },
+   "after": {
+    "error": 1.5,
+    "match": 0.947
+   }
+  },
+  {
+   "wood": 50,
+   "tipMm": 1.25,
+   "energyKJPerMol": 63,
+   "laterRowsCount": 0.87,
+   "shadeAt15mmPerS": 0.41,
+   "mostDeltaE": 51,
+   "verdict": "shades",
+   "before": {
+    "error": 14.4,
+    "match": 0.93
+   },
+   "after": {
+    "error": 1.7,
+    "match": 0.941
+   }
+  },
+  {
+   "wood": 51,
+   "tipMm": 1.11,
+   "energyKJPerMol": 78,
+   "laterRowsCount": 0.89,
+   "shadeAt15mmPerS": 0.95,
+   "mostDeltaE": 46,
+   "verdict": "shades",
+   "before": {
+    "error": 10.8,
+    "match": 0.914
+   },
+   "after": {
+    "error": 4.9,
+    "match": 0.962
+   }
+  },
+  {
+   "wood": 52,
+   "tipMm": 0.94,
+   "energyKJPerMol": 87,
+   "laterRowsCount": 0.91,
+   "shadeAt15mmPerS": 0.75,
+   "mostDeltaE": 31,
+   "verdict": "shades",
+   "before": {
+    "error": 10.9,
+    "match": 0.902
+   },
+   "after": {
+    "error": 1.5,
+    "match": 0.95
+   }
+  },
+  {
+   "wood": 53,
+   "tipMm": 1.35,
+   "energyKJPerMol": 85,
+   "laterRowsCount": 0.62,
+   "shadeAt15mmPerS": 0.62,
+   "mostDeltaE": 30,
+   "verdict": "shades",
+   "before": {
+    "error": 15.6,
+    "match": 0.941
+   },
+   "after": {
+    "error": 1.4,
+    "match": 0.946
+   }
+  },
+  {
+   "wood": 54,
+   "tipMm": 1.17,
+   "energyKJPerMol": 98,
+   "laterRowsCount": 0.74,
+   "shadeAt15mmPerS": 0.64,
+   "mostDeltaE": 42,
+   "verdict": "shades",
+   "before": {
+    "error": 8,
+    "match": 0.938
+   },
+   "after": {
+    "error": 1.9,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 55,
+   "tipMm": 1.2,
+   "energyKJPerMol": 76,
+   "laterRowsCount": 0.63,
+   "shadeAt15mmPerS": 0.85,
+   "mostDeltaE": 38,
+   "verdict": "shades",
+   "before": {
+    "error": 4.6,
+    "match": 0.937
+   },
+   "after": {
+    "error": 2,
+    "match": 0.955
+   }
+  },
+  {
+   "wood": 56,
+   "tipMm": 0.92,
+   "energyKJPerMol": 71,
+   "laterRowsCount": 0.53,
+   "shadeAt15mmPerS": 0.58,
+   "mostDeltaE": 51,
+   "verdict": "shades",
+   "before": {
+    "error": 8.5,
+    "match": 0.896
+   },
+   "after": {
+    "error": 2.5,
+    "match": 0.919
+   }
+  },
+  {
+   "wood": 57,
+   "tipMm": 1.06,
+   "energyKJPerMol": 80,
+   "laterRowsCount": 0.52,
+   "shadeAt15mmPerS": 0.8,
+   "mostDeltaE": 34,
+   "verdict": "shades",
+   "before": {
+    "error": 8.1,
+    "match": 0.906
+   },
+   "after": {
+    "error": 2.3,
+    "match": 0.942
+   }
+  },
+  {
+   "wood": 58,
+   "tipMm": 1.28,
+   "energyKJPerMol": 107,
+   "laterRowsCount": 0.5,
+   "shadeAt15mmPerS": 0.78,
+   "mostDeltaE": 54,
+   "verdict": "shades",
+   "before": {
+    "error": 5.3,
+    "match": 0.918
+   },
+   "after": {
+    "error": 3,
+    "match": 0.941
+   }
+  },
+  {
+   "wood": 59,
+   "tipMm": 0.96,
+   "energyKJPerMol": 74,
+   "laterRowsCount": 0.71,
+   "shadeAt15mmPerS": 0.93,
+   "mostDeltaE": 49,
+   "verdict": "shades",
+   "before": {
+    "error": 12.1,
+    "match": 0.892
+   },
+   "after": {
+    "error": 3.4,
+    "match": 0.951
+   }
+  },
+  {
+   "wood": 60,
+   "tipMm": 1.39,
+   "energyKJPerMol": 68,
+   "laterRowsCount": 0.64,
+   "shadeAt15mmPerS": 0.86,
+   "mostDeltaE": 63,
+   "verdict": "shades",
+   "before": {
+    "error": 16.4,
+    "match": 0.939
+   },
+   "after": {
+    "error": 5.5,
+    "match": 0.954
+   }
+  },
+  {
+   "wood": 61,
+   "tipMm": 0.93,
+   "energyKJPerMol": 100,
+   "laterRowsCount": 0.88,
+   "shadeAt15mmPerS": 0.43,
+   "mostDeltaE": 36,
+   "verdict": "shades",
+   "before": {
+    "error": 17.8,
+    "match": 0.914
+   },
+   "after": {
+    "error": 1.3,
+    "match": 0.924
+   }
+  },
+  {
+   "wood": 62,
+   "tipMm": 0.95,
+   "energyKJPerMol": 115,
+   "laterRowsCount": 0.81,
+   "shadeAt15mmPerS": 0.52,
+   "mostDeltaE": 58,
+   "verdict": "shades",
+   "before": {
+    "error": 6.2,
+    "match": 0.908
+   },
+   "after": {
+    "error": 2.9,
+    "match": 0.948
+   }
+  },
+  {
+   "wood": 63,
+   "tipMm": 1.04,
+   "energyKJPerMol": 64,
+   "laterRowsCount": 0.76,
+   "shadeAt15mmPerS": 0.61,
+   "mostDeltaE": 58,
+   "verdict": "shades",
+   "before": {
+    "error": 4,
+    "match": 0.94
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.953
+   }
+  },
+  {
+   "wood": 64,
+   "tipMm": 1.35,
+   "energyKJPerMol": 107,
+   "laterRowsCount": 0.73,
+   "shadeAt15mmPerS": 0.45,
+   "mostDeltaE": 37,
+   "verdict": "shades",
+   "before": {
+    "error": 15.8,
+    "match": 0.94
+   },
+   "after": {
+    "error": 1.7,
+    "match": 0.95
+   }
+  },
+  {
+   "wood": 65,
+   "tipMm": 1.34,
+   "energyKJPerMol": 82,
+   "laterRowsCount": 0.96,
+   "shadeAt15mmPerS": 0.67,
+   "mostDeltaE": 56,
+   "verdict": "shades",
+   "before": {
+    "error": 3.3,
+    "match": 0.955
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 66,
+   "tipMm": 1.17,
+   "energyKJPerMol": 74,
+   "laterRowsCount": 0.95,
+   "shadeAt15mmPerS": 0.85,
+   "mostDeltaE": 61,
+   "verdict": "shades",
+   "before": {
+    "error": 16,
+    "match": 0.944
+   },
+   "after": {
+    "error": 4.3,
+    "match": 0.963
+   }
+  },
+  {
+   "wood": 67,
+   "tipMm": 1.06,
+   "energyKJPerMol": 51,
+   "laterRowsCount": 0.55,
+   "shadeAt15mmPerS": 0.92,
+   "mostDeltaE": 33,
+   "verdict": "shades",
+   "before": {
+    "error": 5.4,
+    "match": 0.916
+   },
+   "after": {
+    "error": 2,
+    "match": 0.944
+   }
+  },
+  {
+   "wood": 68,
+   "tipMm": 0.97,
+   "energyKJPerMol": 58,
+   "laterRowsCount": 0.86,
+   "shadeAt15mmPerS": 0.71,
+   "mostDeltaE": 44,
+   "verdict": "shades",
+   "before": {
+    "error": 6.3,
+    "match": 0.923
+   },
+   "after": {
+    "error": 3,
+    "match": 0.945
+   }
+  },
+  {
+   "wood": 69,
+   "tipMm": 1.34,
+   "energyKJPerMol": 109,
+   "laterRowsCount": 1,
+   "shadeAt15mmPerS": 0.94,
+   "mostDeltaE": 41,
+   "verdict": "shades",
+   "before": {
+    "error": 10.3,
+    "match": 0.908
+   },
+   "after": {
+    "error": 3.4,
+    "match": 0.952
+   }
+  },
+  {
+   "wood": 70,
+   "tipMm": 1.39,
+   "energyKJPerMol": 53,
+   "laterRowsCount": 0.53,
+   "shadeAt15mmPerS": 0.61,
+   "mostDeltaE": 32,
+   "verdict": "shades",
+   "before": {
+    "error": 14.2,
+    "match": 0.939
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.949
+   }
+  },
+  {
+   "wood": 71,
+   "tipMm": 1.16,
+   "energyKJPerMol": 120,
+   "laterRowsCount": 0.62,
+   "shadeAt15mmPerS": 0.83,
+   "mostDeltaE": 36,
+   "verdict": "shades",
+   "before": {
+    "error": 5.6,
+    "match": 0.924
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.957
+   }
+  },
+  {
+   "wood": 72,
+   "tipMm": 1.35,
+   "energyKJPerMol": 110,
+   "laterRowsCount": 0.89,
+   "shadeAt15mmPerS": 0.48,
+   "mostDeltaE": 61,
+   "verdict": "shades",
+   "before": {
+    "error": 7.8,
+    "match": 0.95
+   },
+   "after": {
+    "error": 1.9,
+    "match": 0.953
+   }
+  },
+  {
+   "wood": 73,
+   "tipMm": 1.1,
+   "energyKJPerMol": 59,
+   "laterRowsCount": 0.8,
+   "shadeAt15mmPerS": 0.46,
+   "mostDeltaE": 57,
+   "verdict": "shades",
+   "before": {
+    "error": 10.2,
+    "match": 0.952
+   },
+   "after": {
+    "error": 1.8,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 74,
+   "tipMm": 0.95,
+   "energyKJPerMol": 76,
+   "laterRowsCount": 0.76,
+   "shadeAt15mmPerS": 0.7,
+   "mostDeltaE": 39,
+   "verdict": "shades",
+   "before": {
+    "error": 7.8,
+    "match": 0.909
+   },
+   "after": {
+    "error": 2.1,
+    "match": 0.952
+   }
+  },
+  {
+   "wood": 75,
+   "tipMm": 1.14,
+   "energyKJPerMol": 96,
+   "laterRowsCount": 0.97,
+   "shadeAt15mmPerS": 0.93,
+   "mostDeltaE": 39,
+   "verdict": "shades",
+   "before": {
+    "error": 4.7,
+    "match": 0.924
+   },
+   "after": {
+    "error": 2.2,
+    "match": 0.957
+   }
+  },
+  {
+   "wood": 76,
+   "tipMm": 1.4,
+   "energyKJPerMol": 80,
+   "laterRowsCount": 0.69,
+   "shadeAt15mmPerS": 0.62,
+   "mostDeltaE": 61,
+   "verdict": "shades",
+   "before": {
+    "error": 6.1,
+    "match": 0.942
+   },
+   "after": {
+    "error": 3,
+    "match": 0.95
+   }
+  },
+  {
+   "wood": 77,
+   "tipMm": 1.1,
+   "energyKJPerMol": 95,
+   "laterRowsCount": 0.84,
+   "shadeAt15mmPerS": 0.9,
+   "mostDeltaE": 36,
+   "verdict": "shades",
+   "before": {
+    "error": 5.9,
+    "match": 0.91
+   },
+   "after": {
+    "error": 1.8,
+    "match": 0.96
+   }
+  },
+  {
+   "wood": 78,
+   "tipMm": 0.98,
+   "energyKJPerMol": 69,
+   "laterRowsCount": 0.4,
+   "shadeAt15mmPerS": 0.37,
+   "mostDeltaE": 41,
+   "verdict": "shades",
+   "before": {
+    "error": 17.8,
+    "match": 0.903
+   },
+   "after": {
+    "error": 1.7,
+    "match": 0.921
+   }
+  },
+  {
+   "wood": 79,
+   "tipMm": 1.08,
+   "energyKJPerMol": 84,
+   "laterRowsCount": 0.62,
+   "shadeAt15mmPerS": 0.43,
+   "mostDeltaE": 62,
+   "verdict": "shades",
+   "before": {
+    "error": 13,
+    "match": 0.931
+   },
+   "after": {
+    "error": 2,
+    "match": 0.934
+   }
+  },
+  {
+   "wood": 80,
+   "tipMm": 0.92,
+   "energyKJPerMol": 83,
+   "laterRowsCount": 0.46,
+   "shadeAt15mmPerS": 0.41,
+   "mostDeltaE": 36,
+   "verdict": "shades",
+   "before": {
+    "error": 18.1,
+    "match": 0.889
+   },
+   "after": {
+    "error": 1,
+    "match": 0.935
+   }
+  },
+  {
+   "wood": 81,
+   "tipMm": 0.92,
+   "energyKJPerMol": 52,
+   "laterRowsCount": 0.58,
+   "shadeAt15mmPerS": 0.91,
+   "mostDeltaE": 41,
+   "verdict": "shades",
+   "before": {
+    "error": 5.1,
+    "match": 0.888
+   },
+   "after": {
+    "error": 2.6,
+    "match": 0.94
+   }
+  },
+  {
+   "wood": 82,
+   "tipMm": 0.9,
+   "energyKJPerMol": 73,
+   "laterRowsCount": 0.68,
+   "shadeAt15mmPerS": 0.92,
+   "mostDeltaE": 64,
+   "verdict": "shades",
+   "before": {
+    "error": 20.1,
+    "match": 0.875
+   },
+   "after": {
+    "error": 6.7,
+    "match": 0.924
+   }
+  },
+  {
+   "wood": 83,
+   "tipMm": 1.09,
+   "energyKJPerMol": 94,
+   "laterRowsCount": 0.81,
+   "shadeAt15mmPerS": 0.9,
+   "mostDeltaE": 51,
+   "verdict": "shades",
+   "before": {
+    "error": 10.8,
+    "match": 0.923
+   },
+   "after": {
+    "error": 2.8,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 84,
+   "tipMm": 1.15,
+   "energyKJPerMol": 101,
+   "laterRowsCount": 0.59,
+   "shadeAt15mmPerS": 0.71,
+   "mostDeltaE": 56,
+   "verdict": "shades",
+   "before": {
+    "error": 3.3,
+    "match": 0.931
+   },
+   "after": {
+    "error": 2.7,
+    "match": 0.942
+   }
+  },
+  {
+   "wood": 85,
+   "tipMm": 1.29,
+   "energyKJPerMol": 73,
+   "laterRowsCount": 0.58,
+   "shadeAt15mmPerS": 0.73,
+   "mostDeltaE": 35,
+   "verdict": "shades",
+   "before": {
+    "error": 9.4,
+    "match": 0.942
+   },
+   "after": {
+    "error": 1.6,
+    "match": 0.954
+   }
+  },
+  {
+   "wood": 86,
+   "tipMm": 1.47,
+   "energyKJPerMol": 63,
+   "laterRowsCount": 0.97,
+   "shadeAt15mmPerS": 0.94,
+   "mostDeltaE": 30,
+   "verdict": "shades",
+   "before": {
+    "error": 6.3,
+    "match": 0.928
+   },
+   "after": {
+    "error": 2.3,
+    "match": 0.951
+   }
+  },
+  {
+   "wood": 87,
+   "tipMm": 1.49,
+   "energyKJPerMol": 61,
+   "laterRowsCount": 0.73,
+   "shadeAt15mmPerS": 0.89,
+   "mostDeltaE": 38,
+   "verdict": "shades",
+   "before": {
+    "error": 6,
+    "match": 0.921
+   },
+   "after": {
+    "error": 3.1,
+    "match": 0.942
+   }
+  },
+  {
+   "wood": 88,
+   "tipMm": 1.04,
+   "energyKJPerMol": 95,
+   "laterRowsCount": 0.62,
+   "shadeAt15mmPerS": 0.9,
+   "mostDeltaE": 42,
+   "verdict": "shades",
+   "before": {
+    "error": 6.1,
+    "match": 0.9
+   },
+   "after": {
+    "error": 2.7,
+    "match": 0.947
+   }
+  },
+  {
+   "wood": 89,
+   "tipMm": 1.1,
+   "energyKJPerMol": 68,
+   "laterRowsCount": 0.91,
+   "shadeAt15mmPerS": 0.5,
+   "mostDeltaE": 56,
+   "verdict": "shades",
+   "before": {
+    "error": 10.4,
+    "match": 0.939
+   },
+   "after": {
+    "error": 1.9,
+    "match": 0.94
+   }
+  },
+  {
+   "wood": 90,
+   "tipMm": 1.29,
+   "energyKJPerMol": 82,
+   "laterRowsCount": 0.72,
+   "shadeAt15mmPerS": 0.35,
+   "mostDeltaE": 55,
+   "verdict": "shades",
+   "before": {
+    "error": 14.3,
+    "match": 0.939
+   },
+   "after": {
+    "error": 2,
+    "match": 0.949
+   }
+  },
+  {
+   "wood": 91,
+   "tipMm": 1.21,
+   "energyKJPerMol": 59,
+   "laterRowsCount": 0.9,
+   "shadeAt15mmPerS": 0.61,
+   "mostDeltaE": 60,
+   "verdict": "shades",
+   "before": {
+    "error": 4.6,
+    "match": 0.89
+   },
+   "after": {
+    "error": 2.9,
+    "match": 0.937
+   }
+  },
+  {
+   "wood": 92,
+   "tipMm": 0.98,
+   "energyKJPerMol": 90,
+   "laterRowsCount": 0.44,
+   "shadeAt15mmPerS": 0.54,
+   "mostDeltaE": 54,
+   "verdict": "shades",
+   "before": {
+    "error": 8,
+    "match": 0.897
+   },
+   "after": {
+    "error": 2.2,
+    "match": 0.923
+   }
+  },
+  {
+   "wood": 93,
+   "tipMm": 1.42,
+   "energyKJPerMol": 118,
+   "laterRowsCount": 0.58,
+   "shadeAt15mmPerS": 0.43,
+   "mostDeltaE": 35,
+   "verdict": "shades",
+   "before": {
+    "error": 18.6,
+    "match": 0.933
+   },
+   "after": {
+    "error": 1.1,
+    "match": 0.934
+   }
+  },
+  {
+   "wood": 94,
+   "tipMm": 1.36,
+   "energyKJPerMol": 89,
+   "laterRowsCount": 0.43,
+   "shadeAt15mmPerS": 0.61,
+   "mostDeltaE": 58,
+   "verdict": "shades",
+   "before": {
+    "error": 4.3,
+    "match": 0.93
+   },
+   "after": {
+    "error": 4.9,
+    "match": 0.94
+   }
+  },
+  {
+   "wood": 95,
+   "tipMm": 1.3,
+   "energyKJPerMol": 57,
+   "laterRowsCount": 0.82,
+   "shadeAt15mmPerS": 0.75,
+   "mostDeltaE": 61,
+   "verdict": "shades",
+   "before": {
+    "error": 10.5,
+    "match": 0.947
+   },
+   "after": {
+    "error": 3.2,
+    "match": 0.958
+   }
+  },
+  {
+   "wood": 96,
+   "tipMm": 1.21,
+   "energyKJPerMol": 94,
+   "laterRowsCount": 0.42,
+   "shadeAt15mmPerS": 0.54,
+   "mostDeltaE": 53,
+   "verdict": "shades",
+   "before": {
+    "error": 10.2,
+    "match": 0.897
+   },
+   "after": {
+    "error": 3.1,
+    "match": 0.911
+   }
+  },
+  {
+   "wood": 97,
+   "tipMm": 1.31,
+   "energyKJPerMol": 91,
+   "laterRowsCount": 0.68,
+   "shadeAt15mmPerS": 0.76,
+   "mostDeltaE": 60,
+   "verdict": "shades",
+   "before": {
+    "error": 10.7,
+    "match": 0.936
+   },
+   "after": {
+    "error": 3.3,
+    "match": 0.956
+   }
+  },
+  {
+   "wood": 98,
+   "tipMm": 1.21,
+   "energyKJPerMol": 62,
+   "laterRowsCount": 0.51,
+   "shadeAt15mmPerS": 0.76,
+   "mostDeltaE": 57,
+   "verdict": "shades",
+   "before": {
+    "error": 9.2,
+    "match": 0.888
+   },
+   "after": {
+    "error": 2.8,
+    "match": 0.946
+   }
+  },
+  {
+   "wood": 99,
+   "tipMm": 1.2,
+   "energyKJPerMol": 73,
+   "laterRowsCount": 0.42,
+   "shadeAt15mmPerS": 0.78,
+   "mostDeltaE": 47,
+   "verdict": "shades",
+   "before": {
+    "error": 3.9,
+    "match": 0.933
+   },
+   "after": {
+    "error": 3.1,
+    "match": 0.95
+   }
+  },
+  {
+   "wood": 100,
+   "tipMm": 0.96,
+   "energyKJPerMol": 59,
+   "laterRowsCount": 0.86,
+   "shadeAt15mmPerS": 0.76,
+   "mostDeltaE": 45,
+   "verdict": "shades",
+   "before": {
+    "error": 4.4,
+    "match": 0.918
+   },
+   "after": {
+    "error": 3.9,
+    "match": 0.951
+   }
+  }
+ ]
+}

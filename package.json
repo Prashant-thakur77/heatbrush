@@ -19,6 +19,7 @@
     "evidence": "tsx scripts/evidence.ts",
     "slices": "tsx scripts/slices.ts",
     "uploads": "tsx scripts/uploads.ts",
+    "woods": "tsx scripts/woods.ts",
     "check:app": "tsx scripts/check-app.ts",
     "release": "tsx scripts/release.ts",
     "test-card": "tsx scripts/test-card.ts"

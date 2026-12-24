@@ -32,7 +32,7 @@ Burning is slow because dark is slow. The eight sample pictures take 26.6 to 90.
 
 - The firmware check has no real heat, no sensors, no head latch and no plastic. [The full list](firmware-check.md#what-it-cannot-tell-you).
 - The safety check reads a file. It cannot know that head 4 is loaded, dirty or badly calibrated.
-- The planning score uses the planner's own heat model. It tests the maths and not the wood.
+- The planning score uses the planner's own heat model. It tests the maths and not the wood. [100 made-up woods](EVAL.md#8-what-if-your-wood-does-not-follow-the-model) with other physics test the rest, still on a computer.
 - The photo reader was tried on photos drawn by a computer. [How far off it was](EVAL.md#7-how-well-does-it-read-a-photo-of-the-test-plate).
 - The 50 slicing cases were written by the maker of this tool. Your parts are a harder test.
 

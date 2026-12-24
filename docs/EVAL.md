@@ -14,7 +14,7 @@
 
 **Result.** Closer on 8 of 8 pictures. The error fell by 22% on average, from 11% on the woodblock wave to 33% on the dog. The portrait went from 3.38 to 2.62.
 
-**Limit.** The planner and the score use the same heat model. This shows the maths does its job. It does not show that the model matches your wood.
+**Limit.** The planner and the score use the same heat model. This shows the maths does its job. It does not show that the model matches your wood. [Section 8](#8-what-if-your-wood-does-not-follow-the-model) tries other physics.
 
 ## 2. Is 300 °C hot enough?
 
@@ -158,6 +158,25 @@ Over 98 patches the average miss is 0.7. The largest one, 7.3, is the darkest pa
 
 **Limit.** Drawn photos have no wood grain, no shine, no blur and no phone that edits its own pictures. Real photos will be read less well than this.
 
+## 8. What if your wood does not follow the model?
+
+It will not, not exactly. So the first day with a U1 was played through on a computer, with 100 made-up woods and nozzles that the planner knows nothing about.
+
+**The made-up woods.** They follow other physics than the planner. Heat has to soak in from the nozzle and spread sideways, and the wood goes on darkening while it cools. The nozzle's mark is 0.9 to 1.5 mm wide, where the planner always believes 1.3. Later rows over the same spot add only 40% to 100% of their heat. One side of the bed presses up to 15% less. The colours are random too.
+
+**Method.** For each wood: burn two pictures with the published shades. Then burn the test plate, draw a phone photo of it with noise, tilt and uneven light, let HeatBrush read the photo, and burn the two pictures again. The score is how far the plate is from the preview the tool showed (RMS Delta E, lower is better).
+
+| | Published shades | After one test plate |
+|---|---|---|
+| Typical wood | 9.1 | 2.1 |
+| Worst wood | 25 | 6.7 |
+
+One test plate helped on 99 of 100. On the other one the published shades happened to fit, and the plate made the picture a little worse, from 4.3 to 4.9.
+
+**What it means.** Without a test plate, expect the first picture to look clearly different from the preview. With one, it should come close even if the heat model is wrong about your wood.
+
+**Limit.** Someone had to make these woods up. A real one can do something none of them does, such as smoke, bubble or stick. [All 100](evidence/woods.json) are saved, and `npm run woods` makes them again.
+
 ## What went wrong on the way
 
 - The first correction method improved pictures by only a few percent and left ripples. Solving for all speeds at once fixed both.
@@ -176,5 +195,6 @@ npm ci
 npm run evidence                  # pictures, model and safety
 npm run evidence -- --firmware    # also the firmware runs, needs Docker
 npm run slices -- --firmware      # 50 parts through Snapmaker Orca, needs Docker
+npm run woods                     # 100 made-up woods, about 3 minutes
 npm test                          # fails if a number on this page is out of date
 ```

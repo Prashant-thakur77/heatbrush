@@ -8,9 +8,9 @@ import { TEST_PLATE } from "../src/core/testplate";
 import { sample } from "../src/core/grid";
 
 /** Draws the burned test plate as a camera would see it: tilted, unevenly lit and noisy. */
-export function fakePhoto(plan: Plan, like: Grid, c: { x: number; y: number }, truth: Profile, corners: Point[], opts: { /** How much darker the right side is, 0 to 1 */ light: number; noise: number; w?: number; h?: number; /** Colour of the light, 1 is neutral */ lamp?: [number, number, number]; /** Brightness of the whole photo */ dim?: number }): Picture {
+export function fakePhoto(plan: Plan, like: Grid, c: { x: number; y: number }, truth: Pick<Profile, "colour"> & (Profile | { shades: Grid }), corners: Point[], opts: { /** How much darker the right side is, 0 to 1 */ light: number; noise: number; w?: number; h?: number; /** Colour of the light, 1 is neutral */ lamp?: [number, number, number]; /** Brightness of the whole photo */ dim?: number }): Picture {
   const lamp = opts.lamp ?? [1, 1, 1], dim = opts.dim ?? 1, w = opts.w ?? 1000, h = opts.h ?? 600;
-  const shades = shadesFrom(plan.runs.flat(), like, plan.settings.temp, truth);
+  const shades = "shades" in truth ? truth.shades : shadesFrom(plan.runs.flat(), like, plan.settings.temp, truth);
   const data = new Uint8ClampedArray(w * h * 4).fill(255);
   const map = plateToPhoto(corners);
   let seed = 7;
