@@ -4,7 +4,7 @@ import { deltaE, rgbToLab, type RGB } from "../src/core/colour";
 import { checkFile } from "../src/core/safety";
 import { strToU8, zipSync } from "fflate";
 import { rampColour } from "../src/core/heat";
-import { launch, serve } from "./browser";
+import { launch, NAME, serve } from "./browser";
 
 /** Made-up shades of a spool, only for these checks */
 const SHADES = { kind: "heatbrush-profile", name: "My oak", temp: 300, pitch: 0.4, trim: 0.05, bare: rampColour(0), points: [[1, 44], [2, 21], [5, 6], [40, 0]].map(([speed, d]) => ({ speed, deltaE: d, rgb: rampColour(d) })) };
@@ -18,6 +18,8 @@ mkdirSync("out/app", { recursive: true });
 let failed = 0;
 const errors: string[] = [];
 const step = async (name: string, f: () => Promise<unknown>) => { const t = Date.now(); try { await f(); console.log(`ok    ${name} (${Date.now() - t} ms)`); } catch (e) { failed++; console.log(`FAIL  ${name}: ${(e as Error).message.split("\n")[0]}`); } };
+/** For steps that need a tool only Chrome has, like real finger moves. The feature itself is there in every browser. */
+const chromeOnly = async (name: string, f: () => Promise<unknown>) => { if (NAME === "chrome") await step(name, f); else console.log(`skip  ${name} (the test needs Chrome)`); };
 const expect = (ok: unknown, why: string) => { if (!ok) throw new Error(why); };
 const ready = (p: Page) => p.locator("#download:not([disabled])").waitFor({ timeout: 20000 });
 const text = (p: Page, id: string) => p.locator(id).innerText();
@@ -27,8 +29,9 @@ const plaque = readFileSync("tests/fixtures/plaque-70.gcode", "utf8");
 async function visitor(): Promise<Page> {
   const context = await browser.newContext({ viewport: { width: 1366, height: 860 }, acceptDownloads: true });
   const page = await context.newPage();
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${m.location().url}`); });
+  page.on("pageerror", (e) => errors.push(`${e.message} at ${page.url()}`));
+  // Not faults: a page change overtaken by the next one, and WebKit refusing to load ahead without https, which this local server does not have.
+  page.on("console", (m) => { if (m.type() === "error" && !/Skipped ViewTransition|Prefetch request denied: URL must be secure/.test(m.text())) errors.push(`${m.text()} ${m.location().url}`); });
   page.on("request", (r) => { if (!r.url().startsWith(root) && !r.url().startsWith("blob:")) errors.push(`outside request: ${r.url()}`); });
   return page;
 }
@@ -147,7 +150,7 @@ await step("test plate: file, practice photo, saved shades", async () => {
 });
 await step("test plate: shades from the shared list, good and bad", async () => {
   // The real list is empty, so this one is made up and lives only in this test.
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), rgb = (k: number) => [194 - 120 * k, 167 - 115 * k, 125 - 90 * k].map(Math.round);
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await c.newPage(), rgb = (k: number) => [194 - 120 * k, 167 - 115 * k, 125 - 90 * k].map(Math.round);
   const change: Record<number, number> = { 1: 0, 2: 0, 40: 0 }; for (const [v, k] of [[1, 1], [2, 0.5], [40, 0.05]] as const) change[v] = Math.round(deltaE(rgbToLab(rgb(k) as RGB), rgbToLab([194, 167, 125])) * 10) / 10;
   const made = { kind: "heatbrush-profile", name: "Test Oak", temp: 300, pitch: 0.4, trim: 0.05, bare: [194, 167, 125], points: [[1, 1], [2, 0.5], [40, 0.05]].map(([speed, k]) => ({ speed, deltaE: change[speed], rgb: rgb(k) })) };
   const row = (file: string, product: string) => ({ file, name: product, brand: "Test", product, colour: "Oak", temp: 300 });
@@ -161,7 +164,7 @@ await step("test plate: shades from the shared list, good and bad", async () => 
 }
 
 async function phone(): Promise<void> {
-await step("a swipe over a slider or the stamp plate scrolls and changes nothing", async () => {
+await chromeOnly("a swipe over a slider or the stamp plate scrolls and changes nothing", async () => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" }), p = await c.newPage(), touch = await c.newCDPSession(p);
   const swipe = async (id: string, rest = 0) => {
     // On a busy computer the finger can rest longer than asked. Past 350 ms that is a real press, so the swipe is made again.
@@ -195,7 +198,7 @@ await step("shade game: five rounds and a score", async () => {
   await page.locator("#shade-end").waitFor(); const score = Number(await text(page, "#shade-score")); expect(score > 0 && score <= 100, `score ${score}`);
   await page.click("#shade-again"); expect(await text(page, "#shade-score") === "0", "a new game keeps the old score");
 });
-await step("mirror: camera on, held still, off again", async () => {
+await (NAME === "webkit" ? chromeOnly : step)("mirror: camera on, held still, off again", async () => {
   await page.getByRole("button", { name: "Turn on the mirror" }).click(); await page.getByRole("button", { name: "Hold still" }).waitFor(); await page.waitForTimeout(400);
   await page.getByRole("button", { name: "Hold still" }).click(); await page.locator("#mirror").getByRole("button", { name: "Make a print file" }).waitFor(); await page.locator("#mirror-say", { hasText: "Done." }).waitFor();
 });
@@ -230,7 +233,10 @@ await step("two pictures in one plate, then a share link that opens the same one
   await page.goto(`${url}?finish=shine&picture=heart&colour=blue`); await ready(page); const one = await got("#download");
   await page.locator("#seconds button").first().click(); await page.waitForTimeout(500); await ready(page); const two = await got("#download"), r = checkFile(two, plain("pla-plaque-70"));
   expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok))); expect(two !== one && two.length > one.length, "the second picture is not in the file");
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]); await page.click("#share"); await page.getByText("Link copied").waitFor();
+  // Only Chrome lets a test read what was copied. The others get a note pad in its place.
+  if (NAME === "chrome") await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  else await page.evaluate(`{ let kept = ""; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { kept = t; }, readText: async () => kept } }); }`);
+  await page.click("#share"); await page.getByText("Link copied").waitFor();
   const shared = await page.evaluate(() => navigator.clipboard.readText()); expect(!shared.includes("?") && shared.includes("#"), `the link would reach the server: ${shared}`);
   const friend = await visitor(); await friend.goto(shared); await ready(friend); await friend.waitForTimeout(500); await ready(friend);
   const [d] = await Promise.all([friend.waitForEvent("download"), friend.click("#download")]); expect(readFileSync((await d.path())!, "utf8") === two, "the friend gets another file"); await friend.context().close(); await page.context().close();
@@ -284,9 +290,9 @@ await step(`${links.size} links between pages`, async () => {
 });
 }
 
-// All visitors at once at home, two on a small build machine, so none of them waits for the processor.
+// All visitors at once in Chrome at home, two elsewhere, so none of them waits for the processor.
 const visits = [toys, phone, pictures, pages, shiny, plates, testPlate, projects, offline].filter((v) => !process.env.ONLY || process.env.ONLY.split(",").includes(v.name));
-await Promise.all(Array.from({ length: process.env.CI ? 2 : visits.length }, async () => { for (let v = visits.shift(); v; v = visits.shift()) await v(); }));
+await Promise.all(Array.from({ length: process.env.CI || NAME !== "chrome" ? 2 : visits.length }, async () => { for (let v = visits.shift(); v; v = visits.shift()) await v(); }));
 if (errors.length) { failed++; console.log("FAIL  page errors:", [...new Set(errors)].join("\n")); }
 await browser.close(); server.close();
 console.log(failed ? `${failed} failed` : "All app checks passed.");

@@ -12,7 +12,7 @@
 
 <p align="center"><a href="https://heatbrush.prashantthakur.dev"><b>Try it in your browser</b></a> &nbsp;·&nbsp; <a href="docs/README.md">Docs</a> &nbsp;·&nbsp; <a href="samples/ready">Ready print files</a> &nbsp;·&nbsp; <a href="docs/EVAL.md">What was measured</a> &nbsp;·&nbsp; <a href="docs/TESTERS.md">Own a U1?</a></p>
 
-You have one spool of wood filament and want your dog on a coaster. Printing it in four colours would take four spools and a head change on every layer. HeatBrush uses the spool you have. The U1 prints a plain plate, swaps once to an empty hot head, and that head draws the picture into the top. Slow strokes come out dark, fast strokes light.
+You have one spool of wood filament and want your dog on a coaster. A colour picture needs several spools. HeatBrush uses the one you have. The U1 prints a plain plate, swaps once to an empty hot head, and that head draws the picture into the top. Slow strokes come out dark, fast strokes light.
 
 If you have no wood filament, the same empty head can polish shapes into any PLA at normal print heat, glossy against a matt plate.
 

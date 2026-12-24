@@ -310,8 +310,7 @@ function pace(gap: number): void {
   if (each < 40) return;
   if (eased < 2) { stage.ease(++eased); return; }
   if (each < 80) return;
-  const old = document.querySelector<HTMLCanvasElement>("#stage canvas")!, fresh = old.cloneNode() as HTMLCanvasElement;
-  stage.dispose(); old.replaceWith(fresh); stage = new FlatStage(fresh, face); document.body.classList.remove("worlds");
+  stage.dispose(); stage = new FlatStage(document.querySelector<HTMLCanvasElement>("#stage canvas")!, face); document.body.classList.remove("worlds");
 }
 
 // Text stays where it is. It opens when its chapter has the floor and closes before the next one arrives.

@@ -22,3 +22,50 @@ jobs:
         run: npm run build
       - name: Use every page and the tool in Chrome
         run: npm run check:app
+  browsers:
+    # The same visits in Firefox, and in WebKit, the engine inside Safari.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - name: Use every page and the tool
+        run: npm run check:app
+        env:
+          BROWSER: ${{ matrix.browser }}
+  computers:
+    # The command line tool, its tests and a finished file, on Windows and macOS.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Make a print file with the single-file tool and check it
+        run: |
+          node scripts/build-cli.mjs heatbrush.js
+          node heatbrush.js burn samples/dog.jpg tests/fixtures/plaque-70.gcode -o dog.gcode
+          node heatbrush.js check dog.gcode tests/fixtures/plaque-70.gcode
+          node heatbrush.js shine-test tests/fixtures/pla-test-plate.gcode -o shine.gcode
+          cmp shine.gcode samples/ready/shine-test.gcode && echo "The same file as on Linux, byte for byte."

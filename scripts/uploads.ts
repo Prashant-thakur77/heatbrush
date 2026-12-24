@@ -2,12 +2,13 @@
  * npm run uploads   sends files with the command line tool to Snapmaker's own file service, in Docker,
  * reads each one back, and saves the result in docs/evidence/uploads.json. No printer takes part.
  */
+import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { broken } from "../src/core/broken";
 
-const root = new URL("..", import.meta.url).pathname, run = promisify(execFile), IMAGE = "heatbrush-service:2.2.0", NAME = "heatbrush-uploads";
+const root = fileURLToPath(new URL("..", import.meta.url)), run = promisify(execFile), IMAGE = "heatbrush-service:2.2.0", NAME = "heatbrush-uploads";
 const docker = async (...a: string[]) => (await run("docker", a)).stdout.trim();
 const cli = async (...a: string[]) => { try { await run(process.execPath, [`${root}dist/cli/heatbrush.js`, ...a]); return { ok: true, said: "" }; } catch (e) { return { ok: false, said: (e as { stderr: string }).stderr.trim() }; } };
 

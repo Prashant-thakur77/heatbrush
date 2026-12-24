@@ -6,8 +6,9 @@ import index from "../profiles/index.json";
 import { deltaE, rgbToLab, type RGB } from "../src/core/colour";
 import { overlapGain, publishedProfile, rate } from "../src/core/heat";
 import { formProblems, profileProblems, type ProfileIndex, type SharedProfile } from "../src/core/profile";
+import { fileURLToPath } from "node:url";
 
-const folder = new URL("../profiles/", import.meta.url).pathname;
+const folder = fileURLToPath(new URL("../profiles/", import.meta.url));
 const bare: RGB = [194, 167, 125];
 const shade = (rgb: RGB, speed: number) => ({ speed, deltaE: Math.round(deltaE(rgbToLab(rgb), rgbToLab(bare)) * 10) / 10, rgb });
 /** Made up for these tests. It is not a filament. */

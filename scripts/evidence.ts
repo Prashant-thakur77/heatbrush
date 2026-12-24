@@ -3,6 +3,7 @@
  * npm run evidence            everything except the firmware runs (seconds)
  * npm run evidence -- --firmware   also runs Snapmaker's firmware in Docker (about a minute)
  */
+import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
@@ -24,7 +25,7 @@ import { strokesFromFile } from "../src/core/readback";
 import jsQR from "jsqr";
 import type { PictureSettings } from "../src/core/image";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const dir = `${root}docs/evidence/`;
 mkdirSync(dir, { recursive: true });
 mkdirSync(`${root}samples/ready`, { recursive: true });

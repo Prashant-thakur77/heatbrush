@@ -1,0 +1,2 @@
+# Same line ends on every computer, because print files are compared byte for byte.
+* text=auto eol=lf

@@ -4,7 +4,12 @@ import type { Head, Pose } from "./stage";
 export class FlatStage {
   readonly texture = { needsUpdate: false };
   private p?: Pose; private h?: Head; private left = 0; private top = 0; private px = 0;
-  constructor(private canvas: HTMLCanvasElement, readonly face: HTMLCanvasElement) { this.resize(); }
+  private canvas: HTMLCanvasElement;
+  constructor(canvas: HTMLCanvasElement, readonly face: HTMLCanvasElement) {
+    // A canvas that 3D has already claimed cannot be drawn on in 2D, so a fresh one takes its place.
+    if (!canvas.getContext("2d")) { const fresh = canvas.cloneNode() as HTMLCanvasElement; canvas.replaceWith(fresh); canvas = fresh; }
+    this.canvas = canvas; this.resize();
+  }
   resize(): void { const k = Math.min(2, devicePixelRatio || 1); this.canvas.width = this.canvas.clientWidth * k; this.canvas.height = this.canvas.clientHeight * k; if (this.p) this.look(this.p); }
   look(p: Pose): void { this.p = p; const w = this.canvas.clientWidth, h = this.canvas.clientHeight; this.px = p.size * Math.min(w, h * 0.92); this.left = p.at[0] * w - this.px / 2; this.top = p.at[1] * h - this.px / 2; }
   head(_: number, h: Head, reach = 1): void { this.h = reach > 0.5 ? h : undefined; }

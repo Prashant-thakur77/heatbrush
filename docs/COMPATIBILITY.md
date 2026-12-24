@@ -23,7 +23,7 @@ There is no fourth word yet: nothing here has been **printed**.
 | Snapmaker Orca 2.4.2 | Sliced | 50 of 50 cases went as expected. Not run through the firmware |
 | Other versions | Untested | |
 | Other slicers | Untested | A file has to carry the U1's start and end lines, or it is refused |
-| As a script inside Orca | Untested in Orca's window | The lines in [ORCA.md](ORCA.md) are tested the way Orca's source calls them, on Linux |
+| As a script inside Orca | Untested in Orca's window | The lines in [ORCA.md](ORCA.md) are tested the way Orca's source calls them, on Linux, Windows and macOS |
 | Sliced 3MF, one plate | Tested with a file packed the same way | Several plates in one 3MF are refused |
 
 ## Slicer settings
@@ -59,10 +59,10 @@ There is no fourth word yet: nothing here has been **printed**.
 | What | State | Notes |
 |---|---|---|
 | The web app in Chrome, on a computer and at phone size | Tested on every push | |
-| The web app with the network switched off, in Chrome | Tested on every push | After a copy was kept |
-| Firefox and Safari | Untested | |
-| Command line with Node 22 on Linux | Tested on every push | |
-| Command line on Windows and macOS | Untested | |
+| The web app in Firefox | Tested on every push | Every page and the whole tool, on a computer. The camera and swiping with a finger are only tried in Chrome |
+| The web app in WebKit, the engine inside Safari | Tested on every push | The same checks. Safari itself, on a Mac or an iPhone, is untested |
+| The web app with the network switched off | Tested on every push | In all three, after a copy was kept |
+| Command line with Node 22 on Linux, Windows and macOS | Tested on every push | The single file makes a shine test that is byte for byte the same on all three |
 | `send` to Snapmaker's file service, 2.2.0 source | Simulated | 9 of 9 files arrived unchanged. Never tried on a real U1 |
 
 If you tried something from this list, tell us with the [problem form](https://github.com/Prashant-thakur77/heatbrush/issues/new?template=problem.yml), also when it went well.

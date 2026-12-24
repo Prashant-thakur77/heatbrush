@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { VERSION } from "../src/core/job";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (f: string) => readFileSync(root + f, "utf8");
 const evidence = Object.fromEntries(readdirSync(`${root}docs/evidence`).filter((f) => f.endsWith(".json")).map((f) => [f.replace(".json", ""), JSON.parse(read(`docs/evidence/${f}`))]));
 
