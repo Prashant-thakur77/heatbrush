@@ -75,6 +75,16 @@ await step("the test plate link opens at the top, from any depth", async () => {
   await page.click('#tabs a[href="#burn"]'); await page.waitForTimeout(200);
 });
 await step("your own picture", async () => { await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(300); await ready(page); });
+await step("an SVG drawing with hair-thin lines, no size and a script in it", async () => {
+  const svg = (inside: string, more = "") => ({ name: "fish.svg", mimeType: "image/svg+xml", buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" ${more}>${inside}</svg>`) });
+  await page.setInputFiles("#picture-file", svg('<script>document.title = "changed"</script><image href="https://example.com/x.png" width="9" height="9"/><path d="M40 60 q20 -20 40 0 q-20 20 -40 0 l-12 -9 v18 z" fill="none" stroke="#000" stroke-width="0.1"/>', 'viewBox="0 0 210 297"'));
+  await page.waitForTimeout(300); await ready(page); expect(await page.locator("#line").isChecked(), "a drawing opens as a photo"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/svg.png" });
+  const [d] = await Promise.all([page.waitForEvent("download"), page.click("#download")]), r = checkFile(readFileSync((await d.path())!, "utf8"), plaque); expect(r.safe && r.contactMm > 300, `${r.contactMm} mm`);
+  const before = errors.length;
+  for (const [bad, why] of [[svg('<rect width="9" height="9"'), "could not be opened"], [svg("<g/>"), "how large it is"], [svg("<g/>", 'viewBox="0 0 9 9"'), "Nothing dark"]] as const) { await page.setInputFiles("#picture-file", bad); await page.getByText(why).waitFor({ timeout: 5000 }); }
+  // The first of these is cut off on purpose, and Firefox notes that itself next to the message on the page.
+  errors.push(...errors.splice(before).filter((e) => !/XML Parsing Error: not well-formed/.test(e)));
+});
 await step("a broken picture is refused with a reason", async () => { await page.setInputFiles("#picture-file", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("nope") }); await page.getByText("could not be opened").waitFor(); });
 }
 

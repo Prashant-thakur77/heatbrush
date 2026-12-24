@@ -1,6 +1,7 @@
 import { ask } from "./ask";
 import { Board, Playback } from "./board";
 import { $, calm, fileBox, minutes, readPictureFile, save, textPicture } from "./dom";
+import { isSvg } from "./svg";
 import { bestShine, getSample, profile, sample } from "./state";
 import { brushOf, lookOf, readProject, shineOf, SLIDERS, SWITCHES, writeProject, type Settings } from "../core/project";
 import { sliceText } from "../core/threemf";
@@ -410,7 +411,7 @@ export function startBurn(): void {
     b.addEventListener("click", () => void pick(async () => readPictureFile(await (await getSample(PICTURES[`../../samples/${key}.jpg`])).blob()), title, "photo", { picture: key }));
     $("samples").append(b);
   }
-  fileBox($("picture-box"), $<HTMLInputElement>("picture-file"), (f) => void pick(() => readPictureFile(f), f.name.replace(/\.\w+$/, ""), "photo"));
+  fileBox($("picture-box"), $<HTMLInputElement>("picture-file"), (f) => void pick(() => readPictureFile(f), f.name.replace(/\.\w+$/, ""), isSvg(f) ? "line" : "photo"));
   $("words-form").addEventListener("submit", (e) => {
     e.preventDefault();
     void useNames($<HTMLInputElement>("words").value);

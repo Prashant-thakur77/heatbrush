@@ -31,7 +31,7 @@ A nozzle grows by a few hundredths of a millimetre when it gets hotter. If the f
 1. **Plate.** Download a plate from the app, or use your own model. The picture goes on the highest flat face.
 2. **Slice.** Open the plate in Snapmaker Orca with the U1 and a wood PLA profile. Ironing the top face gives a smoother plate. Leave the start and end G-code as they are.
 3. **Export** the G-code, or the sliced 3MF.
-4. **Picture.** Choose a photo, type a name or draw by hand. Photos with a clear face or shape work best. Fine detail is lost, because the hot tip is 1.3 mm wide.
+4. **Picture.** Choose a photo or an SVG drawing, type a name or draw by hand. Photos with a clear face or shape work best. Fine detail is lost, because the hot tip is 1.3 mm wide.
 5. **Add the sliced file.** The preview is drawn from the finished file, so it shows the strokes the printer will make. Point at a spot or tap it, and you see which line of the file makes its shade, and why.
 6. **Download and print.** The printer makes the plate first. Then it swaps to head 4 once, burns the picture and swaps back.
 

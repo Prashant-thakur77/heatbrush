@@ -87,7 +87,7 @@ Your picture and plate stay as they are when a project is refused.
 
 | What you see | Fix |
 |---|---|
-| The picture could not be opened | Save it as PNG, JPEG or WebP. Photos in HEIC have to be exported first |
+| The picture could not be opened | Save it as PNG, JPEG, WebP or SVG. Photos in HEIC have to be exported first. The command line reads PNG and JPEG only |
 | A part of the page did not load | Reload. The tool needs a current browser |
 | The page does not open without internet | Keep a copy first, under [Without internet](https://heatbrush.prashantthakur.dev/guide#offline). If you did, the browser may have cleared it |
 | The preview takes long | Large plates at full darkness take the most time. Make the picture smaller |

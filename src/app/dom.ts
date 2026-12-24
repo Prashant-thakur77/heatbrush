@@ -1,3 +1,4 @@
+import { isSvg, readSvg } from "./svg";
 export const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing #${id}`);
@@ -36,8 +37,9 @@ const MOST = 1600;
 
 /** Decodes a picture in the browser and shrinks very large ones. */
 export async function readPictureFile(f: Blob): Promise<ImageData> {
+  if (isSvg(f)) return readSvg(f);
   let bmp: ImageBitmap;
-  try { bmp = await createImageBitmap(f); } catch { throw new Error("This picture could not be opened. Use a PNG, JPEG or WebP file."); }
+  try { bmp = await createImageBitmap(f); } catch { throw new Error("This picture could not be opened. Use a PNG, JPEG, WebP or SVG file."); }
   const k = Math.min(1, MOST / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(bmp.width * k));
