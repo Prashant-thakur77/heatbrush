@@ -217,3 +217,10 @@ The most useful thing anyone can add is a photo of a real plate, good or bad. Th
 ## Licence
 
 [MIT](LICENSE). Use it, change it and share it.
+
+Seven measurements of wood PLA in [science/published.json](science/published.json) come from two papers and keep their own licence, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+- Teng-Chun Yang, [Effect of Extrusion Temperature on the Physico-Mechanical Properties of Unidirectional Wood Fiber-Reinforced Polylactic Acid Composite (WFRPC) Components Using Fused Deposition Modeling](https://doi.org/10.3390/polym10090976), Polymers 10 (9), 976, 2018.
+- Teng-Chun Yang and Chin-Hao Yeh, [Morphology and Mechanical Properties of 3D Printed Wood Fiber/Polylactic Acid Composite Parts Using Fused Deposition Modeling (FDM): The Effects of Printing Speed](https://doi.org/10.3390/polym12061334), Polymers 12 (6), 1334, 2020.
+
+The average lightness and its spread were copied from their tables without changes, for four temperatures and three speeds. They are used only to test the heat model. The authors have not checked or endorsed HeatBrush.

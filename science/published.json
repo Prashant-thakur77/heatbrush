@@ -3,8 +3,8 @@
   "sources": {
     "colourByTemperature, colourBySpeed, rangeCheck": { "title": "3D printed pyrography: Using wood filament and dynamic control of nozzle temperature for embedding shades of color in objects", "authors": "Moon, Yi, Savage, Bianchi", "where": "Additive Manufacturing 83 (2024) 104064", "doi": "https://doi.org/10.1016/j.addma.2024.104064" },
     "reheating": { "title": "Speed-Modulated Ironing: High-Resolution Shade and Texture Gradients in Single-Material 3D Printing", "authors": "Ozdemir, AlAlawi, Dogan, Martinez Castro, Mueller, Doubrovski", "where": "UIST 2024", "doi": "https://doi.org/10.1145/3654777.3676456" },
-    "check.woodByTemperature": { "title": "Effect of Extrusion Temperature on the Physico-Mechanical Properties of Unidirectional Wood Fiber-Reinforced Polylactic Acid Composite (WFRPC) Components Using Fused Deposition Modeling", "authors": "Yang", "where": "Polymers 10 (2018) 976, CC BY 4.0", "doi": "https://doi.org/10.3390/polym10090976" },
-    "check.woodBySpeed": { "authors": "Yang, Yeh", "where": "Polymers 12 (2020) 1334, CC BY 4.0", "doi": "https://doi.org/10.3390/polym12061334" }
+    "check.woodByTemperature": { "title": "Effect of Extrusion Temperature on the Physico-Mechanical Properties of Unidirectional Wood Fiber-Reinforced Polylactic Acid Composite (WFRPC) Components Using Fused Deposition Modeling", "authors": "Teng-Chun Yang", "where": "Polymers 10 (9), 976, 2018", "doi": "https://doi.org/10.3390/polym10090976", "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", "taken": "average lightness and its spread at four temperatures, unchanged" },
+    "check.woodBySpeed": { "title": "Morphology and Mechanical Properties of 3D Printed Wood Fiber/Polylactic Acid Composite Parts Using Fused Deposition Modeling (FDM): The Effects of Printing Speed", "authors": "Teng-Chun Yang, Chin-Hao Yeh", "where": "Polymers 12 (6), 1334, 2020", "doi": "https://doi.org/10.3390/polym12061334", "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", "taken": "average lightness and its spread at three speeds, unchanged" }
   },
   "colourByTemperature": {
     "speedMmPerMin": 100,

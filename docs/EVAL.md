@@ -57,7 +57,7 @@ The two studies above shaped the model, so agreeing with them proves little. `sc
 
 The same calculation says that rows 0.4 mm apart add 2.31 to 2.5 times the heat of one pass, where the planner uses 2.55. At 1 mm/s the plastic goes over 150 °C down to 0.42 mm, and 0.1 mm past the edge of the tip. That is why a plate needs at least 0.8 mm of solid plastic under the picture.
 
-**Does another lab's wood behave the same?** Partly, and this is the bad news. Two papers measured another wood PLA, with 40% cedar, at [four temperatures](https://doi.org/10.3390/polym10090976) and at [three speeds](https://doi.org/10.3390/polym12061334). How strongly its shade depends on temperature comes out at 89.5 kJ/mol, and anything from 65 to 133 would fit its spread. The planner uses 69.3, which is inside that range but near the low end. If 89.5 is right for your wood, pictures come out paler:
+**Does another lab's wood behave the same?** Partly, and this is the bad news. Two papers measured another wood PLA, with 40% cedar, at [four temperatures](https://doi.org/10.3390/polym10090976) and at [three speeds](https://doi.org/10.3390/polym12061334) (Yang, 2018, and Yang and Yeh, 2020, both CC BY 4.0, [full credit](../README.md#licence)). How strongly its shade depends on temperature comes out at 89.5 kJ/mol, and anything from 65 to 133 would fit its spread. The planner uses 69.3, which is inside that range but near the low end. If 89.5 is right for your wood, pictures come out paler:
 
 | Speed at 300 °C | Planner | With the other lab's wood |
 |---|---|---|
