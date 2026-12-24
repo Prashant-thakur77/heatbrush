@@ -2,6 +2,16 @@
 
 No version has been printed on a real U1 yet.
 
+## 0.13.0
+
+24 December 2026
+
+**New**
+
+- Ask any spot. Point at the preview, tap it or use the arrow keys, and it shows the line of the print file that makes that shade, its speed, how much heat comes from the rows beside it, and where that lies on the lab's curve.
+- A print record: what was added to your file, on which lines, how hot and how fast, with the file's checksum. Copy it from the tool, or run `heatbrush record`. Pasted next to a photo, it shows which file made the print.
+- The arrow keys move the lamp over a shiny plate.
+
 ## 0.12.0
 
 24 December 2026
