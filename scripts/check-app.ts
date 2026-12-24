@@ -327,6 +327,13 @@ await step("the film asks YouTube for nothing until its button is pressed, then 
   await page.click(".hero a[data-film]"); await page.locator(".film iframe").waitFor(); await page.waitForTimeout(300); expect(asked === 1, `asked ${asked} times`);
   await page.click(".film button"); await page.locator(".film").waitFor({ state: "detached", timeout: 5000 }); await context.close();
 });
+await step("the vote is offered only while it runs", async () => {
+  for (const [day, open] of [["2026-12-24T23:58:00Z", false], ["2026-12-24T23:59:00Z", true], ["2027-01-03T23:58:00Z", true], ["2027-01-03T23:59:00Z", false]] as const) {
+    const context = await browser.newContext({ viewport: { width: 360, height: 780 } }), p = await context.newPage(); await p.clock.setFixedTime(new Date(day)); await p.goto(root); await p.waitForTimeout(500);
+    const seen = await p.locator("[data-vote]").evaluateAll((all) => all.map((e) => `${(e as HTMLElement).dataset.vote || "on"} ${(e as HTMLElement).offsetHeight > 0}`)); expect(seen.length === 3 && seen.every((s) => s === (s.startsWith("on") ? `on ${open}` : `off ${!open}`)), `${day}: ${seen.join(", ")}`);
+    expect(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${day}: too wide`); await context.close();
+  }
+});
 await step("a page whose style or script failed to arrive tries again, twice at most", async () => {
   // Plain visitors: these failures are made on purpose, so they are not collected as page errors. No offline copy either, it would hide them.
   await Promise.all([[".css", 1], [".js", 1], [".css", 99], [".js", 99]].map(async ([kind, fails]) => {

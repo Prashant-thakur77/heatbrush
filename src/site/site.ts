@@ -2,6 +2,7 @@ import "./site.css";
 import { calm } from "../app/dom";
 import { burnTheSet, COINS, onCoin, owned } from "./coins";
 import { showFilm } from "./film";
+import { showVote } from "./vote";
 import { hold } from "./scroll";
 import { clack, hiss, isOn, turn } from "./sound";
 import { startYard } from "./yard";
@@ -12,6 +13,8 @@ const one = <T extends Element = HTMLElement>(s: string) => document.querySelect
 
 // The mark draws itself once per visit, not on every page.
 try { if (!sessionStorage.getItem("heatbrush-hello")) { sessionStorage.setItem("heatbrush-hello", "1"); const h = document.documentElement; h.classList.add("hello"); setTimeout(() => h.classList.remove("hello"), 1600); } } catch { /* storage is off: the still mark is fine */ }
+
+showVote();
 
 // Header: leaves on the way down, comes back on the way up, turns light over dark parts.
 const top = one(".top"), dark = $$(".on-deep"), grounds = $$("main .ch, main > section, .text > section, .foot").map((el) => ({ el, bg: getComputedStyle(el).backgroundColor })).filter((g) => g.bg !== "rgba(0, 0, 0, 0)");
