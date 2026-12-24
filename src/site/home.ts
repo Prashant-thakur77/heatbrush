@@ -1,6 +1,6 @@
 import "./site";
 import "./home.css";
-import { $, calm, save, textPicture } from "../app/dom";
+import { $, again, calm, save, textPicture } from "../app/dom";
 import { ask } from "../app/ask";
 import { Board, Playback } from "../app/board";
 import { woodGrain } from "../core/grain";
@@ -43,11 +43,11 @@ const boards: Record<string, Board> = {};
 const board = (k: string) => (boards[k] ??= newBoard());
 
 let portrait: WrittenStrokes | undefined;
-const load = fetch(portraitUrl).then((r) => r.arrayBuffer()).then((b) => {
+const load = again(() => fetch(portraitUrl)).then((r) => r.arrayBuffer()).then((b) => {
   const u = new Uint16Array(b), data = new Float32Array(u.length);
   u.forEach((v, i) => { data[i] = v / 100 - (i % 5 < 4 ? 35 : 0); });
   portrait = { data, count: u.length / 5, temp: 300, topZ: 3, seconds: 0 };
-});
+}).catch(() => { /* the scene runs without the portrait */ });
 
 interface Act { pose: () => Pose; /** Called for every frame while this chapter is on stage; true when the picture changed */ frame: (now: number, dt: number, part: number) => boolean; head: () => { i: number; h: Head; reach: number; dock: number }; enter: () => void; /** How fast the rows behind drift */ drift?: () => number }
 // Every chapter has its own air and light. The room is dim, so the hot tip is the brightest thing in it.
@@ -430,7 +430,7 @@ async function start(): Promise<void> {
   let flat = false;
   try {
     if (!document.createElement("canvas").getContext("webgl2")) throw new Error("no 3D here");
-    const { Stage } = await import("./stage"); await breath(); const s = new Stage(canvas, face, phone()); await breath(); await s.build(breath); s.studio(); await breath(); s.look(hero.pose()); await s.warm();
+    const { Stage } = await again(() => import("./stage")); await breath(); const s = new Stage(canvas, face, phone()); await breath(); await s.build(breath); s.studio(); await breath(); s.look(hero.pose()); await s.warm();
     // Dress the bench behind the still picture: coins and plates from this site.
     const faces: HTMLCanvasElement[] = []; for (const k of ["owl", "hare", "moth", "hand"]) { await breath(); const c = document.createElement("canvas"); await drawCoin(c, 256, COINS.find((q) => q.key === k)!, true); faces.push(c); }
     await breath(); await s.furnish(faces, [await img(PLATES["./data/wave.webp"])]); s.look(hero.pose()); s.resize(); await s.settle(breath); stage = s;

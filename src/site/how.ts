@@ -1,4 +1,4 @@
-import { calm, readPictureFile } from "../app/dom";
+import { again, calm, readPictureFile } from "../app/dom";
 import { CONTACT, overlapGain, publishedProfile as P, rate } from "../core/heat";
 import { toneMap, defaultPicture } from "../core/image";
 import { darkestShade, defaultBrush } from "../core/plan";
@@ -7,12 +7,13 @@ import { fit, run } from "./rows";
 import dog from "../../samples/dog.jpg?url";
 import pearl from "../../samples/pearl.jpg?url";
 import wave from "../../samples/wave.jpg?url";
+import nightUrl from "../../samples/four-heads/night.gcode?url&no-inline";
 
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export function start(): void {
   layers(); shades(); overlap(); startNight();
-  void import("../../samples/four-heads/night.gcode?url").then((m) => { at<HTMLAnchorElement>("night-file").href = m.default; });
+  at<HTMLAnchorElement>("night-file").href = nightUrl;
 }
 
 function layers(): void {
@@ -38,7 +39,8 @@ function shades(): void {
     g.fillStyle = "#fecfa4"; g.fillRect(cut - 3, 0, 6, S);
   };
   const pick = async (url: string) => {
-    const pic = await readPictureFile(await (await fetch(url)).blob()), a = document.createElement("canvas"); a.width = pic.width; a.height = pic.height; a.getContext("2d")!.putImageData(pic, 0, 0);
+    const r = await again(() => fetch(url)).catch(() => undefined); if (!r?.ok) return;
+    const pic = await readPictureFile(await r.blob()), a = document.createElement("canvas"); a.width = pic.width; a.height = pic.height; a.getContext("2d")!.putImageData(pic, 0, 0);
     const t = toneMap(pic, { ...defaultPicture, size: Math.min(60, (60 * pic.width) / pic.height) }), b = document.createElement("canvas"), img = new ImageData(t.w, t.h); b.width = t.w; b.height = t.h;
     t.data.forEach((v, n) => { const [r, q, s] = P.colour(v * dark), o = ((t.h - 1 - Math.floor(n / t.w)) * t.w + (n % t.w)) * 4; img.data.set([r, q, s, 255], o); });
     b.getContext("2d")!.putImageData(img, 0, 0); photo = a; brown = b; draw();

@@ -1,9 +1,12 @@
 import "./site";
 import "./page.css";
-import { calm, save } from "../app/dom";
+import { again, calm, save } from "../app/dom";
 import { rampColour } from "../core/heat";
 import { clack } from "./sound";
 import { drawnTone, fit, paintRows, run } from "./rows";
+import brownUrl from "../../samples/any-printer/brown-test.3mf?url&no-inline";
+import lampUrl from "../../samples/any-printer/lamp-test.3mf?url&no-inline";
+import rehearsalUrl from "../../samples/rehearsal/rehearsal.gcode?url&no-inline";
 
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 const css = getComputedStyle(document.documentElement), BURN = css.getPropertyValue("--burn").trim();
@@ -31,8 +34,8 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>("a[download]")) a.a
 });
 
 // How it works: three things to try. Loaded only there.
-if (at("offline-save")) void import("./offline").then((m) => m.start());
-if (at("layers")) void import("./how").then((m) => m.start());
+if (at("offline-save")) void again(() => import("./offline")).then((m) => m.start(), () => {});
+if (at("layers")) void again(() => import("./how")).then((m) => m.start(), () => {});
 
 // Guide: which part you are reading, a list that remembers its ticks, and a look at what can go wrong.
 const side = [...document.querySelectorAll<HTMLAnchorElement>(".side a")];
@@ -108,8 +111,8 @@ if (parts.length) {
   const show = (b: HTMLButtonElement) => { const [x, y, w, h] = b.dataset.box!.split(" "), f = at("frame")!; press(parts, b); for (const [k, v] of [["--x", x], ["--y", y], ["--bw", w], ["--bh", h]]) f.style.setProperty(k, `${v}%`); };
   for (const b of parts) for (const e of ["click", "pointerenter", "focus"]) b.addEventListener(e, () => show(b));
   show(parts[0]);
-  const files = import.meta.glob<string>("../../samples/ready/*.gcode", { query: "?url", import: "default" });
-  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-ready]")) void files[`../../samples/ready/${a.dataset.ready}.gcode`]().then((u) => { a.href = u; });
+  const files = import.meta.glob<string>("../../samples/ready/*.gcode", { query: "?url", import: "default", eager: true });
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-ready]")) a.href = files[`../../samples/ready/${a.dataset.ready}.gcode`];
 }
 
 // The lamp test, for any printer: the plate turns and the hearts take turns.
@@ -117,9 +120,9 @@ const turn = at<HTMLButtonElement>("turn");
 if (turn) {
   let quarters = 0;
   turn.addEventListener("click", () => { turn.style.setProperty("--turn", `${++quarters * 90}deg`); turn.classList.toggle("turned", quarters % 2 === 1); });
-  void import("../../samples/rehearsal/rehearsal.gcode?url").then((m) => { at<HTMLAnchorElement>("rehearsal-file")!.href = m.default; });
-  void import("../../samples/any-printer/brown-test.3mf?url&no-inline").then((m) => { at<HTMLAnchorElement>("brown-file")!.href = m.default; });
-  void import("../../samples/any-printer/lamp-test.3mf?url&no-inline").then((m) => { at<HTMLAnchorElement>("lamp-file")!.href = m.default; });
+  at<HTMLAnchorElement>("rehearsal-file")!.href = rehearsalUrl;
+  at<HTMLAnchorElement>("brown-file")!.href = brownUrl;
+  at<HTMLAnchorElement>("lamp-file")!.href = lampUrl;
 }
 
 // Not found: 404 in rows, and bare wood you can burn.

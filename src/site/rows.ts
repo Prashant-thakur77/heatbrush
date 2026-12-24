@@ -1,4 +1,4 @@
-import { calm } from "../app/dom";
+import { again, calm } from "../app/dom";
 
 /** Darkness in rows: what the brush would draw, thick where it stays longer. */
 export interface Tone { rows: number; cols: number; data: Float32Array }
@@ -19,7 +19,9 @@ function toneOf(source: CanvasImageSource | ((g: CanvasRenderingContext2D, w: nu
 }
 
 export async function artTone(name: string, rows: number, cols = 240): Promise<Tone> {
-  const i = new Image(); i.src = "data:image/svg+xml," + encodeURIComponent(await art[`../../art/${name}.svg`]()); await i.decode();
+  // A drawing that cannot be loaded leaves an empty space. The page does not need it.
+  const svg = await again(art[`../../art/${name}.svg`]).catch(() => ""); if (!svg) return { rows, cols, data: new Float32Array(rows * cols) };
+  const i = new Image(); i.src = "data:image/svg+xml," + encodeURIComponent(svg); await i.decode();
   return toneOf(i, rows, cols);
 }
 

@@ -12,6 +12,9 @@ export function save(data: string | Uint8Array<ArrayBuffer>, name: string, type 
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
 
+/** Tries once more after a moment, for files that got lost on the way. */
+export const again = <T>(get: () => Promise<T>): Promise<T> => get().catch(() => new Promise((ok) => setTimeout(ok, 900)).then(get));
+
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function minutes(seconds: number): string {

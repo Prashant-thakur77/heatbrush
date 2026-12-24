@@ -27,6 +27,6 @@ export function startNight(): void {
     hills = over; show();
   };
   // The pictures wait until the plate is near, and nothing moves while it is off screen.
-  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); void load(); } }, { rootMargin: "100% 0px" }); near.observe(box);
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); load().catch(() => { /* the still picture stays */ }); } }, { rootMargin: "100% 0px" }); near.observe(box);
   new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); raf = 0; if (e.isIntersecting && !calm()) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(box);
 }
