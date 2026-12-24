@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import type { Page } from "playwright-core";
 import { deltaE, rgbToLab, type RGB } from "../src/core/colour";
@@ -49,6 +50,19 @@ await step("slider goes back and forward", async () => {
   await page.locator("#seek").fill("300"); const a = await text(page, "#clock"); await page.locator("#seek").fill("1000");
   expect(/of .* moving at/.test(a) && /Finished/.test(await text(page, "#clock")), a);
   await page.screenshot({ path: "out/app/done.png", fullPage: true });
+});
+await step("a spot tells which line of the file makes its shade", async () => {
+  const [d] = await Promise.all([page.waitForEvent("download"), page.click("#download")]), file = readFileSync((await d.path())!, "utf8").split("\n");
+  await page.locator("#board").scrollIntoViewIfNeeded(); const r = (await page.locator("#board").boundingBox())!;
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height * 0.4); const said = await text(page, "#spot"), [, n, code] = /line ([\d,]+): (.*)/.exec(said) ?? [];
+  expect(/^Shade \d+ of 100/.test(said) && code?.startsWith("G1 ") && file[Number(n.replace(/,/g, "")) - 1] === code, said);
+  await page.mouse.move(2, 2); expect(await page.locator("#spot").isHidden(), "the card stays when the pointer has left");
+  await page.focus("#board"); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowUp"); expect(await page.locator("#spot").isVisible(), "the arrow keys pick no spot"); await page.keyboard.press("Escape"); expect(await page.locator("#spot").isHidden(), "Escape does not close it");
+});
+await step("the print record belongs to the file that downloads", async () => {
+  const [d] = await Promise.all([page.waitForEvent("download"), page.click("#download")]), sum = createHash("sha256").update(readFileSync((await d.path())!)).digest("hex");
+  await page.click("#record-box summary"); await page.locator("#record", { hasText: sum }).waitFor({ timeout: 5000 });
+  const said = await text(page, "#record"); expect(said.includes(d.suggestedFilename()) && /15 of 15 passed/.test(said) && /as the slicer wrote it/.test(said), said); await page.click("#record-box summary");
 });
 await step("wanted and speed views", async () => {
   await page.locator(".switch").getByText("Speed", { exact: true }).click(); await page.screenshot({ path: "out/app/speed.png" });

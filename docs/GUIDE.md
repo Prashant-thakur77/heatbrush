@@ -32,7 +32,7 @@ A nozzle grows by a few hundredths of a millimetre when it gets hotter. If the f
 2. **Slice.** Open the plate in Snapmaker Orca with the U1 and a wood PLA profile. Ironing the top face gives a smoother plate. Leave the start and end G-code as they are.
 3. **Export** the G-code, or the sliced 3MF.
 4. **Picture.** Choose a photo, type a name or draw by hand. Photos with a clear face or shape work best. Fine detail is lost, because the hot tip is 1.3 mm wide.
-5. **Add the sliced file.** The preview is drawn from the finished file, so it shows the strokes the printer will make.
+5. **Add the sliced file.** The preview is drawn from the finished file, so it shows the strokes the printer will make. Point at a spot or tap it, and you see which line of the file makes its shade, and why.
 6. **Download and print.** The printer makes the plate first. Then it swaps to head 4 once, burns the picture and swaps back.
 
 ### While the brush is working
@@ -114,6 +114,7 @@ npm run heatbrush -- plate plaque 70 -o plate.stl
 npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode --preview ready.png
 npm run heatbrush -- burn photo.jpg sliced.gcode -o quick.gcode --quick
 npm run heatbrush -- check ready.gcode sliced.gcode
+npm run heatbrush -- record ready.gcode sliced.gcode
 npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20
 npm run heatbrush -- test-plate sliced-test-plate.gcode -o test.gcode
 npm run heatbrush -- shine star.png sliced.gcode -o shiny.gcode
@@ -125,6 +126,8 @@ npm run heatbrush -- burn maya.png leo.png zara.png sliced-tags.gcode -o tags.gc
 ```
 
 Give `check` the sliced file too, and it also confirms that no line from the slicer was changed. It ends with an error code when a file is unsafe, so scripts can stop on it.
+
+`record` prints what was added to the file: the lines, the heat, the speeds, the result of the check and the file's checksum. Paste it next to a photo of the print. The tool has the same text under **What was added to your file**.
 
 ### Send a file to the printer
 

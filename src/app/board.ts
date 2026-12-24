@@ -113,6 +113,9 @@ export class Board {
     return { x: this.mask.x0 + ((px - ox) / s - 0.5) * this.mask.cell, y: this.mask.y0 + (this.mask.h - 0.5 - (py - oy) / s) * this.mask.cell };
   }
 
+  /** Whether this point is on the plate */
+  has(x: number, y: number): boolean { return sampleAt(this.mask, x, y) > 0; }
+
   toCanvas(x: number, y: number): { px: number; py: number } {
     const { s, ox, oy } = this.fit();
     return { px: ox + ((x - this.mask.x0) / this.mask.cell + 0.5) * s, py: oy + (this.mask.h - 0.5 - (y - this.mask.y0) / this.mask.cell) * s };

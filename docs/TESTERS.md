@@ -81,6 +81,6 @@ Neither plate says anything about the head swap or about 300 °C. Those need a U
 
 ## Tell us what happened
 
-[Open an issue](https://github.com/Prashant-thakur77/heatbrush/issues/new/choose) and pick the form for your plate. Bad results are as useful as good ones.
+[Open an issue](https://github.com/Prashant-thakur77/heatbrush/issues/new/choose) and pick the form for your plate. Bad results are as useful as good ones. If you made your own file, add its print record: open **What was added to your file** in the tool, and copy it.
 
 For wood, the app can save what it read from your photo as a small file. Add it to the [profiles](../profiles) folder or attach it to the issue. Then anyone with the same filament can start from your shades.

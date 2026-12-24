@@ -46,7 +46,7 @@ let portrait: WrittenStrokes | undefined;
 const load = again(() => fetch(portraitUrl)).then((r) => r.arrayBuffer()).then((b) => {
   const u = new Uint16Array(b), data = new Float32Array(u.length);
   u.forEach((v, i) => { data[i] = v / 100 - (i % 5 < 4 ? 35 : 0); });
-  portrait = { data, count: u.length / 5, temp: 300, topZ: 3, seconds: 0 };
+  portrait = { data, count: u.length / 5, temp: 300, topZ: 3, seconds: 0, lines: new Uint32Array() };
 }).catch(() => { /* the scene runs without the portrait */ });
 
 interface Act { pose: () => Pose; /** Called for every frame while this chapter is on stage; true when the picture changed */ frame: (now: number, dt: number, part: number) => boolean; head: () => { i: number; h: Head; reach: number; dock: number }; enter: () => void; /** How fast the rows behind drift */ drift?: () => number }

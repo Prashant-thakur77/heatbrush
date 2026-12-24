@@ -64,6 +64,8 @@ Every feature has to pass three stages. **Computed** means it makes a file, and 
 | Copy a file to the printer with `send` | yes | yes | |
 | As a script inside Snapmaker Orca | yes, called the way Orca calls it | not in Orca's window | |
 | Shades shared by other owners | yes, the list is empty | does not apply | |
+| Ask any spot why it gets its shade | yes, the same sum as the preview | does not apply | |
+| Print record: what was added to a file | yes | does not apply | |
 | Save a project and open it again | yes, the print file is the same to the byte | does not apply | |
 | Use the site without internet | yes, tested with the network off | does not apply | |
 
@@ -88,6 +90,8 @@ Everything runs in the browser, so your photos never leave your device. You can 
 HeatBrush reads the sliced file and finds the highest flat face from the printed lines. It turns your photo into shades of burned wood and plans a speed for every stroke. Then it adds one step just before the end of the print. Every line from your slicer stays as it was. A separate reader goes through the finished file and refuses it if the brush step breaks one of 15 rules.
 
 The hard part is that the hot tip is wider than the space between rows, so each stroke also warms its neighbours. A simple speed table ignores that and the edges smear. HeatBrush solves for all the speeds together.
+
+You can ask it why. Point at any spot of the preview, and it shows the line of the print file that makes that shade, its speed, how much heat comes from the rows beside it, and where that lies on the lab's curve.
 
 <img src="docs/images/planned.webp" width="100%" alt="Predicted plates of a dog: the wanted picture, a blurred one from a simple speed table, and a sharper one from HeatBrush">
 

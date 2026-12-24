@@ -17,6 +17,8 @@ import { publishedProfile } from "../core/heat";
 import { profileProblems } from "../core/profile";
 import { readPicture } from "./files";
 import { nameFor, send } from "./send";
+import { strokesFromFile } from "../core/readback";
+import { printRecord } from "../core/record";
 
 const HELP = `heatbrush ${VERSION}  Draw on a finished print with an empty, hot Snapmaker U1 head.
 
@@ -36,6 +38,7 @@ const HELP = `heatbrush ${VERSION}  Draw on a finished print with an empty, hot 
       --size, --height as above, --temp ${SHINE.coolest} to ${SHINE.hottest} C (default: the print's own heat)
   heatbrush qr <text> <sliced.gcode> -o out.gcode           burn a QR code into wood PLA (--size, default 1.8 mm a square)
   heatbrush check <file.gcode> [sliced.gcode]               is this file safe to print?
+  heatbrush record <file.gcode> [sliced.gcode]              what was added to this file, in plain text to paste next to a photo
   heatbrush send <file.gcode> [sliced.gcode] --printer 192.168.1.20
                                                             check it, then copy it to the printer. It never starts a print
       --replace        overwrite a file with the same name
@@ -117,6 +120,12 @@ async function main(): Promise<number> {
     console.log(r.safe ? `${basename(rest[0])} passed.` : `${basename(rest[0])} is not safe to print.`);
     if (!rest[1]) console.log("Not checked: whether the sliced part was changed. Add the sliced file to check that too.");
     return r.safe ? 0 : 1;
+  }
+  if (command === "record") {
+    need(1, "Give a finished file.");
+    const text = readFileSync(rest[0], "utf8");
+    console.log(await printRecord(basename(rest[0]), text, strokesFromFile(text), checkFile(text, rest[1] ? readGcode(rest[1]) : undefined)));
+    return 0;
   }
   if (command === "send") {
     need(1, "Give a finished file.");

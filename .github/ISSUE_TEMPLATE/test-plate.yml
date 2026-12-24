@@ -29,5 +29,8 @@ body:
       label: "Did you see any of these?"
       options: [{ label: Smears }, { label: Shiny marks }, { label: Grooves }, { label: Curled edges }, { label: Smoke }, { label: The printer stopped or showed an error }]
   - type: textarea
+    id: record
+    attributes: { label: Print record, description: "Only if you made your own file: open “What was added to your file” in the tool, copy it and paste it here.", render: text }
+  - type: textarea
     id: notes
     attributes: { label: Anything else, description: "What the printer said, what surprised you, your brush settings" }

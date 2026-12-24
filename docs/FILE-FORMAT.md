@@ -21,7 +21,7 @@ There is exactly one block. To get your own file back, delete everything from th
 Comment lines for people. No program should need them.
 
 ```
-; HeatBrush 0.12.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
+; HeatBrush 0.13.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
 ; shine 220 C, rows 0.2 mm, 20 mm/s, about 4 min of brushing
 ; brush height 0 mm from the top face
 ; polishes ordinary PLA: shiny shapes on a matt top

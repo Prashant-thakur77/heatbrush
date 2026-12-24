@@ -29,6 +29,8 @@ The values are in [published.json](../science/published.json). The second set gi
 
 The reheating data was taken at 340 °C. A U1 head stops at 300 °C, where wood darkens at 0.39 of that rate. Overlapping rows give 2.55 times the heat of a single pass. Together that is 0.99, so on paper the U1 reaches the same shades. That holds only if the heat of overlapping rows adds up.
 
+You can follow this for a single spot. Point at the preview in [the tool](https://heatbrush.prashantthakur.dev/burn): it adds up every stroke of the finished file that touches the spot, and names the single pass at 340 °C that carries the same heat. That pass is what the study measured.
+
 | Speed | Predicted colour change (Delta E) |
 |---|---|
 | 1 mm/s | 63.1 |

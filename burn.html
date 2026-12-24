@@ -14,8 +14,8 @@
 <section id="burn" aria-labelledby="burn-title">
   <div class="bench">
     <div class="view">
-      <p class="badge">Preview, not a photo</p>
-      <canvas id="board" width="1000" height="1000" role="img" aria-label="Preview of the burned plate, drawn from the finished print file"></canvas>
+      <p class="badge">Preview, not a photo. <span id="ask" class="on-wood-only"></span></p>
+      <div class="plate"><canvas id="board" width="1000" height="1000" tabindex="0" role="application" aria-label="Preview of the burned plate, drawn from the finished print file. Arrow keys pick a spot and tell why it gets its shade." aria-describedby="spot"></canvas><i id="spot-mark" class="spot-mark" hidden></i><p id="spot" class="spot" role="status" hidden></p></div>
       <div id="timeline" class="timeline">
         <button type="button" id="play">Play</button>
         <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Move through the burn">
@@ -93,6 +93,7 @@
         
         <button type="button" id="quick" class="soft on-wood-only">Make it quicker: smaller and lighter</button>
         <details><summary id="check-title">Safety checks</summary><ul id="checks" class="checks"></ul></details>
+        <details id="record-box"><summary>What was added to your file</summary><pre id="record" class="record" tabindex="0" aria-label="Print record"></pre><p class="note">Read back from the finished file. Paste it next to a photo, and anyone can see which file made the print.</p><button type="button" id="record-copy" class="soft">Copy the record</button></details>
         <details><summary>Brush settings</summary>
           <div class="sliders on-shine-only">
             <label for="shine-temp">Brush heat</label><input type="range" id="shine-temp" min="200" max="260" step="5" value="220" data-unit=" °C"><output for="shine-temp"></output>
