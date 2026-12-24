@@ -8,7 +8,7 @@ Read [Before the first burn](GUIDE.md#before-the-first-burn) first. You do this 
 |---|---|---|
 | Filament | Any PLA you have loaded | PLA with real wood in it |
 | Brush heat | 220 °C | 300 °C |
-| Time | About 12 minutes, once head 4 is clean and calibrated | About 10 minutes of brushing, after the print |
+| Time | About 12 minutes, after the U1's own heating and levelling | About 10 minutes of brushing, after the print |
 | File | [shine-test.gcode](../samples/ready/shine-test.gcode) | [test-plate.gcode](../samples/ready/test-plate.gcode) |
 
 Both files use head 1 to print, head 4 as the brush, 0.4 mm nozzles and Snapmaker's stock settings.
@@ -33,9 +33,10 @@ There is a [card to print and keep next to the printer](../public/test-card.pdf)
 
 You get 15 small squares: five speeds across, from 10 mm/s on the left to 45 mm/s on the right, and three heights down.
 
-1. Hold the plate under a lamp and tilt it.
-2. Find the square that shines most and has no groove around it.
-3. Take one photo with the lamp's reflection on the squares.
+1. Before you lift the plate, mark its front left corner with a pen. Turned around, it looks the same, and the results would be read backwards.
+2. Hold the plate under a lamp and tilt it.
+3. Find the square that shines most and has no groove around it.
+4. Take one photo with the lamp's reflection on the squares and the marked corner in it.
 
 No square shines? That is a result too, and just as useful.
 
@@ -81,6 +82,6 @@ Neither plate says anything about the head swap or about 300 °C. Those need a U
 
 ## Tell us what happened
 
-[Open an issue](https://github.com/Prashant-thakur77/heatbrush/issues/new/choose) and pick the form for your plate. Bad results are as useful as good ones. If you made your own file, add its print record: open **What was added to your file** in the tool, and copy it.
+Reply in the [forum thread](https://forum.snapmaker.com/t/45504) with your photo and the name of the filament. On GitHub, [open an issue](https://github.com/Prashant-thakur77/heatbrush/issues/new/choose) and pick the form for your plate; it asks for more, which helps us more. Bad results are as useful as good ones. If you made your own file, add its print record: open **What was added to your file** in the tool, and copy it.
 
 For wood, the app can save what it read from your photo as a small file. Add it to the [profiles](../profiles) folder or attach it to the issue. Then anyone with the same filament can start from your shades.

@@ -5,10 +5,9 @@ import { launch } from "./browser";
 import { qrCode } from "../src/core/qr";
 import { SHINE_TEST } from "../src/core/shine";
 import { patchCentre, TEST_PLATE } from "../src/core/testplate";
-import { REPO } from "../src/site/shell";
 
 /** One A4 page to keep next to the printer: public/test-card.pdf. Both plates are drawn at their real size from the same numbers the tool prints them with. */
-const FORM = `${REPO}/issues/new/choose`;
+const THREAD = "https://forum.snapmaker.com/t/45504";
 const font = (f: string) => `data:font/woff2;base64,${readFileSync(`public/fonts/${f}.woff2`, "base64")}`;
 const text = (x: number, y: number, s: string | number, extra = "") => `<text x="${x}" y="${y}" ${extra}>${s}</text>`;
 
@@ -26,7 +25,7 @@ const wood = plate(
   T.heights.map((h, i) => text(40 + (i - 2) * T.heightsStep, 35, h > 0 ? `+${h}` : h)).join("") + text(-1.5, 35, "mm", 'text-anchor="end"')
   + text(-1.5, up(6) + 1, "A", 'text-anchor="end" font-weight="700"') + text(-1.5, up(-8) + 1, "B", 'text-anchor="end" font-weight="700"') + text(-1.5, up(T.heightsY) + 1, "C", 'text-anchor="end" font-weight="700"'));
 
-const code = qrCode(FORM), { width, data } = code.picture, step = width / code.squares;
+const code = qrCode(THREAD), { width, data } = code.picture, step = width / code.squares;
 const dark = Array.from({ length: code.squares ** 2 }, (_, n) => n).filter((n) => data[(Math.floor((Math.floor(n / code.squares) + 0.5) * step) * width + Math.floor((n % code.squares + 0.5) * step)) * 4] === 0);
 const qr = `<svg viewBox="0 0 ${code.squares} ${code.squares}" class="qr" shape-rendering="crispEdges"><path d="${dark.map((n) => `M${n % code.squares} ${Math.floor(n / code.squares)}h1v1h-1z`).join("")}"/></svg>`;
 
@@ -41,13 +40,13 @@ section { margin-top: 6mm } ul, ol { list-style: none } .two { display: grid; gr
 .stop { background: #2c0c36; color: #fff3e2; border-radius: 2mm; padding: 4mm 5mm } .stop h2 { color: #ffb52e } .stop p + p { margin-top: 1.2mm }
 .send { display: grid; grid-template-columns: 1fr 33mm; gap: 8mm; align-items: center } .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 6mm; margin-top: 5mm } .lines p { border-top: .25mm solid #2c0c36; padding-top: .8mm; font-size: 8pt } .qr { width: 33mm; height: 33mm; display: block } small { font-size: 8pt }
 </style><body>
-<div class="top"><h1>HeatBrush<br>test card</h1><p><b>Nobody has printed one of these plates yet.</b> Yours can be the first. Any PLA takes about 12 minutes, wood PLA a little longer. You do this at your own risk.</p></div>
+<div class="top"><h1>HeatBrush<br>test card</h1><p><b>Nobody has printed one of these plates yet.</b> Yours can be the first. Any PLA takes about 12 minutes after start-up, wood PLA a little longer. You do this at your own risk.</p></div>
 <section><h2>Get head 4 ready</h2><ul class="check two">
 ${[ "Head 4 has no filament in it, and nothing feeds it", "It has a 0.4 mm nozzle", "The nozzle was heated to the brush heat and brushed clean, until nothing comes off", "The head offsets were calibrated after cleaning", "The filament is in head 1", "The build plate is clean and nothing lies on the bed", "A window is open or a fan pulls the air out. No children or pets in the room", "You can stay until it is done" ].map(box).join("")}</ul></section>
-<section class="two"><div><h2>Shine test: any PLA</h2>${shine}<ol><li>Hold the plate under a lamp and tilt it.</li><li>Find the square that shines most. Run a fingernail over it: no groove is right.</li><li>Take one photo with the lamp in the squares.</li></ol><p><small>File: shine-test.gcode. Brush at 220 °C.</small></p></div>
+<section class="two"><div><h2>Shine test: any PLA</h2>${shine}<ol><li>Mark the front left corner before you lift the plate. Turned around, it looks the same.</li><li>Tilt it under a lamp. Find the square that shines most. Run a fingernail over it: no groove is right.</li><li>Take one photo with the lamp in the squares.</li></ol><p><small>File: shine-test.gcode. Brush at 220 °C.</small></p></div>
 <div><h2>Burn test: wood PLA</h2>${wood}<ol><li><b>A</b> shows how dark each speed burns. Slow is dark.</li><li><b>B</b> shows how close two lines can be before they run together.</li><li><b>C</b> finds the height of head 4: pick the line that is dark and leaves no groove.</li><li>Take a photo from straight above, in daylight, no flash.</li></ol><p><small>File: test-plate.gcode. Brush at 300 °C.</small></p></div></section>
-<section class="stop"><h2>While the brush works</h2><p><b>Do not press Pause.</b> The U1 will not go on with an empty head. Cancel instead: the plate is finished already.</p><p><b>After a power cut, do not choose to continue.</b> Cancel and start with a new plate.</p><p><b>Smoke or a burning smell?</b> Turn the printer off. Never touch head 4 while it is hot.</p></section>
-<section class="send"><div><h2>Write it down, then send it</h2><p>Scan the code for a short form. Bad results help as much as good ones.</p><div class="lines"><p>Filament and colour</p><p>U1 firmware version</p><p>Best square or line</p><p>Anything odd</p></div></div>${qr}</section>
+<section class="stop"><h2>While the brush works</h2><p><b>Do not press Pause.</b> The U1 will not go on with an empty head. Cancel instead: the plate is finished already.</p><p><b>After a power cut, do not choose to continue.</b> Cancel and start with a new plate.</p><p><b>Smoke or a burning smell?</b> Cancel: that lifts the head and turns the heaters off. Cut the power at once only if the head does not move or you see a flame. Never touch head 4 while it is hot.</p></section>
+<section class="send"><div><h2>Write it down, then send it</h2><p>Photograph the plate next to this card and reply in our forum thread. The code opens it. Bad results help as much as good ones.</p><div class="lines"><p>Filament and colour</p><p>U1 firmware version</p><p>Best square or line</p><p>Anything odd</p></div></div>${qr}</section>
 </body></html>`;
 
 const browser = await launch(), page = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
@@ -56,7 +55,7 @@ const shot = PNG.sync.read(await page.screenshot({ path: "out/test-card.png" }))
 await page.pdf({ path: "public/test-card.pdf", preferCSSPageSize: true, printBackground: true });
 await browser.close();
 const read = jsQR(new Uint8ClampedArray(shot.data), shot.width, shot.height)?.data;
-if (read !== FORM) throw new Error(`The code on the card reads as ${read}.`);
+if (read !== THREAD) throw new Error(`The code on the card reads as ${read}.`);
 if (tall > 1123 - 30) throw new Error(`The card is too long for one page: ${Math.round(tall)} of 1123.`);
 const pdf = readFileSync("public/test-card.pdf", "latin1"), sheets = (pdf.match(/\/Type\s*\/Page\b/g) ?? []).length;
 if (sheets !== 1) throw new Error(`The card has ${sheets} pages.`);

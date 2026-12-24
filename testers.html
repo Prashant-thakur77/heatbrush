@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Own a U1? Ready HeatBrush files to print</title>
-<meta name="description" content="Nine sliced files for the Snapmaker U1, for wood PLA and for any other PLA. The first one takes about 12 minutes.">
+<meta name="description" content="Nine sliced files for the Snapmaker U1, for wood PLA and for any other PLA. The first one takes about 12 minutes after start-up.">
 <!--head-->
 </head>
 <body class="page ">
@@ -12,9 +12,9 @@
 <main id="main">
 <section class="open plate-open on-wood" style="--bg:var(--wood)">
   <h1>Own a U1? You could be first</h1>
-  <img class="tilted" src="/src/site/data/test-plate.webp" width="960" height="384" alt="">
-  <p class="lead">No real U1 has made a HeatBrush plate. The shine test needs no special filament: any PLA, 8 minutes to print and 4 minutes to polish.</p>
-  <p class="acts"><a class="btn" data-ready="shine-test" href="./burn#test" download="heatbrush-shine-test.gcode">Download the shine test</a><a class="btn ghost" href="./guide#before">Read this first</a></p>
+  <img class="tilted orange" src="/src/site/data/ready-shine-test.webp" width="720" height="285" alt="">
+  <p class="lead">No real U1 has made a HeatBrush plate. The shine test needs no special filament: any PLA, 8 minutes to print and 4 minutes to polish, once the U1 is warm.</p>
+  <p class="acts"><a class="btn ghost" href="./guide#before">Read this first</a><a class="btn" data-ready="shine-test" href="./burn#test" download="heatbrush-shine-test.gcode">Download the shine test</a></p>
 </section>
 
 <section class="band on-deep" id="ready" style="--bg:var(--plum)"><div class="tell"><h2>Nine files, ready to print</h2><p class="lead">Sliced in Snapmaker Orca with stock settings, for head 1 and a 0.4 mm nozzle. Head 4 has to be empty and clean. Each file ran through Snapmaker’s own firmware code on a computer. None of them has been printed.</p></div>
@@ -25,7 +25,8 @@
 <section class="band beside" id="any" style="--bg:var(--pink)"><div class="tell"><h2>No U1? Your printer can help today</h2><p class="lead">Can a hot nozzle with nothing in it polish PLA? Almost any printer can answer that. The slicer irons two hearts with no plastic at all, their rows a quarter turn apart. Under one lamp they should take turns.</p>
   <ol class="short"><li>Open the file in Snapmaker Orca, as a project, and choose your own printer.</li><li>Check that the preview shows ironing on both hearts, then print. It takes about 15 to 21 minutes.</li><li>Photograph it flat under one lamp. Turn it a quarter and take another.</li></ol>
   <p>Got wood PLA? The brown test has seven squares, each ironed empty at its own speed. Slow should come out darker. It wants 240 °C and about 38 to 44 minutes. <a id="brown-file" href="https://github.com/Prashant-thakur77/heatbrush/raw/main/samples/any-printer/brown-test.3mf" download="heatbrush-brown-test.3mf">Download the brown test</a></p>
-  <p class="acts"><a class="btn" id="lamp-file" href="https://github.com/Prashant-thakur77/heatbrush/raw/main/samples/any-printer/lamp-test.3mf" download="heatbrush-lamp-test.3mf">Download the lamp test</a><a class="btn ghost" href="https://github.com/Prashant-thakur77/heatbrush/issues/new?template=lamp-test.yml">Send your photos</a></p>
+  <p class="acts"><a class="btn" id="lamp-file" href="https://github.com/Prashant-thakur77/heatbrush/raw/main/samples/any-printer/lamp-test.3mf" download="heatbrush-lamp-test.3mf">Download the lamp test</a><a class="btn ghost" href="https://forum.snapmaker.com/t/45504">Post your photos in the forum</a></p>
+  <p class="small">On GitHub? <a href="https://github.com/Prashant-thakur77/heatbrush/issues/new?template=lamp-test.yml">Use the form there</a> instead.</p>
   <p class="small">It says nothing about the head swap or about burning wood. Those need a U1. Nobody has printed these plates yet.</p></div>
   <div class="lamp"><button type="button" id="turn" aria-describedby="turn-say"><svg viewBox="-42 -22 84 44" aria-hidden="true"><rect x="-40" y="-20" width="80" height="40" rx="1.5"/><path class="one" d="M0 13.5C-5 9.5-14 3.5-14-4.4-14-9.6-10-12.6-6.6-12.6-3.6-12.6-1.2-10.9 0-8.4 1.2-10.9 3.6-12.6 6.6-12.6 10-12.6 14-9.6 14-4.4 14 3.5 5 9.5 0 13.5Z" transform="translate(-23 0)"/><path class="two" d="M0 13.5C-5 9.5-14 3.5-14-4.4-14-9.6-10-12.6-6.6-12.6-3.6-12.6-1.2-10.9 0-8.4 1.2-10.9 3.6-12.6 6.6-12.6 10-12.6 14-9.6 14-4.4 14 3.5 5 9.5 0 13.5Z" transform="translate(23 0)"/><rect class="ironed" x="-4.5" y="7.5" width="9" height="9"/></svg><span>Turn the plate</span></button><p class="small" id="turn-say" role="status">A drawing of what should happen, not a photo.</p></div>
 </section>
@@ -40,10 +41,11 @@
 <section class="band on-deep" style="--bg:var(--ember)"><div class="tell"><h2>Five steps, one photo</h2></div>
   <ol class="big"><li><canvas data-draw="print" aria-hidden="true"></canvas><h3>Get head 4 ready</h3><p>Empty it, clean it, and calibrate the head offsets. <a href="./guide#before">The guide</a> shows how.</p></li>
   <li><canvas data-draw="save" aria-hidden="true"></canvas><h3>Get the file</h3><p>The files above use head 1 and stock settings. Better: slice the plate with your own settings in <a href="./burn#test">the tool</a>.</p></li>
-  <li><canvas data-draw="plate" aria-hidden="true"></canvas><h3>Print, and stay with it</h3><p>Do not pause while the brush works. You do this at your own risk.</p></li>
+  <li><canvas data-draw="plate" aria-hidden="true"></canvas><h3>Print, and stay with it</h3><p>Open a window. Stay within sight of the printer, but not right beside it. Do not pause while the brush works. You do this at your own risk.</p></li>
   <li><canvas data-draw="photo" aria-hidden="true"></canvas><h3>Take a photo</h3><p>Wood: from straight above, in daylight, without flash. Shine: tilt it until a lamp shows in the squares.</p></li>
-  <li><canvas data-draw="send" aria-hidden="true"></canvas><h3>Send it in</h3><p>The form takes a few minutes. Bad results are as useful as good ones.</p></li></ol>
-  <p class="acts"><a class="btn" href="https://github.com/Prashant-thakur77/heatbrush/issues/new/choose">Send your result</a><a class="btn ghost" href="./test-card.pdf" download>Print the test card (A4)</a></p>
+  <li><canvas data-draw="send" aria-hidden="true"></canvas><h3>Send it in</h3><p>Reply in our forum thread with the photo and the name of the filament. That is all we need. Bad results are as useful as good ones.</p></li></ol>
+  <p class="acts"><a class="btn" href="https://forum.snapmaker.com/t/45504">Post your photo in the forum</a><a class="btn ghost" href="./test-card.pdf" download>Print the test card (A4)</a></p>
+  <p class="small">On GitHub? <a href="https://github.com/Prashant-thakur77/heatbrush/issues/new/choose">The form there</a> also asks for speeds and settings, which helps us more.</p>
 </section>
 
 <section class="band on-paint beside" style="--bg:var(--yellow)"><div class="tell"><h2>Your photo helps the next person</h2><p class="lead">HeatBrush reads the shades from your photo and can save them as a small file. Share it, and anyone with the same spool can start from your browns.</p><p class="acts"><a class="btn ghost" href="https://github.com/Prashant-thakur77/heatbrush/tree/main/profiles">How to share your shades</a></p></div>

@@ -13,7 +13,7 @@ body:
     validations: { required: true }
   - type: textarea
     id: photo
-    attributes: { label: Photo of the plate, description: "Under a lamp, tilted so the squares catch the light. Drag the picture in here." }
+    attributes: { label: Photo of the plate, description: "Under a lamp, tilted so the squares catch the light, with the front left corner marked. Turned around, the plate looks the same. Drag the picture in here." }
     validations: { required: true }
   - type: dropdown
     id: speed
