@@ -124,6 +124,9 @@
 | Range check at 250 °C: reported | `24.42` | `model.fit.rangeCheck.250.reported` |
 | Range check at 300 °C: predicted | `42` | `model.fit.rangeCheck.300.predicted` |
 | Range check at 300 °C: reported | `47.72` | `model.fit.rangeCheck.300.reported` |
+| Lamp test for any printer: shortest print, by the slicer | `15m 9s` | `any-printer.printers.0.time` |
+| Lamp test: longest print, by the slicer, about 21 minutes | `20m 45s` | `any-printer.printers.3.time` |
+| Lamp test: plastic in the first heart on the fifth printer, mm | `0` | `any-printer.printers.4.hearts.0.plasticMm` |
 
 ## Settings and machine facts
 

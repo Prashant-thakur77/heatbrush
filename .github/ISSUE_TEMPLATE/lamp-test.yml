@@ -1,0 +1,33 @@
+name: Lamp test result (any printer)
+description: You printed the two hearts on any printer. Good or bad, please share it.
+title: "Lamp test: "
+labels: [test-plate]
+body:
+  - type: input
+    id: printer
+    attributes: { label: Printer, description: "Maker and model" }
+    validations: { required: true }
+  - type: input
+    id: filament
+    attributes: { label: Filament, description: "Brand, name and colour of the PLA, and the nozzle temperature" }
+    validations: { required: true }
+  - type: textarea
+    id: photo
+    attributes: { label: Two photos, description: "Flat under one lamp, then turned a quarter. Drag the pictures in here." }
+    validations: { required: true }
+  - type: dropdown
+    id: swap
+    attributes: { label: "Did the hearts take turns to shine?", options: ["Yes, clearly", "A little", "Both shine the same", "Neither shines", "Not sure"] }
+    validations: { required: true }
+  - type: dropdown
+    id: square
+    attributes: { label: "Which looks smoother?", options: ["The hearts, polished with no plastic", "The square, ironed the normal way", "About the same"] }
+    validations: { required: true }
+  - type: checkboxes
+    id: seen
+    attributes:
+      label: "Did you see any of these?"
+      options: [{ label: Smears }, { label: Grooves }, { label: Rough patches }, { label: Plastic stuck to the nozzle }]
+  - type: textarea
+    id: notes
+    attributes: { label: Anything else, description: "What surprised you" }

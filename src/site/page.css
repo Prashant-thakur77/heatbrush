@@ -66,3 +66,9 @@
 }
 .open canvas[data-art] { cursor: var(--nib), crosshair; touch-action: pan-y; }
 @media (max-height: 700px) and (min-width: 901px) { .page main > .open { padding-top: 86px; gap: 16px 4vw; } .open h1 { font-size: min(7.6vw, 14svh); } }
+/* The lamp test */
+#any .acts + .small { margin-top: 18px; } .short { margin: 22px 0 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 34em; }
+.lamp { text-align: center; } .lamp button { background: none; border: 0; padding: 0; width: 100%; cursor: pointer; color: inherit; font: inherit; } .lamp svg { display: block; width: 100%; aspect-ratio: 1; overflow: visible; transform: rotate(var(--turn, 0deg)); transition: transform .9s var(--ease, cubic-bezier(.3, 0, .1, 1)); }
+.lamp rect { fill: #22283a; } .lamp rect.ironed { fill: #3b4358; } .lamp path { transition: fill .9s; fill: #2d3448; } .lamp .one, .lamp .turned .two { fill: #f4f1e6; } .lamp .turned .one { fill: #2d3448; }
+.lamp span { display: inline-block; margin-top: -8%; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; position: relative; }
+@media (prefers-reduced-motion: reduce) { .lamp svg, .lamp path { transition: none; } }

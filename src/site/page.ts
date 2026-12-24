@@ -112,6 +112,14 @@ if (parts.length) {
   for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-ready]")) void files[`../../samples/ready/${a.dataset.ready}.gcode`]().then((u) => { a.href = u; });
 }
 
+// The lamp test, for any printer: the plate turns and the hearts take turns.
+const turn = at<HTMLButtonElement>("turn");
+if (turn) {
+  let quarters = 0;
+  turn.addEventListener("click", () => { turn.style.setProperty("--turn", `${++quarters * 90}deg`); turn.classList.toggle("turned", quarters % 2 === 1); });
+  void import("../../samples/any-printer/lamp-test.3mf?url").then((m) => { at<HTMLAnchorElement>("lamp-file")!.href = m.default; });
+}
+
 // Not found: 404 in rows, and bare wood you can burn.
 const lost = at<HTMLCanvasElement>("lost");
 if (lost) void document.fonts.load("880 90px Archivo").then(() => {

@@ -59,8 +59,8 @@ There is no fourth word yet: nothing here has been **printed**.
 | What | State | Notes |
 |---|---|---|
 | The web app in Chrome, on a computer and at phone size | Tested on every push | |
-| The web app in Firefox | Tested on every push | Every page and the whole tool, on a computer. The camera and swiping with a finger are only tried in Chrome |
-| The web app in WebKit, the engine inside Safari | Tested on every push | The same checks. Safari itself, on a Mac or an iPhone, is untested |
+| The web app in Firefox | Tested on every push | Every page and the whole tool, on a computer, with a stand-in camera. Swiping with a finger is only tried in Chrome |
+| The web app in WebKit, the engine inside Safari | Tested on every push | The same checks without the camera. Safari itself, on a Mac or an iPhone, is untested |
 | The web app with the network switched off | Tested on every push | In all three, after a copy was kept |
 | Command line with Node 22 on Linux, Windows and macOS | Tested on every push | The single file makes a shine test that is byte for byte the same on all three |
 | `send` to Snapmaker's file service, 2.2.0 source | Simulated | 9 of 9 files arrived unchanged. Never tried on a real U1 |

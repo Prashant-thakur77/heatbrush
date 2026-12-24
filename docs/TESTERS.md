@@ -43,8 +43,22 @@ If one does, try [shine-two.gcode](../samples/ready/shine-two.gcode) next. Put i
 
 Take the photo from straight above, in daylight, without flash.
 
+## No U1? Use the printer you have
+
+An empty nozzle polishing PLA can be tried on almost any printer. This small plate has two hearts and a square on top. The slicer irons the hearts with no plastic at all, their rows a quarter turn apart. The square is ironed the normal way, to compare.
+
+1. Get [lamp-test.3mf](../samples/any-printer/lamp-test.3mf). It holds shapes and ironing settings only: no print file, and nothing chosen for your printer.
+2. Open it in Snapmaker Orca, which is free and has settings for most other printers too. Slicers from the same family can read it as well. If it asks, choose **Open as project**.
+3. Choose your printer, a 0.4 mm nozzle and a plain or silk PLA, then slice. In the preview, the two hearts must show ironing. If they do not, stop there and tell us.
+4. Print it. It takes about 15 to 21 minutes.
+5. Put it flat under one lamp and take a photo. Turn it a quarter and take another.
+
+One heart should shine in the first photo and the other in the second. If neither does, that is worth knowing too.
+
+It says nothing about the head swap, about 300 °C or about burning wood. Those need a U1. We sliced it for five printers from five makers and read back every move: no plastic in either heart. Nobody has printed it yet.
+
 ## Tell us what happened
 
-Open an issue with the **Test plate result** form. Bad results are as useful as good ones.
+[Open an issue](https://github.com/Prashant-thakur77/heatbrush/issues/new/choose) and pick the form for your plate. Bad results are as useful as good ones.
 
 For wood, the app can save what it read from your photo as a small file. Add it to the [profiles](../profiles) folder or attach it to the issue. Then anyone with the same filament can start from your shades.

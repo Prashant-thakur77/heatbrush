@@ -1,0 +1,107 @@
+{
+ "command": "npm run any-printer",
+ "slicer": "Snapmaker Orca 2.4.3",
+ "file": "samples/any-printer/lamp-test.3mf",
+ "printers": [
+  {
+   "printer": "Snapmaker U1 (0.4 nozzle)",
+   "time": "15m 9s",
+   "hearts": [
+    {
+     "brushedMm": 2161,
+     "plasticMm": 0,
+     "angle": 90
+    },
+    {
+     "brushedMm": 2167,
+     "plasticMm": 0,
+     "angle": 0
+    }
+   ],
+   "square": {
+    "brushedMm": 398,
+    "plasticMm": 0.645
+   }
+  },
+  {
+   "printer": "Bambu Lab A1 0.4 nozzle",
+   "time": "19m 48s",
+   "hearts": [
+    {
+     "brushedMm": 2145,
+     "plasticMm": 0,
+     "angle": 90
+    },
+    {
+     "brushedMm": 2150,
+     "plasticMm": 0,
+     "angle": 0
+    }
+   ],
+   "square": {
+    "brushedMm": 397,
+    "plasticMm": 0.645
+   }
+  },
+  {
+   "printer": "Creality Ender-3 V3 SE 0.4 nozzle",
+   "time": "20m 21s",
+   "hearts": [
+    {
+     "brushedMm": 2160,
+     "plasticMm": 0,
+     "angle": 90
+    },
+    {
+     "brushedMm": 2165,
+     "plasticMm": 0,
+     "angle": 0
+    }
+   ],
+   "square": {
+    "brushedMm": 397,
+    "plasticMm": 0.645
+   }
+  },
+  {
+   "printer": "Prusa MK4S 0.4 nozzle",
+   "time": "20m 45s",
+   "hearts": [
+    {
+     "brushedMm": 2157,
+     "plasticMm": 0,
+     "angle": 90
+    },
+    {
+     "brushedMm": 2160,
+     "plasticMm": 0,
+     "angle": 0
+    }
+   ],
+   "square": {
+    "brushedMm": 396,
+    "plasticMm": 0.658
+   }
+  },
+  {
+   "printer": "Elegoo Neptune 4 (0.4 nozzle)",
+   "time": "15m 49s",
+   "hearts": [
+    {
+     "brushedMm": 2160,
+     "plasticMm": 0,
+     "angle": 90
+    },
+    {
+     "brushedMm": 2165,
+     "plasticMm": 0,
+     "angle": 0
+    }
+   ],
+   "square": {
+    "brushedMm": 397,
+    "plasticMm": 0.645
+   }
+  }
+ ]
+}
