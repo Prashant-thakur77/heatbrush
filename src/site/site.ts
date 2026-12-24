@@ -1,6 +1,7 @@
 import "./site.css";
 import { calm } from "../app/dom";
 import { burnTheSet, COINS, onCoin, owned } from "./coins";
+import { showFilm } from "./film";
 import { hold } from "./scroll";
 import { clack, hiss, isOn, turn } from "./sound";
 import { startYard } from "./yard";
@@ -35,6 +36,8 @@ for (const b of sounds) b.addEventListener("click", () => { turn(!isOn()); tellS
 addEventListener("click", (e) => { if ((e.target as Element).closest?.("a, button")) clack(0.35, 1.5); });
 one(".menu-shut").addEventListener("click", () => menu.close());
 menu.addEventListener("click", (e) => { const a = (e.target as Element).closest("a"); if (a && a.pathname === location.pathname) menu.close(); });
+// The film opens on this page. Without a connection, or with a key held down, it stays a plain link to YouTube.
+for (const a of $$<HTMLAnchorElement>("a[data-film]")) a.addEventListener("click", (e) => { if (!navigator.onLine || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); showFilm(a); });
 // The next page slides over the open menu. It is closed again for anyone who comes back.
 addEventListener("pagehide", () => { if (menu.open) menu.close(); });
 

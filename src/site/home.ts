@@ -341,7 +341,7 @@ function settle(to: Pose, dt: number): Pose {
 
 function frame(now: number): void {
   requestAnimationFrame(frame);
-  if (!stage || document.hidden) return;
+  if (!stage || document.hidden || document.body.dataset.film) return;
   const dt = now - last; last = now;
   const { a, b, u, part } = where();
   $("stage").classList.toggle("on", !!(a || b)); rooms();

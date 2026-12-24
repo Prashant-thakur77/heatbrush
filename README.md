@@ -10,11 +10,13 @@
 <a href="docs/TESTERS.md"><img src="https://img.shields.io/badge/real_prints-looking_for_the_first-ff6236" alt="Real prints: looking for the first"></a>
 </p>
 
-<p align="center"><a href="https://heatbrush.prashantthakur.dev"><b>Try it in your browser</b></a> &nbsp;·&nbsp; <a href="docs/README.md">Docs</a> &nbsp;·&nbsp; <a href="samples/ready">Ready print files</a> &nbsp;·&nbsp; <a href="docs/EVAL.md">What was measured</a> &nbsp;·&nbsp; <a href="docs/TESTERS.md">Own a U1?</a></p>
+<p align="center"><a href="https://heatbrush.prashantthakur.dev"><b>Try it in your browser</b></a> &nbsp;·&nbsp; <a href="https://youtu.be/hQ-eu7Go4tc"><b>Watch the film</b></a> &nbsp;·&nbsp; <a href="docs/README.md">Docs</a> &nbsp;·&nbsp; <a href="samples/ready">Ready print files</a> &nbsp;·&nbsp; <a href="docs/EVAL.md">What was measured</a> &nbsp;·&nbsp; <a href="docs/TESTERS.md">Own a U1?</a></p>
 
 You have one spool of wood filament and want your dog on a coaster. A colour picture needs several spools. HeatBrush uses the one you have. The U1 prints a plain plate, swaps once to an empty hot head, and that head draws the picture into the top. Slow strokes come out dark, fast strokes light.
 
 If you have no wood filament, the same empty head can polish shapes into any PLA at normal print heat, glossy against a matt plate.
+
+<p align="center"><a href="https://youtu.be/hQ-eu7Go4tc"><img src="docs/images/film.webp" width="640" alt="The film on YouTube. A 3D preview of a hot head drawing a dog into a wooden plate. Title: This head prints nothing. It draws."></a><br>The film: three minutes, with sound</p>
 
 > [!IMPORTANT]
 > **Not printed yet.** I do not own a U1, so every picture on this page is a preview drawn from a finished print file. The brush step does run through Snapmaker's own firmware code in a simulator. Three small plates could change that:

@@ -318,6 +318,13 @@ for (const name of names) await step(`page: ${name || "home"}`, async () => {
   expect(await page.locator("h1").count() === 1, "needs one main heading");
   for (const l of await page.locator("a[href]").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) if (l.startsWith(root)) links.add(l);
 });
+await step("the film asks YouTube for nothing until its button is pressed, then opens on the page and closes again", async () => {
+  // Its own visitor: the others count any request to another site as an error.
+  const context = await browser.newContext(), page = await context.newPage(); let asked = 0; await page.route(/youtube|youtu\.be/, (r) => { asked++; return r.fulfill({ contentType: "text/html", body: "<p>player</p>" }); });
+  await page.goto(root); await page.waitForTimeout(600); expect(asked === 0, "asked before the button was pressed");
+  await page.click(".hero a[data-film]"); await page.locator(".film iframe").waitFor(); await page.waitForTimeout(300); expect(asked === 1, `asked ${asked} times`);
+  await page.click(".film button"); expect(await page.locator(".film").count() === 0, "still open"); await context.close();
+});
 await step("a page whose style or script failed to arrive tries again, twice at most", async () => {
   // Plain visitors: these failures are made on purpose, so they are not collected as page errors. No offline copy either, it would hide them.
   await Promise.all([[".css", 1], [".js", 1], [".css", 99], [".js", 99]].map(async ([kind, fails]) => {

@@ -2,6 +2,7 @@
 
 | If you want to | Read |
 |---|---|
+| See it in three minutes | [The film](https://youtu.be/hQ-eu7Go4tc) |
 | Print something | [Guide](GUIDE.md) |
 | Know if your setup was tried | [Compatibility](COMPATIBILITY.md) |
 | Run it from Snapmaker Orca | [Orca setup](ORCA.md) |
