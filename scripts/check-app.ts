@@ -285,9 +285,11 @@ await step("a QR code on wood", async () => {
 });
 await step("the lamp on the home page swaps the two pictures", async () => {
   await page.goto(root); await page.waitForTimeout(1500); await page.locator("#two").evaluate((e) => scrollTo({ top: (e as HTMLElement).offsetTop, behavior: "instant" })); await page.waitForTimeout(1200);
-  const b = (await page.locator("#two-stage").boundingBox())!, says = () => page.locator("#lamp").getAttribute("aria-valuetext"), at = async (x: number, y: number) => { await page.mouse.click(b.x + b.width * x, b.y + b.height * y); await page.waitForTimeout(900); return says(); };
-  expect(/heart/.test((await at(0.5, 0.05)) ?? ""), "no heart from the front"); expect(/star/.test((await at(0.95, 0.5)) ?? ""), "no star from the side");
-  await page.locator("#lamp").focus(); await page.keyboard.press("PageUp"); await page.waitForTimeout(900); expect(/heart/.test((await says()) ?? ""), "the keys do not turn it");
+  const b = (await page.locator("#two-stage").boundingBox())!, click = (x: number, y: number) => page.mouse.click(b.x + b.width * x, b.y + b.height * y);
+  // The lamp glides to its place, and a slow computer takes longer over it.
+  const shows = async (what: RegExp, why: string) => { for (let i = 0; i < 40; i++) { await page.waitForTimeout(200); if (what.test((await page.locator("#lamp").getAttribute("aria-valuetext")) ?? "")) return; } throw new Error(why); };
+  await click(0.5, 0.05); await shows(/heart/, "no heart from the front"); await click(0.95, 0.5); await shows(/star/, "no star from the side");
+  await page.locator("#lamp").focus(); await page.keyboard.press("PageUp"); await shows(/heart/, "the keys do not turn it");
 });
 await step("nine ready files download and pass", async () => {
   await page.goto(`${root}testers`); const links = page.locator("#ready .shelf a[download]"), n = await links.count(); expect(n === 9, `${n} files`);
@@ -323,7 +325,7 @@ await step("the film asks YouTube for nothing until its button is pressed, then 
   const context = await browser.newContext(), page = await context.newPage(); let asked = 0; await page.route(/youtube|youtu\.be/, (r) => { asked++; return r.fulfill({ contentType: "text/html", body: "<p>player</p>" }); });
   await page.goto(root); await page.waitForTimeout(600); expect(asked === 0, "asked before the button was pressed");
   await page.click(".hero a[data-film]"); await page.locator(".film iframe").waitFor(); await page.waitForTimeout(300); expect(asked === 1, `asked ${asked} times`);
-  await page.click(".film button"); expect(await page.locator(".film").count() === 0, "still open"); await context.close();
+  await page.click(".film button"); await page.locator(".film").waitFor({ state: "detached", timeout: 5000 }); await context.close();
 });
 await step("a page whose style or script failed to arrive tries again, twice at most", async () => {
   // Plain visitors: these failures are made on purpose, so they are not collected as page errors. No offline copy either, it would hide them.
