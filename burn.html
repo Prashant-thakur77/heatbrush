@@ -25,9 +25,11 @@
         <label><input type="radio" name="view" value="burned" checked><span>Burned</span></label>
         <label><input type="radio" name="view" value="wanted"><span>Wanted</span></label>
         <label><input type="radio" name="view" value="speeds"><span>Speed</span></label>
+        <label id="worst"><input type="radio" name="view" value="worst"><span>Worst case</span></label>
       </fieldset>
       <div class="paints" id="paints" role="group" aria-label="Filament colour in the preview"></div>
       <p id="legend" class="legend" hidden><span>1 mm/s, dark</span><i></i><span>40 mm/s, light</span></p>
+      <p id="worst-note" class="note" hidden><strong>If your wood burns pale, it looks like this.</strong> The preview adds up the heat of overlapping rows. Here each spot gets the heat of one pass only. Nobody has printed it yet, so nobody knows which one is right. The <a href="#test">test plate</a> tells you, and then the tool plans with your own shades.</p>
       <p id="source" class="note">Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.</p>
       <p class="links"><button type="button" id="share" class="link" hidden>Copy a link to this plate</button><button type="button" id="snap" class="link">Save a picture of it</button></p>
       <button type="button" id="forget" class="link" hidden>Go back to the lab data</button>

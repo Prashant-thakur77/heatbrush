@@ -67,11 +67,17 @@ await step("the print record belongs to the file that downloads", async () => {
 await step("wanted and speed views", async () => {
   await page.locator(".switch").getByText("Speed", { exact: true }).click(); await page.screenshot({ path: "out/app/speed.png" });
   await page.getByText("Wanted", { exact: true }).click(); await page.screenshot({ path: "out/app/wanted.png" }); await page.getByText("Burned", { exact: true }).click();
+  // The worst case has to be paler than the plain preview, say so in words, and go away again.
+  const dark = () => page.locator("#board").evaluate((c: HTMLCanvasElement) => { const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { sum += d[i] + d[i + 1] + d[i + 2]; n++; } return sum / n / 3; });
+  await page.locator("#seek").fill("1000"); const plain = await dark();
+  await page.getByText("Worst case", { exact: true }).click(); const pale = await dark(); await page.screenshot({ path: "out/app/worst.png" });
+  expect(pale > plain + 10 && await page.locator("#worst-note").isVisible(), `the worst case is ${pale.toFixed(0)} against ${plain.toFixed(0)}`);
+  await page.getByText("Burned", { exact: true }).click(); expect(Math.abs(await dark() - plain) < 0.5 && await page.locator("#worst-note").isHidden(), "the plain preview did not come back");
 });
 await step("a typed name", async () => { await page.fill("#words", "Maya"); await page.click("#words-form button"); await page.waitForTimeout(300); await ready(page); expect(!(await page.locator("#oval").isChecked()), "the oval cuts the ends off a name"); await page.locator("#seek").fill("1000"); await page.screenshot({ path: "out/app/name.png" }); });
 await step("the test plate link opens at the top, from any depth", async () => {
   await page.mouse.move(1000, 500); for (let i = 0; i < 5; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(60); }
-  await page.click('.note a[href="#test"]'); await page.waitForTimeout(700); expect((await page.evaluate(() => scrollY)) < 5, "the page stayed further down");
+  await page.click('.note:not([hidden]) a[href="#test"]'); await page.waitForTimeout(700); expect((await page.evaluate(() => scrollY)) < 5, "the page stayed further down");
   await page.click('#tabs a[href="#burn"]'); await page.waitForTimeout(200);
 });
 await step("your own picture", async () => { await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(300); await ready(page); });

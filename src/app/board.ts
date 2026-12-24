@@ -19,6 +19,7 @@ export class Board {
   private doseTop = 1.05;
   /** The picture in hand shows the burned shades, so a small change needs a small repaint */
   private fresh = false;
+  private share = 1;
   private cover?: Float32Array;
   private otherCover?: Float32Array;
   /** Rows of a second picture on the same plate, front to back */
@@ -44,13 +45,16 @@ export class Board {
     for (let i = 0; i <= STEPS; i++) this.table.set(this.profile.colour(this.profile.shade((i / STEPS) * this.doseTop)) as RGB, i * 3);
   }
 
+  /** Shows the plate as if only this part of the heat had counted, 0 to 1 */
+  heatCounts(share: number): void { if (share !== this.share) { this.share = share; this.fresh = false; } }
+
   clear(): void { this.dose.data.fill(0); this.other?.data.fill(0); this.fresh = false; this.cover = this.otherCover = undefined; }
 
   /** Draws the burned shades, or the wanted ones. A band in millimetres redraws only the rows that changed. */
   paint(shades?: { grid: Grid; scale: number }, band?: [number, number]): void {
     const { w, h, data: m, y0, cell } = this.mask, part = band && this.fresh && !shades;
     const from = part ? Math.max(0, Math.floor((band[0] - y0) / cell)) : 0, to = part ? Math.min(h - 1, Math.ceil((band[1] - y0) / cell)) : h - 1;
-    const px = this.image.data;
+    const px = this.image.data, toStep = (this.share / this.doseTop) * STEPS;
     if (this.gloss && !shades) {
       if (to < from) return;
       if (part && this.cover) this.cover.set(coverFrom(this.dose.data.subarray(from * w, (to + 1) * w)), from * w); else this.cover = coverFrom(this.dose.data);
@@ -65,7 +69,7 @@ export class Board {
       if (shades) {
         [r, g, b] = this.profile.colour(sampleAt(shades.grid, this.mask.x0 + i * this.mask.cell, this.mask.y0 + j * this.mask.cell) * shades.scale);
       } else {
-        const t = Math.min(STEPS, Math.round((this.dose.data[n] / this.doseTop) * STEPS)) * 3;
+        const t = Math.min(STEPS, Math.round(this.dose.data[n] * toStep)) * 3;
         r = this.table[t]; g = this.table[t + 1]; b = this.table[t + 2];
       }
       const k = this.grain[n];

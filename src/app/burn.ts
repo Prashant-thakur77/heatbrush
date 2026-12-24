@@ -10,6 +10,7 @@ import { QUICK, VERSION } from "../core/job";
 import { FILAMENTS } from "../core/gloss";
 import { handed } from "../site/hand-over";
 import type { Picture } from "../core/image";
+import { overlapGain } from "../core/heat";
 import { notesFor } from "../core/gcode";
 import { QR_SQUARE, qrCode } from "../core/qr";
 import { askSpot, lineOf } from "../core/spot";
@@ -26,7 +27,7 @@ const SAMPLES: [string, string][] = [
 const SHAPES = import.meta.glob<string>("../../samples/shapes/*.png", { query: "?url", import: "default", eager: true });
 const SHAPE_NAMES = ["Snowflake", "Star", "Heart", "Moon", "Paw", "Leaf"];
 
-type View = "burned" | "wanted" | "speeds";
+type View = "burned" | "wanted" | "speeds" | "worst";
 
 const canvas = $<HTMLCanvasElement>("board");
 const seek = $<HTMLInputElement>("seek");
@@ -142,10 +143,15 @@ function copy(): void {
   g.clearRect(0, 0, c.width, c.height); g.drawImage(canvas, 0, 0, c.width, c.height);
 }
 
+/** Back to the plain preview */
+function burned(): void { if (view === "burned") return; view = "burned"; document.querySelector<HTMLInputElement>("input[name=view][value=burned]")!.checked = true; $("worst-note").hidden = true; }
+
 function draw(): void {
   if (!board || !result || !play) return;
   const part = Number(seek.value) / 1000;
   $("legend").hidden = view !== "speeds";
+  $("worst-note").hidden = view !== "worst";
+  board.heatCounts(counts());
   if (view === "wanted") board.paint({ grid: result.want, scale: result.darkest });
   else {
     const at = play.seek(part);
@@ -157,6 +163,9 @@ function draw(): void {
   copy();
   seek.setAttribute("aria-valuetext", $("clock").textContent ?? "");
 }
+
+/** Rows overlap, and the preview adds up their heat. Nobody has checked that on a U1, so one view shows the plate if each spot only gets the heat of one pass. */
+const counts = () => (view === "worst" ? 1 / overlapGain(num("pitch")) : 1);
 
 function stop(): void { cancelAnimationFrame(raf); raf = 0; $("play").textContent = "Play"; }
 
@@ -191,6 +200,8 @@ function facts(): void {
   }));
   $("check-title").textContent = r ? `${r.safety.findings.filter((f) => f.ok).length} of ${r.safety.findings.length} safety checks passed` : "Safety checks";
   $("source").textContent = finish === "shine" && second && p?.plates === 1 ? "A drawing, not a photo. Move the lamp in front of the plate for the first picture and to the side for the second. How clearly they take turns depends on your filament." : finish === "shine" ? "A drawing of matt and shiny plastic, not a photo. How strong the shine is depends on your filament and light. Move over the plate to move the lamp." : profile.setAside ? (profile.saved ? `Shades come from the opened project, “${profile.saved.name}”.` : "The opened project uses the published lab data, not your own shades.") : profile.saved ? `Shades come from your own test plate, “${profile.saved.name}”.` : "Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.";
+  // Your own test plate already says what your wood does, so there is no worst case to show.
+  $("worst").hidden = profile.curve.measured; if (profile.curve.measured && view === "worst") burned();
   $("forget").hidden = finish === "shine" || !(profile.saved || profile.setAside); $("forget").textContent = profile.setAside ? "Go back to the shades I had" : "Go back to the lab data";
   $("share").hidden = !about;
   const square = squares ? num("size") / squares : 0;
@@ -218,7 +229,7 @@ let spot: { x: number; y: number } | undefined;
 /** Says why a spot looks the way it does: which line of the file, how fast, and where the shade comes from. The card sits across from the spot. */
 function tell(): void {
   const card = $("spot"), mark = $("spot-mark");
-  card.hidden = mark.hidden = !(spot && board && result && finish === "wood" && view !== "wanted");
+  card.hidden = mark.hidden = !(spot && board && result && finish === "wood" && view !== "wanted" && view !== "worst");
   if (card.hidden || !spot || !board || !result) return;
   const { px, py } = board.toCanvas(spot.x, spot.y), size = Math.min(canvas.clientWidth, canvas.clientHeight), k = size / canvas.width;
   mark.style.left = `${(canvas.clientWidth - size) / 2 + px * k}px`; mark.style.top = `${(canvas.clientHeight - size) / 2 + py * k}px`;
@@ -250,7 +261,7 @@ export function setPicture(given: Picture | Picture[], name: string, mode: "phot
   drawing = mode === "drawing";
   // The home page shows times at full size, so its link opens at full size.
   if (full) { full = false; set("size", Math.min(60, (60 * p.width) / p.height)); $<HTMLInputElement>("oval").checked = false; }
-  if (view !== "burned") { view = "burned"; document.querySelector<HTMLInputElement>("input[name=view][value=burned]")!.checked = true; }
+  burned();
   for (const b of document.querySelectorAll<HTMLButtonElement>(".samples button")) b.setAttribute("aria-pressed", String(b.dataset.name === name));
   replan(0);
 }
@@ -359,7 +370,7 @@ export function setFinish(to: "wood" | "shine", load = true): void {
   $("burn-title").textContent = shiny ? "Polish a shape" : "Burn a picture";
   $("burn-lead").textContent = shiny ? "The same empty head at normal print heat. It should make a shape glossy on a matt plate, in any PLA colour and in a few minutes." : "Pick a picture and download one print file. It starts with our sample plaque; add your own sliced plate in step 2.";
   canvas.setAttribute("aria-label", shiny ? "Preview of the plate with its polished parts, drawn from the finished print file. Arrow keys move the lamp." : "Preview of the burned plate, drawn from the finished print file. Arrow keys pick a spot and tell why it gets its shade.");
-  if (view !== "burned") { view = "burned"; document.querySelector<HTMLInputElement>("input[name=view][value=burned]")!.checked = true; }
+  burned();
   const b = bestShine.get(); if (b) { set("shine-speed", b.speed); set("shine-trim", b.trim); }
   if (!load) return;
   fresh = false; offer();
