@@ -44,6 +44,29 @@ The reheating data was taken at 340 °C. A U1 head stops at 300 °C, where wood 
 
 In the worst case a picture would still show, but pale: light and mid browns instead of dark ones. The test plate tells these cases apart, because it has single lines next to filled patches.
 
+### Tested against things it was not made from
+
+The two studies above shaped the model, so agreeing with them proves little. `science/outside.py` asks two harder questions.
+
+**Does plain physics give the same curve?** The script calculates heat flowing from a hot disk into PLA, using published constants for the plastic. Only one number is fitted per curve: how much heat makes how much colour. The shape has to come out by itself.
+
+| Curve from the lab, 1 to 10 mm/s | Miss with heat flow (RMS Delta E) | Miss with contact time alone |
+|---|---|---|
+| Wood PLA, which the planner uses | 1.5 | 4.7 |
+| Cork PLA, which nothing here uses | 0.5 | 2.2 |
+
+The same calculation says that rows 0.4 mm apart add 2.31 to 2.5 times the heat of one pass, where the planner uses 2.55. At 1 mm/s the plastic goes over 150 °C down to 0.42 mm, and 0.1 mm past the edge of the tip. That is why a plate needs at least 0.8 mm of solid plastic under the picture.
+
+**Does another lab's wood behave the same?** Partly, and this is the bad news. Two papers measured another wood PLA, with 40% cedar, at [four temperatures](https://doi.org/10.3390/polym10090976) and at [three speeds](https://doi.org/10.3390/polym12061334). How strongly its shade depends on temperature comes out at 89.5 kJ/mol, and anything from 65 to 133 would fit its spread. The planner uses 69.3, which is inside that range but near the low end. If 89.5 is right for your wood, pictures come out paler:
+
+| Speed at 300 °C | Planner | With the other lab's wood |
+|---|---|---|
+| 1 mm/s | 63.1 | 47.7 |
+| 1.5 mm/s | 41 | 28.2 |
+| 5 mm/s | 6.6 | 4.2 |
+
+A picture would still show, in mid browns. The burn test measures this for your spool, and the tool then slows the brush to match.
+
 **Limits.**
 - The width of the hot tip comes from the study. It has not been measured on a U1 nozzle.
 - Slow, very hot passes over PLA can roughen the surface or leave small holes. The model predicts colour only.
@@ -119,7 +142,7 @@ The set also showed what HeatBrush failed to say. It took files set up for other
 
 ## 6. Shine and the ready files
 
-Shine has no model behind it. Ironing is a known way to make a top face smoother, and shine does it with an empty head on chosen shapes only. What a computer can check is the file, not the gloss.
+Shine has no model behind it. Ironing is a known way to make a top face smoother, and shine does it with an empty head on chosen shapes only. It works without filament: a [2025 study](https://doi.org/10.3390/ma18225248) ironed PLA with nothing coming out of the nozzle, at the same 20 mm/s, and measured a roughness of 1.09 µm, where ironing in general made its plates about five times smoother. That was at 198 °C with rows 0.1 mm apart, on another printer, and it measured roughness and not gloss. What a computer can check here is the file.
 
 | Check | Result |
 |---|---|
@@ -196,5 +219,6 @@ npm run evidence                  # pictures, model and safety
 npm run evidence -- --firmware    # also the firmware runs, needs Docker
 npm run slices -- --firmware      # 50 parts through Snapmaker Orca, needs Docker
 npm run woods                     # 100 made-up woods, about 3 minutes
+python3 science/outside.py        # heat flow and another lab's wood, needs numpy
 npm test                          # fails if a number on this page is out of date
 ```

@@ -6,7 +6,7 @@ What HeatBrush cannot do, what nobody knows yet, and what would settle it.
 
 | Open question | What we assume today | What settles it |
 |---|---|---|
-| How dark does wood PLA get at 300 °C? | As dark as in the lab at 340 °C, because the heat of neighbouring rows adds up | The seven patches of the burn test |
+| How dark does wood PLA get at 300 °C? | As dark as in the lab at 340 °C, because the heat of neighbouring rows adds up. [Another lab's wood](EVAL.md#tested-against-things-it-was-not-made-from) says paler | The seven patches of the burn test |
 | How wide is the mark of a U1 nozzle? | 1.3 mm, from the lab study | The pairs of lines on the burn test |
 | Does the empty nozzle land at the right height? | The U1's own offset calibration is good enough | The five short lines at five heights |
 | Does a slow, hot pass roughen the face? | It may. The model only knows colour | A look and a fingernail |
@@ -38,4 +38,4 @@ Burning is slow because dark is slow. The eight sample pictures take 26.6 to 90.
 
 ## Wear and air
 
-Nobody has counted how many pictures a nozzle or a build plate lasts for this use. Wood filament at 300 °C gives off more particles than normal printing, and nobody has measured how many. [Keep the room aired](GUIDE.md#before-the-first-burn).
+Nobody has counted how many pictures a nozzle or a build plate lasts for this use. Hotter plastic gives off far more fine particles. A [lab that printed four filaments](https://doi.org/10.1111/ina.12624) from 185 to 290 °C counted 100 to 10,000 times more at the hottest setting. Nobody has measured an empty head passing over a finished print, which may give off less. [Keep the room aired](GUIDE.md#before-the-first-burn).

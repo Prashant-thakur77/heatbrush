@@ -1,0 +1,94 @@
+{
+ "what": "The heat model against physics and data it was not made from. Calculated, not printed.",
+ "speeds": [
+  1,
+  1.5,
+  2,
+  3,
+  4,
+  5,
+  7,
+  10
+ ],
+ "wood": {
+  "lab": [
+   63.8,
+   41.6,
+   28.3,
+   15.1,
+   9.5,
+   6.7,
+   3.9,
+   1.9
+  ],
+  "calculated": [
+   63.8,
+   39.1,
+   27.3,
+   16.2,
+   11.1,
+   8.3,
+   5.3,
+   3.3
+  ],
+  "miss": 1.5,
+  "missWithContactTimeOnly": 4.7
+ },
+ "cork": {
+  "lab": [
+   55.3,
+   45.2,
+   37.2,
+   25.7,
+   18.5,
+   13.8,
+   8.7,
+   5.5
+  ],
+  "calculated": [
+   55.3,
+   45.2,
+   36.6,
+   25.1,
+   18.5,
+   14.3,
+   9.5,
+   6.1
+  ],
+  "miss": 0.5,
+  "missWithContactTimeOnly": 2.2
+ },
+ "reachAt1mmPerS": {
+  "downMm": 0.42,
+  "sidewaysMm": 0.1
+ },
+ "overlapGain": {
+  "planner": 2.55,
+  "lowest": 2.31,
+  "highest": 2.5
+ },
+ "energyKJPerMol": {
+  "planner": 69.3,
+  "otherLab": 89.5,
+  "lowest": 65,
+  "highest": 133
+ },
+ "rateAt300": {
+  "planner": 0.39,
+  "otherLab": 0.29
+ },
+ "deltaE": {
+  "1 mm/s": {
+   "planner": 63.1,
+   "otherLab": 47.7
+  },
+  "1.5 mm/s": {
+   "planner": 41.0,
+   "otherLab": 28.2
+  },
+  "5 mm/s": {
+   "planner": 6.6,
+   "otherLab": 4.2
+  }
+ }
+}

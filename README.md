@@ -158,7 +158,7 @@ HeatBrush burns the flat top of a finished plate instead, after one head swap, a
 | `firmware-check` | Runs a file through Snapmaker's firmware source and reads the motor steps |
 | `upload-check` | Runs the part of Snapmaker's U1 software that receives print files |
 | `slice-check` | Slices 50 parts in Snapmaker Orca, without a screen, and tries each one |
-| `science` | The lab data, its two sources and the fit |
+| `science` | The lab data and its sources, the fit, and a test of the heat model against physics and another lab |
 | `samples/ready` | Nine finished print files: two tests, a two-in-one plate, a QR code, a portrait, a snowflake, tags and coasters |
 | `profiles` | Shades of real filaments, shared by their owners. Empty until the first print |
 | `data` | One row for every patch of a printed test plate. Empty until the first print |
