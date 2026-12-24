@@ -16,7 +16,7 @@
   <p class="lead">You need a U1, one spool of PLA, and one empty head with a clean 0.4 mm nozzle in position 4. Wood PLA burns, any other PLA can shine. No real U1 has done this yet, so start with a test plate.</p>
 </section>
 <div class="guide">
-<nav class="side" aria-label="On this page"><a href="#before">Before you start</a><a href="#burn">Burn a picture</a><a href="#shine">Make it shine</a><a href="#sets">Several plates</a><a href="#match">Match your spool</a><a href="#looks">Something looks wrong</a><a href="#refused">A file is refused</a><a href="#cli">Command line</a></nav>
+<nav class="side" aria-label="On this page"><a href="#before">Before you start</a><a href="#burn">Burn a picture</a><a href="#shine">Make it shine</a><a href="#sets">Several plates</a><a href="#match">Match your spool</a><a href="#looks">Something looks wrong</a><a href="#refused">A file is refused</a><a href="#cli">Command line</a><a href="#offline">Without internet</a></nav>
 <div class="text">
 <section id="before" class="on-paint" style="--bg:var(--yellow)"><div class="panel-top"><h2>Before you start</h2><canvas data-art="hand" data-rows="40" aria-hidden="true"></canvas></div>
   <p class="lead">Tick these off. They matter more than any setting.</p>
@@ -75,6 +75,13 @@
   <div class="cmds"><p><code tabindex="0">npm run heatbrush -- plate plaque 70 -o plate.stl</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- shine star.png sliced.gcode -o shiny.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- qr "https://example.com" sliced.gcode -o code.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- check ready.gcode sliced.gcode</code><button type="button" class="copy">Copy</button></p><p><code tabindex="0">npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20</code><button type="button" class="copy">Copy</button></p></div>
   <p>“check” ends with an error code when a file is unsafe, so your scripts can stop on it. “send” checks the file again and copies it to the printer over your own network. It never starts a print, and nobody has tried it on a real U1 yet.</p>
   <p>Snapmaker Orca has a setting that runs a tool on every export. The line for it is ready, but nobody has tried it in Orca’s own window yet. <a href="https://github.com/Prashant-thakur77/heatbrush/blob/main/docs/ORCA.md">Set it up in Orca</a>, or see <a href="https://github.com/Prashant-thakur77/heatbrush/blob/main/docs/README.md">all the docs</a>.</p>
+</section>
+<section id="offline" class="on-deep" style="--bg:var(--petrol);--glow:#4fd0c0"><div class="panel-top"><h2>Without internet</h2><canvas data-art="moth" data-rows="40" aria-hidden="true"></canvas></div>
+  <p class="lead">Is your printer somewhere without a connection? Keep the whole site in this browser: every page, the tool and the ready files.</p>
+  <p class="acts"><button type="button" class="btn" id="offline-save">Keep a copy on this device</button><button type="button" class="btn ghost" id="offline-drop" hidden>Remove the copy</button></p>
+  <p id="offline-say" role="status" style="margin-top:16px"></p>
+  <p>After that, open the same address in the same browser. The copy renews itself when you visit with internet. A browser may clear it when the device runs out of space, and a private window forgets it when you close it.</p>
+  <p>Your work can stay on your device too. In <a href="./burn#own">the tool</a>, “Save this for later” under step 3 puts the picture, the plate, every setting and your own shades into one file.</p>
 </section>
 </div></div>
 <!--next:questions-->

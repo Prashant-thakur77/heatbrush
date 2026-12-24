@@ -94,3 +94,4 @@ const drawn = document.getElementById("drawn")!;
 setInterval(() => { const mm = (performance.now() / 1000) * (7670 / (62.7 * 60)); drawn.textContent = mm < 1000 ? `${Math.round(mm)} mm` : `${(mm / 1000).toFixed(2)} m`; }, 1000);
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) addEventListener("load", () => { void navigator.serviceWorker.register("/sw.js").catch(() => { /* works without it */ }); });
+if (import.meta.env.PROD && "caches" in window) addEventListener("load", () => { void caches.keys().then(async (all) => { if (all.some((k) => k.startsWith("heatbrush-copy-"))) await (await import("./offline")).freshen(); }).catch(() => { /* private window */ }); });

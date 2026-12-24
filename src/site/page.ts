@@ -1,6 +1,6 @@
 import "./site";
 import "./page.css";
-import { calm } from "../app/dom";
+import { calm, save } from "../app/dom";
 import { rampColour } from "../core/heat";
 import { clack } from "./sound";
 import { drawnTone, fit, paintRows, run } from "./rows";
@@ -22,7 +22,16 @@ for (const b of document.querySelectorAll<HTMLButtonElement>(".copy")) b.addEven
   setTimeout(() => { b.textContent = "Copy"; }, 1600);
 });
 
+// A browser fetches a download link by itself, past the copy kept for use without internet. So the page fetches the file and hands it over.
+for (const a of document.querySelectorAll<HTMLAnchorElement>("a[download]")) a.addEventListener("click", async (e) => {
+  if (new URL(a.href).origin !== location.origin) return;
+  e.preventDefault();
+  const r = await fetch(a.href).catch(() => undefined), name = a.download || a.href.split("/").pop()!, was = a.textContent;
+  if (r?.ok) save(new Uint8Array(await r.arrayBuffer()), name, r.headers.get("content-type") ?? "text/plain"); else { a.textContent = "Not available without internet"; setTimeout(() => { a.textContent = was; }, 2500); }
+});
+
 // How it works: three things to try. Loaded only there.
+if (at("offline-save")) void import("./offline").then((m) => m.start());
 if (at("layers")) void import("./how").then((m) => m.start());
 
 // Guide: which part you are reading, a list that remembers its ticks, and a look at what can go wrong.

@@ -2,7 +2,12 @@ import { mkdirSync, readFileSync } from "node:fs";
 import type { Page } from "playwright-core";
 import { deltaE, rgbToLab, type RGB } from "../src/core/colour";
 import { checkFile } from "../src/core/safety";
+import { strToU8, zipSync } from "fflate";
+import { rampColour } from "../src/core/heat";
 import { launch, serve } from "./browser";
+
+/** Made-up shades of a spool, only for these checks */
+const SHADES = { kind: "heatbrush-profile", name: "My oak", temp: 300, pitch: 0.4, trim: 0.05, bare: rampColour(0), points: [[1, 44], [2, 21], [5, 6], [40, 0]].map(([speed, d]) => ({ speed, deltaE: d, rgb: rampColour(d) })) };
 
 /** Opens every built page and uses the tool like a person would. Run `npm run build` first. Pictures go to out/app. */
 const { url: root, server } = await serve();
@@ -53,6 +58,61 @@ await step("the test plate link opens at the top, from any depth", async () => {
 });
 await step("your own picture", async () => { await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(300); await ready(page); });
 await step("a broken picture is refused with a reason", async () => { await page.setInputFiles("#picture-file", { name: "x.png", mimeType: "image/png", buffer: Buffer.from("nope") }); await page.getByText("could not be opened").waitFor(); });
+}
+
+/** Saves and opens projects like a person who comes back the next day. */
+async function projects(): Promise<void> {
+const page = await visitor(), get = async (id: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(id)]); return { name: d.suggestedFilename(), bytes: readFileSync((await d.path())!) }; };
+const settle = async () => { await page.waitForTimeout(400); await ready(page); }, open = (name: string, buffer: Buffer) => page.setInputFiles("#project-file", { name, mimeType: "application/octet-stream", buffer });
+const move = async (id: string, v: string) => page.locator(id).evaluate((e, x) => { (e as HTMLInputElement).value = x; e.dispatchEvent(new Event("input", { bubbles: true })); }, v);
+await page.goto(url); await ready(page);
+let photo: Buffer, project: Buffer;
+await step("a saved project gives the same print file, byte for byte, in a fresh browser", async () => {
+  await page.setInputFiles("#plate-file", "tests/fixtures/coaster-90-ironed.gcode"); await page.locator("#plate-name", { hasText: "coaster-90" }).waitFor(); await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(500);
+  await page.evaluate((p) => localStorage.setItem("heatbrush-profile", p), JSON.stringify(SHADES)); await page.reload(); await ready(page); await page.locator("#source", { hasText: "My oak" }).waitFor();
+  await page.setInputFiles("#plate-file", "tests/fixtures/coaster-90-ironed.gcode"); await page.locator("#plate-name", { hasText: "coaster-90" }).waitFor(); await page.setInputFiles("#picture-file", "samples/hare.jpg"); await page.waitForTimeout(500);
+  for (const [id, v] of [["#size", "44"], ["#contrast", "25"], ["#slowest", "3"], ["#pitch", "0.5"], ["#left", "4"]]) await move(id, v); await settle();
+  await page.locator("#project summary").click(); photo = (await get("#download")).bytes; const saved = await get("#project-save"); project = saved.bytes; expect(saved.name === "hare.heatbrush", saved.name);
+  await page.evaluate(() => localStorage.clear()); await page.goto(`${root}how`); await page.goto(url); await ready(page); await page.locator("#project summary").click();
+  await open("hare.heatbrush", project); await page.getByText("Opened hare.heatbrush.", { exact: true }).waitFor(); await settle();
+  expect((await get("#download")).bytes.equals(photo), "the print file is another one"); expect((await get("#project-save")).bytes.equals(project), "the project is another one");
+  expect((await text(page, "#source")).includes("from the opened project, “My oak"), await text(page, "#source")); await page.locator("#project").scrollIntoViewIfNeeded(); await page.screenshot({ path: "out/app/project.png" });
+});
+await step("its shades leave again and never replace your own", async () => { expect((await page.evaluate(() => localStorage.getItem("heatbrush-profile"))) === null, "stored"); await page.click("#forget"); await settle(); expect((await text(page, "#source")).includes("published lab data"), "source"); });
+await step("a shiny plate with two pictures comes back too", async () => {
+  await page.goto(`${root}how`); await page.goto(`${url}#finish=shine&colour=red&picture=heart&second=star`); await settle(); const was = (await get("#download")).bytes; await page.locator("#project summary").click(); const saved = (await get("#project-save")).bytes;
+  await page.goto(`${root}how`); await page.goto(url); await ready(page); await page.locator("#project summary").click(); await open("heart.heatbrush", saved); await page.getByText("Opened heart.heatbrush.", { exact: true }).waitFor(); await settle();
+  expect((await get("#download")).bytes.equals(was), "the print file is another one"); expect(await page.locator("body.shiny").count(), "it is not shiny"); expect(await page.locator('#paints [title="Red"][aria-pressed="true"]').count(), "the colour is another one");
+});
+await step("a broken project is refused and changes nothing", async () => {
+  const before = (await get("#download")).bytes, hurt = Buffer.from(project); hurt[Math.floor(hurt.length / 2)] ^= 1;
+  await open("hurt.heatbrush", hurt); await page.locator("#project-say", { hasText: "damaged" }).waitFor(); await open("dog.jpg", readFileSync("samples/dog.jpg")); await page.locator("#project-say", { hasText: "not a HeatBrush project" }).waitFor();
+  await settle(); expect((await get("#download")).bytes.equals(before), "the bench changed");
+});
+await step("a 3MF that is not sliced says what to do in Orca", async () => { await page.setInputFiles("#plate-file", { name: "box.3mf", mimeType: "model/3mf", buffer: Buffer.from(zipSync({ "3D/3dmodel.model": strToU8("<model/>") })) }); await page.locator("#status", { hasText: "Slice plate" }).waitFor(); });
+}
+
+/** Keeps a copy of the site, then takes the server away. */
+async function offline(): Promise<void> {
+const own = await serve(), context = await browser.newContext({ viewport: { width: 1366, height: 860 }, acceptDownloads: true }), page = await context.newPage(); page.on("pageerror", (e) => errors.push(`offline: ${e.message}`));
+await step("without any network, every page opens and the tool makes a file the checker accepts", async () => {
+  await page.goto(`${own.url}guide#offline`); await page.locator("#offline-save", { hasText: "MB" }).click(); await page.getByText("opens in this browser without internet").waitFor({ timeout: 60000 }); await page.screenshot({ path: "out/app/offline.png" });
+  // An older copy is replaced on the next visit, while there still is a connection.
+  await page.evaluate(async () => { const [k] = (await caches.keys()).filter((n) => n.startsWith("heatbrush-copy-")), list = await (await caches.open(k)).match("/offline.json"); await (await caches.open("heatbrush-copy-old")).put("/offline.json", list!); await caches.delete(k); });
+  await page.goto(`${own.url}how`); // Asked again and again, because waitForFunction does not wait for a promise.
+  const renewed = () => page.evaluate(async () => { const k = (await caches.keys()).filter((n) => n.startsWith("heatbrush-copy-")); return k.length === 1 && k[0] !== "heatbrush-copy-old" && !!(await (await caches.open(k[0])).match("/offline.json")); });
+  let fresh = false; for (let i = 0; i < 120 && !(fresh = await renewed()); i++) await page.waitForTimeout(500); expect(fresh, "the older copy was not replaced");
+  own.server.closeAllConnections(); await new Promise((ok) => own.server.close(ok)); await context.setOffline(true);
+  expect(await fetch(own.url).then(() => false, () => true), "the server still answers");
+  for (const name of ["", "play", "how", "proof", "guide", "questions", "testers"]) { await page.goto(own.url + name); await page.locator("h1").first().waitFor(); expect(await page.evaluate(() => [...document.images].every((i) => !i.complete || i.naturalWidth > 0 || i.loading === "lazy")), `${name}: a picture is missing`); }
+  // The Van Gogh was never looked at while there was a connection.
+  await page.goto(`${own.url}burn`); await ready(page); await page.locator('#samples button[title="Van Gogh"]').click(); await page.waitForTimeout(500); await ready(page); await page.setInputFiles("#plate-file", "tests/fixtures/coaster-90-ironed.gcode"); await page.locator("#plate-name", { hasText: "coaster-90" }).waitFor(); await page.waitForTimeout(300); await ready(page);
+  const take = async (what: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(what)]); return readFileSync((await d.path())!, "utf8"); };
+  const r = checkFile(await take("#download"), readFileSync("tests/fixtures/coaster-90-ironed.gcode", "utf8")); expect(r.safe && r.contactMm > 1000, JSON.stringify(r.findings.filter((f) => !f.ok)));
+  await page.locator("input[value=shine]").first().evaluate((e) => (e as HTMLElement).click()); await page.waitForTimeout(500); await ready(page); expect(checkFile(await take("#download")).safe, "shine");
+  await page.goto(`${own.url}testers`); await page.locator(`#ready a[download][href^="${own.url}"], #ready a[download][href^="."], #ready a[download][href^="/"]`).first().waitFor(); expect(checkFile(await take("#ready a[download]")).safe, "ready file");
+});
+await context.close();
 }
 
 async function plates(): Promise<void> {
@@ -224,8 +284,8 @@ await step(`${links.size} links between pages`, async () => {
 });
 }
 
-// Seven visitors at once at home, two on a small build machine, so none of them waits for the processor.
-const visits = [toys, phone, pictures, pages, shiny, plates, testPlate];
+// All visitors at once at home, two on a small build machine, so none of them waits for the processor.
+const visits = [toys, phone, pictures, pages, shiny, plates, testPlate, projects, offline].filter((v) => !process.env.ONLY || process.env.ONLY.split(",").includes(v.name));
 await Promise.all(Array.from({ length: process.env.CI ? 2 : visits.length }, async () => { for (let v = visits.shift(); v; v = visits.shift()) await v(); }));
 if (errors.length) { failed++; console.log("FAIL  page errors:", [...new Set(errors)].join("\n")); }
 await browser.close(); server.close();
