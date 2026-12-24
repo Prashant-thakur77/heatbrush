@@ -55,7 +55,7 @@ export const lampTest = () => project("HeatBrush lamp test", lampParts());
 export const brownTest = () => project("HeatBrush brown test", brownParts());
 
 /** A plate as a slicer project. It holds shapes and ironing settings only: no printer, no filament and no G-code. */
-function project(title: string, parts: Part[]): Uint8Array<ArrayBuffer> {
+export function project(title: string, parts: Part[], [x, y]: Point = [100, 100]): Uint8Array<ArrayBuffer> {
   const whole = parts.length + 1, day = { mtime: new Date(2026, 0, 1) };
   const model = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
@@ -66,7 +66,7 @@ function project(title: string, parts: Part[]): Uint8Array<ArrayBuffer> {
 ${parts.map((p, i) => `  <object id="${i + 1}" type="model">${mesh(p)}</object>`).join("\n")}
   <object id="${whole}" type="model"><components>${parts.map((_, i) => `<component objectid="${i + 1}"/>`).join("")}</components></object>
  </resources>
- <build><item objectid="${whole}" transform="1 0 0 0 1 0 0 0 1 100 100 0" printable="1"/></build>
+ <build><item objectid="${whole}" transform="1 0 0 0 1 0 0 0 1 ${x} ${y} 0" printable="1"/></build>
 </model>
 `;
   const entry = (k: string, v: string) => `<metadata key="${k}" value="${xml(v)}"/>`;

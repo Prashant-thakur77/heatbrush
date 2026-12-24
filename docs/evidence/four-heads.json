@@ -1,0 +1,73 @@
+{
+ "command": "npm run four-heads",
+ "slicer": "Snapmaker Orca 2.4.3",
+ "file": "samples/four-heads/night.gcode",
+ "printTime": "13m 47s",
+ "grams": "7.75, 0.56, 0.56",
+ "headChangesWhilePrinting": 6,
+ "polishMinutes": 1,
+ "rulesPassed": "15 of 15",
+ "topPrintedBy": [
+  "head 1",
+  "head 2",
+  "head 3"
+ ],
+ "firmware": {
+  "file": "night.gcode",
+  "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+  "accepted": true,
+  "reason": "",
+  "notChecked": [
+   "real temperatures",
+   "sensors",
+   "the dock catching a head",
+   "plastic, colour or damage"
+  ],
+  "simulatedSeconds": 878.085,
+  "filamentMotorSteps": {
+   "head 1": 1842261,
+   "head 2": 199167,
+   "head 3": 185213,
+   "head 4": 0
+  },
+  "dockVisits": [
+   "553.1 s: head 1",
+   "554.1 s: head 3",
+   "573.5 s: head 3",
+   "574.4 s: head 2",
+   "612.7 s: head 2",
+   "613.6 s: head 3",
+   "633.1 s: head 3",
+   "634.1 s: head 1",
+   "741.2 s: head 1",
+   "742.2 s: head 3",
+   "770.5 s: head 3",
+   "771.4 s: head 2",
+   "805.7 s: head 2",
+   "806.8 s: head 4",
+   "861.0 s: head 4",
+   "862.1 s: head 2",
+   "872.6 s: head 1"
+  ],
+  "brush": {
+   "heightsMm": [
+    2.45
+   ],
+   "contactMoves": 438,
+   "lengthMm": 797,
+   "largestPathErrorMm": 0.033,
+   "meanPathErrorMm": 0.006,
+   "largestUnvisitedGapMm": 0.272,
+   "secondsInContact": 42.3,
+   "secondsWritten": 39.8,
+   "longestStaySeconds": 0.4,
+   "slowestSpeedMmPerS": 13.64,
+   "lowestHeightMm": 2.45,
+   "filamentPushedAfterPickup": false,
+   "brushHeadFilamentSteps": 0,
+   "strokes": 22,
+   "strokesMade": 22,
+   "inOrder": true
+  }
+ }
+}

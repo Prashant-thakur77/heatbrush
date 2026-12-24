@@ -22,6 +22,7 @@
     "woods": "tsx scripts/woods.ts",
     "rehearsal": "tsx scripts/rehearsal.ts",
     "any-printer": "tsx scripts/any-printer.ts",
+    "four-heads": "tsx scripts/four-heads.ts",
     "check:app": "tsx scripts/check-app.ts",
     "release": "tsx scripts/release.ts",
     "test-card": "tsx scripts/test-card.ts"

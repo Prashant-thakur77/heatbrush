@@ -10,6 +10,7 @@ No version has been printed on a real U1 yet.
 
 - Two small plates for almost any 3D printer, so the main idea can be tried without a U1. The lamp test asks if a pass with no plastic polishes PLA. The brown test asks if a slow pass with no plastic darkens wood PLA.
 - A rehearsal for the U1: the whole brush step with head 4 cold and 5 mm above the print. Nothing to empty, clean or calibrate.
+- A plate that uses all four heads: three print a night scene, the empty fourth polishes a moon and stars into it.
 
 **Better**
 

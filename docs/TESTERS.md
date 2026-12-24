@@ -41,6 +41,12 @@ No square shines? That is a result too, and just as useful.
 
 If one does, try [shine-two.gcode](../samples/ready/shine-two.gcode) next. Put it flat under one lamp, take a photo, turn it a quarter and take another. The first should show a heart, the second a star.
 
+## All four heads: the night plate
+
+Try this one after a shine test that worked. [night.gcode](../samples/four-heads/night.gcode) uses three colours of PLA: a dark one in head 1 for the sky, one in head 2 for the hills and a pale one in head 3 for the snow. Head 4 is empty, clean and calibrated, as before.
+
+Printing takes about 14 minutes with 6 head changes, then head 4 polishes a moon and five stars into the sky in 1 minute. Hold the plate under a lamp and tilt it. The moon should light up while the sky stays dark.
+
 ## Wood PLA: the burn test
 
 | On the plate | What it tells us |

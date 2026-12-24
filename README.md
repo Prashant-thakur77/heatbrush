@@ -39,6 +39,10 @@ If you have no wood filament, the same empty head can polish shapes into any PLA
 
 The red plate holds two pictures. The rows of the heart run left to right and the rows of the star front to back. Brushed metal lights up when the light comes from across its rows, and this plate should do the same: a heart with the lamp in front, a star with the lamp at the side.
 
+<img src="docs/images/night.gif" width="260" align="right" alt="Preview: a round plate with a blue sky, green hills and white snow. A lamp passes and a moon and five stars light up in the sky">
+
+All four heads can work on one plate. In [this file](samples/four-heads/night.gcode), heads 1 to 3 print a night in three colours, in about 14 minutes. Then the empty head 4 polishes a moon and five stars into the sky, in 1 minute. They are not a fourth colour. They are the same blue plastic made shiny, and should light up when a lamp passes.
+
 QR codes work for a link, a menu or your Wi-Fi. A scanner program read 20 of 20 codes back from the planned shades. Real wood still has to prove it.
 
 ## How far each part is
@@ -52,6 +56,7 @@ Every feature has to pass three stages. **Computed** means it makes a file, and 
 | Two pictures in one plate | yes | yes | |
 | QR codes | yes, read back by a scanner program | yes | |
 | Sets of plates with one head swap | yes | yes | |
+| Shine on a plate printed in three colours | yes | yes | |
 | Test plates for wood and for shine | yes | yes | |
 | Rehearsal: head 4 cold, 5 mm above the print | yes | yes | |
 | Lamp test and brown test for any printer | yes, sliced for five printers | does not apply | |

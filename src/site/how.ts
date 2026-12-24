@@ -2,6 +2,7 @@ import { calm, readPictureFile } from "../app/dom";
 import { CONTACT, overlapGain, publishedProfile as P, rate } from "../core/heat";
 import { toneMap, defaultPicture } from "../core/image";
 import { darkestShade, defaultBrush } from "../core/plan";
+import { startNight } from "./night";
 import { fit, run } from "./rows";
 import dog from "../../samples/dog.jpg?url";
 import pearl from "../../samples/pearl.jpg?url";
@@ -9,7 +10,10 @@ import wave from "../../samples/wave.jpg?url";
 
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export function start(): void { layers(); shades(); overlap(); }
+export function start(): void {
+  layers(); shades(); overlap(); startNight();
+  void import("../../samples/four-heads/night.gcode?url").then((m) => { at<HTMLAnchorElement>("night-file").href = m.default; });
+}
 
 function layers(): void {
   const box = at("layers"), input = at<HTMLInputElement>("layer"), N = Number(input.max);

@@ -264,6 +264,12 @@ await step("the rehearsal and the two tests for any printer download, and the pl
   for (const id of ["lamp-file", "brown-file"]) expect(Object.keys(unzipSync(await get(id))).includes("3D/3dmodel.model"), id);
   await page.click("#turn"); expect(await page.locator("#turn").evaluate((e) => e.classList.contains("turned")), "turn");
 });
+await step("the plate for all four heads moves its lamp, downloads and passes", async () => {
+  await page.goto(`${root}how`); await page.waitForFunction(() => (document.getElementById("night-file") as HTMLAnchorElement).href.startsWith(location.origin));
+  await page.locator("#night").scrollIntoViewIfNeeded(); const moon = async (lamp: string) => { await page.fill("#lamp", lamp); await page.waitForTimeout(1200); return page.locator("#night canvas").evaluate((c) => (c as HTMLCanvasElement).getContext("2d")!.getImageData(400, 190, 1, 1).data[2]); };
+  const lit = await moon("72"), dark = await moon("5"); expect(lit > dark + 40, `moon ${lit} under the lamp, ${dark} away from it`);
+  const [d] = await Promise.all([page.waitForEvent("download"), page.click("#night-file")]), c = checkFile(readFileSync((await d.path())!, "utf8")); expect(c.safe && c.contactMm > 500, "night file");
+});
 }
 
 /** Every page opens, fits a phone, and links only to pages and headings that exist. */
