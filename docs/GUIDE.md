@@ -46,6 +46,16 @@ A nozzle grows by a few hundredths of a millimetre when it gets hotter. If the f
 
 **Short on time?** Press **Make it quicker**. The picture gets smaller and lighter and takes less than half an hour. Dark areas take the most time, so light pictures are quicker too.
 
+### Come back later
+
+Open **Save this for later** under step 3 and press **Save the project**. You get one file with the picture, the plate, every setting and your own shades. **Open a project** in the same place brings it all back, on this computer or another one, and gives the same print file again. Nothing is uploaded. Anyone who gets the file can see the picture in it.
+
+If the project has its own shades, they are used until you go back to yours. They never replace what you saved.
+
+### Without internet
+
+On the site, open [Guide, Without internet](https://heatbrush.prashantthakur.dev/guide#offline) and press **Keep a copy on this device**. After that every page, the tool and the ready files open in that browser with no connection. The copy renews itself when you visit with internet. A browser may clear it when the device runs out of space.
+
 ### A QR code
 
 Choose wood PLA, type a link or a short text under **Or a QR code** and press **Use it**. For Wi-Fi, type `WIFI:T:WPA;S:network name;P:password;;`.

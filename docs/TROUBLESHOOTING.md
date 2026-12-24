@@ -15,7 +15,7 @@ Everything about real plastic on this page is expected and not seen, because nob
 | This print already uses head 4 | A filament is set to head 4 | Move it to head 1, 2 or 3 and slice again |
 | The highest face is too small or too narrow | A rim, a knob or a slope is the highest point, or the face is under 10 x 10 mm | Lay another side up, or cut the raised part off |
 | This print is taller than 262 mm | No room to lift the head | Print it lower or lying down |
-| This 3MF holds no sliced plate | The project was saved, not the sliced file | Slice, then export the sliced file |
+| This 3MF is not sliced yet | It is a model or a saved Orca project | Open it in Snapmaker Orca, choose the U1, press **Slice plate**, then **Export plate sliced file**. HeatBrush does not slice |
 | This 3MF holds more than one plate | Only one can be brushed at a time | Export one plate |
 | The test needs the 80 x 32 mm test plate | Another plate was used, or it was turned | Use the test plate, the long side left to right |
 | Nothing to burn, or nothing to polish | The picture is blank or lies beside the plate | Move it onto the plate, or raise the contrast |
@@ -72,10 +72,22 @@ The pause and power-cut rows were read from the firmware's source. Speed changes
 
 You can always copy the file with a USB stick instead.
 
+## A saved project
+
+| Message | Cause | Fix |
+|---|---|---|
+| This is not a HeatBrush project | Another kind of file was chosen | Choose the one that ends in `.heatbrush` |
+| This project file is damaged or was changed | A copy or a download stopped halfway, or someone edited it | Use another copy |
+| It was saved by a newer HeatBrush | The page is an old one | Reload the page with internet |
+| This project cannot be opened, with a reason | Something in it does not make sense | Set the plate up again, and [tell us](https://github.com/Prashant-thakur77/heatbrush/issues/new?template=problem.yml) if you did not change the file |
+
+Your picture and plate stay as they are when a project is refused.
+
 ## The app
 
 | What you see | Fix |
 |---|---|
 | The picture could not be opened | Save it as PNG, JPEG or WebP. Photos in HEIC have to be exported first |
 | A part of the page did not load | Reload. The tool needs a current browser |
+| The page does not open without internet | Keep a copy first, under [Without internet](https://heatbrush.prashantthakur.dev/guide#offline). If you did, the browser may have cleared it |
 | The preview takes long | Large plates at full darkness take the most time. Make the picture smaller |

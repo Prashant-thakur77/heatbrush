@@ -28,7 +28,9 @@ Two more parts sit beside that line. `heat.ts` holds the heat model and its lab 
 
 **The preview comes from the file.** If the writer had a mistake, the preview would show it.
 
-**No server.** The planner runs in a worker inside the browser tab. Photos stay on the device.
+**No server.** The planner runs in a worker inside the browser tab. Photos stay on the device. The site can keep a copy of itself in the browser (`src/site/offline.ts` and `public/sw.js`) and then needs no connection.
+
+**A project is the input, not the result.** `project.ts` saves the picture, the sliced file and the settings. The print file is planned and checked again each time.
 
 ## The four checks around it
 

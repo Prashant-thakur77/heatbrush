@@ -59,6 +59,7 @@ There is no fourth word yet: nothing here has been **printed**.
 | What | State | Notes |
 |---|---|---|
 | The web app in Chrome, on a computer and at phone size | Tested on every push | |
+| The web app with the network switched off, in Chrome | Tested on every push | After a copy was kept |
 | Firefox and Safari | Untested | |
 | Command line with Node 22 on Linux | Tested on every push | |
 | Command line on Windows and macOS | Untested | |

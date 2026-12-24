@@ -21,7 +21,7 @@ There is exactly one block. To get your own file back, delete everything from th
 Comment lines for people. No program should need them.
 
 ```
-; HeatBrush 0.10.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
+; HeatBrush 0.11.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
 ; shine 220 C, rows 0.2 mm, 20 mm/s, about 4 min of brushing
 ; brush height 0 mm from the top face
 ; polishes ordinary PLA: shiny shapes on a matt top
@@ -69,6 +69,22 @@ EXCLUDE_OBJECT_END NAME=part.stl_id_0_copy_0
 ## What a checker should accept
 
 HeatBrush's own check allows these lines in the block and no others: comments, `G90`, `G1` with `X`, `Y`, `Z` and `F`, `M82`, `M83`, `M106 S0`, `M104` and `M109` for the four heads, `T0` to `T2`, `T3 A0`, `M73`, `M220 S100`, `SET_VELOCITY_LIMIT ACCEL=`, `EXCLUDE_OBJECT_START`, `EXCLUDE_OBJECT_END` and the three macros named above. Odd spellings of the same commands fail as well. The [limits](PARAMETERS.md#what-the-safety-check-allows) for heights, speeds and heats are on the settings page.
+
+## A saved project
+
+**Save the project** in the tool writes one file that ends in `.heatbrush`. It is a normal zip, so you can look inside with any zip program.
+
+| Inside | What it is |
+|---|---|
+| `project.json` | Burn or shine, every slider and switch, the names, and your own shades if you used them. `kind` is `heatbrush-project`, `format` is `1` |
+| `picture-1.png` and so on | The pictures, one for each plate that has its own, without any loss |
+| `second.png` | The second picture of a two-in-one plate |
+| `plate.gcode` | The sliced file |
+| `sums.json` | A checksum of each file above |
+
+The same version of HeatBrush makes the same print file from it, byte for byte. A test compares the two. Another version may plan a little differently, and the tool says so when it opens the project.
+
+A project is refused when a checksum does not fit, a setting is missing or out of range, or a picture is not one that HeatBrush wrote. If you change a file by hand, the checksum has to be changed with it. Nothing on the page changes until the whole project has been read.
 
 ## Other files
 

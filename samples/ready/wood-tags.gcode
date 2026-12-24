@@ -37622,7 +37622,7 @@ EXCLUDE_OBJECT_END NAME=part.stl_id_0_copy_0
 M106 S0
 M106 P2 S0
 ; HEATBRUSH BLOCK START
-; HeatBrush 0.10.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
+; HeatBrush 0.11.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
 ; brush 300 C, rows 0.4 mm, 2-40 mm/s, about 24 min of brushing
 ; brush height 0 mm from the top face
 ; shades are predicted from published data

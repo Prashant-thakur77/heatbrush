@@ -9150,7 +9150,7 @@ EXCLUDE_OBJECT_END NAME=part.stl_id_0_copy_0
 M106 S0
 M106 P2 S0
 ; HEATBRUSH BLOCK START
-; HeatBrush 0.10.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
+; HeatBrush 0.11.0. Head 4 must be EMPTY and CLEAN. Stay with the printer and ventilate the room.
 ; shine 220 C, rows 0.2 mm, 20 mm/s, about 3 min of brushing
 ; brush height 0 mm from the top face
 ; polishes ordinary PLA: shiny shapes on a matt top

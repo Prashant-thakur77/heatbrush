@@ -2,6 +2,24 @@
 
 No version has been printed on a real U1 yet.
 
+## 0.11.0
+
+24 December 2026
+
+**New**
+
+- Save your work as one file and open it again later: picture, plate, settings and your own shades. The reopened project gives the same print file, byte for byte. Broken or strange files are refused, and nothing is uploaded.
+- Keep the whole site in your browser, so every page, the tool and the ready files work without internet.
+
+**Better**
+
+- A 3MF that was not sliced is refused with the steps to slice it in Snapmaker Orca.
+- A sample that loads slowly no longer replaces a picture or a plate you chose after it.
+
+**Checked**
+
+- A test takes the server and the network away, opens every page and makes a print file that passes the safety check.
+
 ## 0.10.0
 
 23 December 2026

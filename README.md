@@ -51,6 +51,8 @@ Every feature has to pass three stages. **Computed** means it makes a file, and 
 | Copy a file to the printer with `send` | yes | yes | |
 | As a script inside Snapmaker Orca | yes, called the way Orca calls it | not in Orca's window | |
 | Shades shared by other owners | yes, the list is empty | does not apply | |
+| Save a project and open it again | yes, the print file is the same to the byte | does not apply | |
+| Use the site without internet | yes, tested with the network off | does not apply | |
 
 The last column is empty because nobody has printed a plate yet. The [roadmap](docs/ROADMAP.md) has the plan for the first week with a real U1, with a limit for each day that decides if it passed.
 
@@ -64,7 +66,7 @@ You need no printer, account or install.
 
 <img src="docs/images/tool.webp" width="100%" alt="The HeatBrush tool on a computer, halfway through a portrait, and on a phone with a shiny snowflake">
 
-Everything runs in the browser, so your photos never leave your device. To put a picture on your own plate, slice it in Snapmaker Orca and add the file in step 2 of the tool. The [guide](docs/GUIDE.md) covers the rest, including what to check on the printer.
+Everything runs in the browser, so your photos never leave your device. You can [save your work](docs/GUIDE.md#come-back-later) as one file, and [keep the site](docs/GUIDE.md#without-internet) for a workshop without internet. To put a picture on your own plate, slice it in Snapmaker Orca and add the file in step 2 of the tool. The [guide](docs/GUIDE.md) covers the rest, including what to check on the printer.
 
 ## How it works
 

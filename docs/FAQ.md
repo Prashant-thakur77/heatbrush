@@ -38,6 +38,12 @@ Short answers, with a link to the long ones. The [questions page](https://heatbr
 
 **Does my photo go anywhere?** No. The page works inside your browser.
 
+**Can I save my work?** Yes. The tool puts the picture, plate, settings and shades into [one file](GUIDE.md#come-back-later) on your device.
+
+**Does it work without internet?** Yes, after you keep a copy. [How](GUIDE.md#without-internet).
+
+**Can I add a 3MF I have not sliced?** No. HeatBrush needs the sliced file, because it reads the printed lines. Slice it in Snapmaker Orca first.
+
 ## Taking part
 
 **I own a U1. What helps most?** One [test plate](TESTERS.md) and a photo, good or bad.
