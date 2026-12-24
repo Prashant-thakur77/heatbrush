@@ -9,7 +9,7 @@ There is no fourth word yet: nothing here has been **printed**.
 | What | State | Notes |
 |---|---|---|
 | Snapmaker U1, firmware 2.2.0 | Simulated | The brush step, the ready files and 84 files from other parts were accepted by the published source |
-| Snapmaker U1, firmware 2.1.0 | Simulated | One portrait |
+| Snapmaker U1, firmware 2.1.0 | Simulated | One portrait and the rehearsal |
 | Any other firmware version | Untested | Print a test plate first |
 | Modified firmware | Untested | The brush step uses the U1's own macros for changing heads and wiping. If those were changed, the result is unknown |
 | Filament changers and other add-ons | Untested | Head 4 has to stay empty. A device that feeds head 4 by itself would undo that |

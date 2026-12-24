@@ -11,14 +11,14 @@ HeatBrush has not been tested on a real U1 yet. Read "Before the first burn", th
 
 ## Before the first burn
 
-**Air.** For burning, the brush works at 300 °C, hotter than normal PLA printing, for up to an hour and a half. Shine stays at print heat. Hotter plastic gives off more fine particles and fumes. Print in a room nobody sits in, with a window open or an extractor running. Keep children and pets out.
+**Air.** For burning, the brush works at 300 °C, hotter than normal PLA printing, for up to an hour and a half. Shine stays at print heat. Hotter plastic gives off more fine particles and fumes. Open a window or run an extractor. Stay within sight of the printer, but do not sit beside it. Keep children and pets out.
 
-**Heat.** Never touch head 4 while it is hot. Stay near the printer. Turn it off if you see smoke or smell burning.
+**Heat.** Never touch head 4 while it is hot. Stay near the printer. If you see smoke or smell burning, cancel the print: the U1 lifts the head away and turns the heaters off. Cutting the power instead can leave the hot nozzle on the plate. Switch it off when the head is clear, or at once if the head does not move or you see a flame.
 
 **Head 4 height.** This decides whether it works. The nozzle must just touch the wood. Too high leaves no mark, too low cuts a groove.
 
 1. Unload the filament from head 4.
-2. Heat head 4 to 300 °C, the same as the brush, and brush the nozzle with a brass brush until nothing comes off. Plastic left inside will smear on the wood.
+2. Heat head 4 to 300 °C, the same as the brush, and brush the nozzle with a brass brush until nothing comes off. Leave it hot for two more minutes. If a drop comes out, wipe it and wait again: plastic left inside will smear on the wood. The file also waits 20 seconds and wipes before it draws, but that only catches the last bit.
 3. Let it cool. Then run **Multi-toolhead Offset Calibration** on the U1's screen, under Settings and Device Calibration. The exact menu depends on your firmware.
 4. Make sure the print itself uses head 1, 2 or 3. If the U1's screen asks which head holds the filament, never pick head 4.
 
@@ -111,7 +111,8 @@ If the patches look the same, that spool hardly changes colour. Use line art, or
 
 ```bash
 npm run heatbrush -- plate plaque 70 -o plate.stl
-npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode --preview ready.png
+npm run heatbrush -- burn samples/dog.jpg tests/fixtures/plaque-70.gcode -o ready.gcode --preview ready.png   # works as it is
+npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode                                             # with your own files
 npm run heatbrush -- burn photo.jpg sliced.gcode -o quick.gcode --quick
 npm run heatbrush -- check ready.gcode sliced.gcode
 npm run heatbrush -- record ready.gcode sliced.gcode
@@ -131,7 +132,7 @@ Give `check` the sliced file too, and it also confirms that no line from the sli
 
 ### Send a file to the printer
 
-`send` checks the file again, then copies it into the printer's file list over your own network. A file that fails the check is not sent. It never starts a print, because someone has to look at head 4 first.
+`send` checks the file again, then copies it into the printer's file list over your own network. A file that fails the check is not sent. It also asks the printer whether head 4 still holds filament, and stops if it does. It never starts a print, because someone has to look at head 4 first: the sensor sees filament, not plastic left in the nozzle.
 
 1. Find the printer's address on its screen, in the network settings.
 2. Run `npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20`, with your own address.

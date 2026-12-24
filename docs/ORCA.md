@@ -2,7 +2,7 @@
 
 Snapmaker Orca can call another program each time it saves G-code. With one line in the print settings, every export comes out with the picture already in it.
 
-**Tried:** the lines below, called the way Orca's published source calls them, on Linux. **Not tried:** inside Orca's own window, and on Windows or macOS. If you do, please [say how it went](https://github.com/Prashant-thakur77/heatbrush/issues/new?template=problem.yml).
+**Tried:** the lines below, called the way Orca's published source calls them, on Linux, Windows and macOS. **Not tried:** inside Orca's own window. If you do, please [say how it went](https://github.com/Prashant-thakur77/heatbrush/issues/new?template=problem.yml).
 
 ## Set it up
 

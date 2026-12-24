@@ -1,6 +1,6 @@
 # When something goes wrong
 
-If the printer is moving and something looks wrong, **cancel the print first** and read later. The plate itself is already finished when brushing starts, so you only lose the picture. If you see smoke or smell burning, turn the printer off.
+If the printer is moving and something looks wrong, **cancel the print first** and read later. The plate itself is already finished when brushing starts, so you only lose the picture. If you see smoke or smell burning, cancel the print: the U1 lifts the head away and turns the heaters off. Cutting the power instead can leave the hot nozzle on the plate. Switch it off when the head is clear, or at once if the head does not move or you see a flame.
 
 Everything about real plastic on this page is expected and not seen, because nobody has printed a plate yet.
 
@@ -38,13 +38,14 @@ A safety check that fails after planning is a fault in HeatBrush, not in your fi
 |---|---|---|
 | **Pause** while the brush works | It stops, and will not continue with a head that has no filament | Cancel. The nozzle may leave a dark spot where it stood |
 | **Cancel** the whole print | It lifts and parks | Let head 4 cool down before you touch anything |
+| It stops at the swap and says that head 4 could not be picked up | It pauses | Cancel. The plate is finished, and nobody has tried whether it can go on from there without filament |
 | Cancel one part before brushing | That part is left alone | Nothing |
 | Cancel one part during brushing | The brush still does that part | Cancel the whole print if it matters |
 | Print speed changed | The file puts it back to 100% within a minute | Nothing. A stripe may be a little darker |
 | Power cut before brushing | It offers to continue | The brush step should still come at the end, but nobody has tried it. Check that head 4 is empty, and stay with it |
 | Power cut while brushing | It offers to continue, and would pick up printing with the empty head close to the plate | Say no. Cancel, and start again with a new plate |
 
-The pause and power-cut rows were read from the firmware's source. Speed changes and cancelled parts were [run through it](EVAL.md#what-if-someone-touches-the-screen).
+The pause, pick-up and power-cut rows were read from the firmware's source. Speed changes and cancelled parts were [run through it](EVAL.md#what-if-someone-touches-the-screen).
 
 ## The result looks wrong
 
