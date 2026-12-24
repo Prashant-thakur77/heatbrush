@@ -80,5 +80,7 @@
 /* The last chapter has a full bench behind it, so its words get a ground of their own. */
 @media (min-width: 901px) { .worlds #you .say { justify-self: start; align-self: start; width: min(100%, 610px); margin: -26px 0 0 -30px; padding: 26px 30px 30px; border-radius: 22px; background: #2c0c36d9; } }
 .heat-scale b::after { content: "nozzle"; display: block; font: 500 13px/1 var(--text); font-stretch: 100%; text-align: right; margin-top: 4px; }
+/* A thumb scrolls further than a wheel, so on phones the chapters are shorter and follow each other sooner. */
+@media (max-width: 900px) { .ch { min-height: 160svh; padding-bottom: 20svh; } .ch.tall { min-height: 260svh; } .ch.walk { min-height: 400svh; } .ch.hero, .ch#heat, .worlds .ch#you { min-height: 190svh; } .ch.free { min-height: 0; padding-bottom: calc(var(--gap) + 6svh); } .ch + .ch::before, .home .foot::before { height: 20svh; } .ch.free + .ch::before { height: 12svh; } }
 /* A link to a chapter lands where its text is already open: a little further in when the one before it scrolls past in front. */
 .ch { scroll-margin-top: -90px; } .ch.free + .ch:not(.free) { scroll-margin-top: calc(-90px - 22svh); }

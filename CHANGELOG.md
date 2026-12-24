@@ -2,6 +2,29 @@
 
 No version has been printed on a real U1 yet.
 
+## 0.15.0
+
+24 December 2026
+
+**New**
+
+- Head 4 waits 20 seconds at the wipe station once it is hot, and is wiped after that. What is left in an empty nozzle drips there and not on the picture.
+- `heatbrush send` asks the U1 whether head 4 still holds filament, and sends nothing if it does.
+- **Worst case** under the preview shows how pale a picture gets if the heat of overlapping rows does not add up.
+- Test results can go into the forum thread: one photo and the name of the filament. The GitHub form is still there for more.
+- The plan for the first week with a U1 goes from cold to hot, and says what gets posted by which day.
+- What the firmware's source says about head 4 at the start of a print: it is not loaded, it raises no filament alarm, and it is not tried before the plate is done.
+
+**Fixed**
+
+- What to do about smoke. The guide said to switch the printer off, which can leave a hot nozzle on the plate. Cancelling lifts the head and turns the heaters off, so that comes first.
+- The shine test looks the same when it is turned around. The steps, the card and the form now ask for a mark on one corner.
+- The commands in the README use files that are in the folder, so they work as they are.
+- The page for U1 owners showed the wood plate next to the shine test. It shows the right one now.
+- The guide asked for an empty room and for someone to stay near the printer. Now it says: within sight, not right beside it.
+- On phones the home page is shorter.
+- The home and proof pages said strokes where the number counts moves.
+
 ## 0.14.0
 
 24 December 2026

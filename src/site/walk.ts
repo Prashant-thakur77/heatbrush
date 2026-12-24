@@ -9,7 +9,7 @@ export function startWalk(plates: Record<string, string>): void {
   const ch = $("pictures"), track = $("track"), strip = $("strip"), num = $("walk-min"), say = $("walk-say"), go = $<HTMLAnchorElement>("walk-go");
   const cards = NAMES.map(([k, name]) => { const d = document.createElement("div"); d.className = "card"; d.innerHTML = `<img src="${plates[`./data/${k}.webp`]}" width="440" height="440" alt="Preview: ${name} burned into wood" loading="lazy" decoding="sync">`; track.append(d); return d; });
   const stops = NAMES.map(([, name, min], i) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.innerHTML = `<b>${min}</b><span>${name}</span>`; b.addEventListener("click", () => to(i)); li.append(b); strip.append(li); return b; });
-  const spot = placeOf(ch), room = () => spot.tall - innerHeight * 1.46, to = (i: number) => glide(spot.top + (i / (NAMES.length - 1)) * room());
+  const spot = placeOf(ch), room = () => spot.tall - innerHeight * (innerWidth <= 900 ? 1.32 : 1.46), to = (i: number) => glide(spot.top + (i / (NAMES.length - 1)) * room());
   let at = -1, clock = NAMES[0][2], x = 0, raf = 0, last = 0, set = 0;
   const pick = (i: number) => { if (i === at) return; at = i; stops.forEach((s, n) => { if (n === i) s.setAttribute("aria-current", "true"); else s.removeAttribute("aria-current"); }); cards.forEach((c, n) => c.classList.toggle("now", n === i)); say.textContent = `minutes of brushing for ${NAMES[i][1]}. ${NAMES[i][2] > 55 ? "Dark pictures take longer, because dark is slow." : NAMES[i][2] < 30 ? "Pale and quick." : "At full size and darkness. Quick mode takes less than half."}`; go.href = `./burn?picture=${NAMES[i][0]}&size=full`; };
   const place = () => {
