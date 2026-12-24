@@ -202,7 +202,25 @@ One test plate helped on 99 of 100. On the other one the published shades happen
 
 **Limit.** Someone had to make these woods up. A real one can do something none of them does, such as smoke, bubble or stick. [All 100](evidence/woods.json) are saved, and `npm run woods` makes them again.
 
+## 9. What does a picture cost, next to printing it in colours?
+
+The U1 has four heads, so the same picture could be printed in colours. Both ways were sliced in Snapmaker Orca with its stock settings, prime tower included. The colours fill the top three layers, which is about what a pale colour needs to cover a dark one. The numbers are what the picture adds to a plain plate.
+
+| Picture | In colours | With HeatBrush |
+|---|---|---|
+| A star on a round plate | 2 spools, 4 minutes, 0.93 g | Shine: 1 spool, 2 minutes, 0 g |
+| Six tags, a different shape on each | 2 spools, 9 minutes, 0.92 g | Shine: 1 spool, 3 minutes, 0 g |
+| A photo, 60 mm tall | 4 spools, 14 minutes, 1.97 g | Burn: 1 spool, 48 minutes, 0 g |
+| The same photo in quick mode | 4 spools, 10 minutes, 1.95 g | Burn: 1 spool, 12 minutes, 0 g |
+
+**What it means.** For shapes, polishing is the shorter job and leaves nothing in the tower. For photos, colours are faster, and by a lot at full size. The reason to burn a photo is the look, and that one spool is enough.
+
+**Limit.** This compares minutes and plastic, not looks. A second colour is a sure thing. How strong shine looks is unknown until someone prints it. Minutes are the slicer's estimate and the time of the brush strokes, and heating up is in neither. The slicer's estimate moves a little from run to run, so these are whole minutes. A single coloured layer is quicker, 5 minutes for the six tags, if it covers. [All the numbers](evidence/cost.json), one layer included.
+
 ## What went wrong on the way
+
+- The sample plate for all four heads was first sliced without a prime tower. Orca leaves it out when it is started from a command line in the usual way, so the file was not what an owner would get. It has its tower now, and a test keeps head 4 away from it.
+- The questions page of this repository said that colours need a head change on most layers. The slicer says 3 to 9 changes in all, so the answer was rewritten.
 
 - The first correction method improved pictures by only a few percent and left ripples. Solving for all speeds at once fixed both.
 - Photos of the test plate taken in dim light made every shade look weaker. Bare wood in the photo is now used as the reference.
@@ -221,6 +239,7 @@ npm run evidence                  # pictures, model and safety
 npm run evidence -- --firmware    # also the firmware runs, needs Docker
 npm run slices -- --firmware      # 50 parts through Snapmaker Orca, needs Docker
 npm run woods                     # 100 made-up woods, about 3 minutes
+npm run cost                      # the same picture in colours and brushed, needs Docker
 python3 science/outside.py        # heat flow and another lab's wood, needs numpy
 npm test                          # fails if a number on this page is out of date
 ```

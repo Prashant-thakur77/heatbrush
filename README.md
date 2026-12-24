@@ -41,7 +41,11 @@ The red plate holds two pictures. The rows of the heart run left to right and th
 
 <img src="docs/images/night.gif" width="260" align="right" alt="Preview: a round plate with a blue sky, green hills and white snow. A lamp passes and a moon and five stars light up in the sky">
 
-All four heads can work on one plate. In [this file](samples/four-heads/night.gcode), heads 1 to 3 print a night in three colours, in about 14 minutes. Then the empty head 4 polishes a moon and five stars into the sky, in 1 minute. They are not a fourth colour. They are the same blue plastic made shiny, and should light up when a lamp passes.
+All four heads can work on one plate. In [this file](samples/four-heads/night.gcode), heads 1 to 3 print a night in three colours, in about 17 minutes. Then the empty head 4 polishes a moon and five stars into the sky, in 1 minute. They are not a fourth colour. They are the same blue plastic made shiny, and should light up when a lamp passes.
+
+**Why not just print it in colours?** Marking six tags with a second colour adds 9 minutes and 0.92 g of plastic. The shine pass adds 3 minutes and none. A photo is the other way round: four colours are faster, but they take four spools, and burning takes one. [Both ways, sliced with the stock settings](docs/EVAL.md#9-what-does-a-picture-cost-next-to-printing-it-in-colours).
+
+Drawings can be SVG files, the kind that laser and pen programs save. Lines too thin for the nozzle are widened until it can follow them.
 
 QR codes work for a link, a menu or your Wi-Fi. A scanner program read 20 of 20 codes back from the planned shades. Real wood still has to prove it.
 
@@ -51,12 +55,12 @@ Every feature has to pass three stages. **Computed** means it makes a file, and 
 
 | Feature | Computed | Simulated | Printed |
 |---|---|---|---|
-| Burn a photo or a name into wood PLA | yes | yes | |
+| Burn a photo, a name or an SVG drawing into wood PLA | yes | yes | |
 | Shine: glossy shapes on any PLA | yes | yes | |
 | Two pictures in one plate | yes | yes | |
 | QR codes | yes, read back by a scanner program | yes | |
 | Sets of plates with one head swap | yes | yes | |
-| Shine on a plate printed in three colours | yes | yes | |
+| Shine on a plate printed in three colours, with its prime tower | yes | yes | |
 | Test plates for wood and for shine | yes | yes | |
 | Rehearsal: head 4 cold, 5 mm above the print | yes | yes | |
 | Lamp test and brown test for any printer | yes, sliced for five printers | does not apply | |

@@ -1,0 +1,160 @@
+{
+ "command": "npm run cost",
+ "slicer": "Snapmaker Orca 2.4.3",
+ "settings": "0.20mm Standard for the 0.4 nozzle, generic PLA, prime tower on: the stock settings",
+ "note": "Minutes are the slicer's estimate and the time of the brush strokes. Heating up is in neither. The slicer's estimate for the same plate moves by about 0.1 minutes from run to run, so what a picture adds is in whole minutes. The colours are flat areas in the top 1 or 3 layers.",
+ "rows": [
+  {
+   "picture": "A star on a round 70 mm plate",
+   "plain": {
+    "minutes": 12.5,
+    "grams": 8.87
+   },
+   "inColours": {
+    "spools": 2,
+    "layers": {
+     "1": {
+      "minutes": 15.3,
+      "grams": 9.7,
+      "towerGrams": 0.8,
+      "spools": 2,
+      "headChanges": 1,
+      "moreMinutes": 3,
+      "moreGrams": 0.83
+     },
+     "3": {
+      "minutes": 16.5,
+      "grams": 9.8,
+      "towerGrams": 0.9,
+      "spools": 2,
+      "headChanges": 3,
+      "moreMinutes": 4,
+      "moreGrams": 0.93
+     }
+    }
+   },
+   "withHeatBrush": {
+    "how": "shine",
+    "spools": 1,
+    "headChanges": 2,
+    "moreMinutes": 2,
+    "moreGrams": 0,
+    "rulesPassed": "15 of 15"
+   }
+  },
+  {
+   "picture": "Six tags, a different shape on each",
+   "plain": {
+    "minutes": 37.7,
+    "grams": 24.58
+   },
+   "inColours": {
+    "spools": 2,
+    "layers": {
+     "1": {
+      "minutes": 42.5,
+      "grams": 25.42,
+      "towerGrams": 0.8,
+      "spools": 2,
+      "headChanges": 1,
+      "moreMinutes": 5,
+      "moreGrams": 0.84
+     },
+     "3": {
+      "minutes": 46.4,
+      "grams": 25.5,
+      "towerGrams": 0.9,
+      "spools": 2,
+      "headChanges": 3,
+      "moreMinutes": 9,
+      "moreGrams": 0.92
+     }
+    }
+   },
+   "withHeatBrush": {
+    "how": "shine",
+    "spools": 1,
+    "headChanges": 2,
+    "moreMinutes": 3,
+    "moreGrams": 0,
+    "rulesPassed": "15 of 15"
+   }
+  },
+  {
+   "picture": "A photo, 60 mm tall, on a 90 mm coaster",
+   "plain": {
+    "minutes": 19.8,
+    "grams": 14.56
+   },
+   "inColours": {
+    "spools": 4,
+    "layers": {
+     "1": {
+      "minutes": 27.5,
+      "grams": 16.19,
+      "towerGrams": 1.53,
+      "spools": 4,
+      "headChanges": 3,
+      "moreMinutes": 8,
+      "moreGrams": 1.63
+     },
+     "3": {
+      "minutes": 33.8,
+      "grams": 16.53,
+      "towerGrams": 1.87,
+      "spools": 4,
+      "headChanges": 9,
+      "moreMinutes": 14,
+      "moreGrams": 1.97
+     }
+    }
+   },
+   "withHeatBrush": {
+    "how": "burn",
+    "spools": 1,
+    "headChanges": 2,
+    "moreMinutes": 48,
+    "moreGrams": 0,
+    "rulesPassed": "15 of 15"
+   }
+  },
+  {
+   "picture": "The same photo in quick mode",
+   "plain": {
+    "minutes": 19.8,
+    "grams": 14.56
+   },
+   "inColours": {
+    "spools": 4,
+    "layers": {
+     "1": {
+      "minutes": 25.7,
+      "grams": 16.17,
+      "towerGrams": 1.53,
+      "spools": 4,
+      "headChanges": 3,
+      "moreMinutes": 6,
+      "moreGrams": 1.61
+     },
+     "3": {
+      "minutes": 30.1,
+      "grams": 16.51,
+      "towerGrams": 1.87,
+      "spools": 4,
+      "headChanges": 9,
+      "moreMinutes": 10,
+      "moreGrams": 1.95
+     }
+    }
+   },
+   "withHeatBrush": {
+    "how": "burn",
+    "spools": 1,
+    "headChanges": 2,
+    "moreMinutes": 12,
+    "moreGrams": 0,
+    "rulesPassed": "15 of 15"
+   }
+  }
+ ]
+}

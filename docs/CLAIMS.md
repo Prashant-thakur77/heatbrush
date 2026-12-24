@@ -134,10 +134,27 @@
 | Rehearsal: seconds to draw the heart | `23` | `rehearsal.drawingSeconds` |
 | Rehearsal: whole file in the firmware simulator, minutes | `9` | `rehearsal.wholeFileMinutes` |
 | Rehearsal: filament steps of head 4 | `0` | `rehearsal.firmware.2~2~0.brush.brushHeadFilamentSteps` |
-| Night plate, all four heads: printing time by the slicer, about 14 minutes | `13m 47s` | `four-heads.printTime` |
+| Night plate, all four heads: printing time by the slicer, about 17 minutes | `17m 19s` | `four-heads.printTime` |
 | Night plate: brush time, minutes, rounded up | `1` | `four-heads.polishMinutes` |
 | Night plate: head changes while it prints | `6` | `four-heads.headChangesWhilePrinting` |
 | Night plate: filament steps of head 4 in the simulator | `0` | `four-heads.firmware.filamentMotorSteps.head 4` |
+| Night plate: prime tower, grams | `1.37` | `four-heads.primeTowerGrams` |
+| A star, second colour: extra minutes | `4` | `cost.rows.0.inColours.layers.3.moreMinutes` |
+| A star, second colour: extra grams | `0.93` | `cost.rows.0.inColours.layers.3.moreGrams` |
+| A star, shine: extra minutes | `2` | `cost.rows.0.withHeatBrush.moreMinutes` |
+| Six tags, second colour: extra minutes | `9` | `cost.rows.1.inColours.layers.3.moreMinutes` |
+| Six tags, second colour in one layer only: extra minutes | `5` | `cost.rows.1.inColours.layers.1.moreMinutes` |
+| Six tags, second colour: extra grams | `0.92` | `cost.rows.1.inColours.layers.3.moreGrams` |
+| Six tags, second colour: prime tower, grams | `0.9` | `cost.rows.1.inColours.layers.3.towerGrams` |
+| Six tags, shine: extra minutes | `3` | `cost.rows.1.withHeatBrush.moreMinutes` |
+| Photo in four colours: extra minutes | `14` | `cost.rows.2.inColours.layers.3.moreMinutes` |
+| Photo in four colours: extra grams | `1.97` | `cost.rows.2.inColours.layers.3.moreGrams` |
+| Photo in four colours: head changes | `9` | `cost.rows.2.inColours.layers.3.headChanges` |
+| Photo, burned: extra minutes | `48` | `cost.rows.2.withHeatBrush.moreMinutes` |
+| Quick photo in four colours: extra minutes | `10` | `cost.rows.3.inColours.layers.3.moreMinutes` |
+| Quick photo in four colours: extra grams | `1.95` | `cost.rows.3.inColours.layers.3.moreGrams` |
+| Quick photo, burned: extra minutes | `12` | `cost.rows.3.withHeatBrush.moreMinutes` |
+| A star, second colour: head changes | `3` | `cost.rows.0.inColours.layers.3.headChanges` |
 
 ## Settings and machine facts
 

@@ -34,6 +34,7 @@ There is no fourth word yet: nothing here has been **printed**.
 | Seven top patterns, three kinds of ironing, Arachne walls, arc moves | Sliced |
 | Brim, skirt, raft, supports, smooth timelapse | Sliced |
 | Several parts on one bed, up to three filaments in heads 1 to 3 | Sliced |
+| Three colours with the stock prime tower | Sliced and simulated, one plate |
 | Printing objects one by one | Refused |
 | Anything in head 4 | Refused |
 | Changed start or end G-code | Untested. Refused if the end cannot be recognised |

@@ -16,7 +16,7 @@ Short answers, with a link to the long ones. The [questions page](https://heatbr
 
 ## How it works
 
-**Why not print the picture in several colours?** That needs a spool for each colour and a head change on most layers. This needs one spool and one swap. The price is that you only get shades of one brown.
+**Why not print the picture in several colours?** You can, and for a photo it is faster. It needs a spool for each colour and leaves a little plastic in the prime tower. A burned photo needs one spool, and the plate stays one piece of wood PLA. For shapes on ordinary PLA, polishing should be the quicker way: 3 minutes for six tags, against 9 for a second colour. [Both ways, measured in the slicer](EVAL.md#9-what-does-a-picture-cost-next-to-printing-it-in-colours).
 
 **Why not a laser?** A laser is finer and faster on wood. This uses a head the printer already has.
 

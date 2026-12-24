@@ -1,8 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { strToU8, unzipSync, zipSync } from "fflate";
-import { project, type Part } from "../src/core/anyprinter";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { Part } from "../src/core/anyprinter";
 import type { RGB } from "../src/core/colour";
 import { readSliced, words } from "../src/core/gcode";
 import { coverFrom, paintGloss, PASS } from "../src/core/gloss";
@@ -13,12 +11,13 @@ import { outline } from "../src/core/plate";
 import { strokesFromFile } from "../src/core/readback";
 import { addDose } from "../src/core/render";
 import { checkFile } from "../src/core/safety";
+import { costOf, ORCA, sliceInOrca } from "./orca";
 
 /**
  * One plate that keeps all four heads busy: heads 1 to 3 print a night scene in three colours, the empty head 4 polishes a moon and stars into the sky.
  * usage: npm run four-heads     needs Docker and the slicer image from `npm run slices`, about 2 minutes
  */
-const image = "heatbrush-orca:2.4.3", work = resolve("out/four-heads"), SIZE = 70, THICK = 2.4, INLAY = 1.8;
+const work = "out/four-heads", SIZE = 70, THICK = 2.4, INLAY = 1.8;
 const COLOURS: RGB[] = [[30, 44, 104], [42, 122, 116], [236, 232, 220]];
 type Point = [number, number];
 
@@ -49,26 +48,7 @@ function night(n = 700): Picture {
   return { width: n, height: n, data };
 }
 
-if (!process.argv.includes("--sliced")) {
-  type Profile = Record<string, unknown> & { name?: string; type?: string; inherits?: string };
-  rmSync(work, { recursive: true, force: true }); mkdirSync(join(work, "profiles"), { recursive: true });
-  const docker = (...a: string[]) => execFileSync("docker", a, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1e9 });
-  docker("run", "--rm", "-v", `${work}/profiles:/p`, image, "bash", "-c", "cd /opt/squashfs-root/resources/profiles && cp -r OrcaFilamentLibrary Snapmaker /p && chmod -R a+rwX /p");
-  const known = new Map<string, Profile>();
-  for (const f of readdirSync(join(work, "profiles"), { recursive: true, encoding: "utf8" }).sort()) if (f.endsWith(".json")) { try { const p = JSON.parse(readFileSync(join(work, "profiles", f), "utf8").replace(/^\uFEFF/, "")) as Profile; if (p.name) known.set(`${p.type}/${p.name}`, p); } catch { /* not a profile */ } }
-  const full = (kind: string, name: string): Profile => { const p = known.get(`${kind}/${name}`); if (!p) throw new Error(`No ${kind} profile “${name}”.`); return { ...(p.inherits ? full(kind, p.inherits) : {}), ...p }; };
-  const machine = full("machine", "Snapmaker U1 (0.4 nozzle)"), process_ = full("process", "0.20mm Standard @Snapmaker U1 (0.4 nozzle)"), plastic = full("filament", "Generic PLA @U1 0.4 nozzle");
-  const put = (f: string, p: Profile) => writeFileSync(join(work, f), JSON.stringify({ ...p, from: "system", inherits: "" }));
-  put("machine.json", machine); put("process.json", process_);
-  const hex = (c: RGB) => `#${c.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
-  COLOURS.forEach((c, i) => put(`plastic-${i + 1}.json`, { ...plastic, default_filament_colour: [hex(c)] }));
-  const settings = { ...machine, ...process_, ...plastic, name: "project_settings", from: "project", version: "2.0.0.0", printer_settings_id: machine.name, print_settings_id: process_.name, filament_settings_id: COLOURS.map(() => plastic.name), filament_colour: COLOURS.map(hex), inherits: "", inherits_group: ["", "", "", "", ""], different_settings_to_system: ["", "", "", "", ""] };
-  writeFileSync(join(work, "plate.3mf"), zipSync({ ...unzipSync(project("HeatBrush night plate", parts, [135, 135])), "Metadata/project_settings.config": strToU8(JSON.stringify(settings)) }));
-  docker("run", "--rm", "--network", "none", "--memory", "2g", "-v", `${work}:/work`, image, "bash", "-c", `cd /work; mkdir -p out; xvfb-run -a timeout 200 /opt/squashfs-root/AppRun --slice 0 --arrange 0 --load-settings "machine.json;process.json" --load-filaments "plastic-1.json;plastic-2.json;plastic-3.json" --outputdir out plate.3mf > log.txt 2>&1; chmod -R a+rwX /work`);
-}
-const file = join(work, "out", "plate_1.gcode");
-if (!existsSync(file)) throw new Error(readFileSync(join(work, "log.txt"), "utf8").split("\n").slice(-5).join("\n"));
-const sliced = readFileSync(file, "utf8"), print = readSliced(sliced);
+const sliced = process.argv.includes("--sliced") ? readFileSync(`${work}/out/plate_1.gcode`, "utf8") : sliceInOrca(work, "HeatBrush night plate", parts, COLOURS), print = readSliced(sliced);
 const job = shine(night(), print, { size: SIZE }), check = checkFile(job.output, sliced);
 if (!check.safe || !check.contactMm) throw new Error(check.findings.filter((f) => !f.ok).map((f) => f.detail).join(" ") || "nothing was brushed");
 mkdirSync("samples/four-heads", { recursive: true }); writeFileSync("samples/four-heads/night.gcode", job.output);
@@ -121,8 +101,7 @@ const layer = (data: Buffer, ...a: string[]) => execFileSync("ffmpeg", ["-y", "-
 layer(polish, "-lossless", "1", "src/site/data/night-polish.webp"); layer(hills, "-lossless", "1", "src/site/data/night-hills.webp");
 ffmpeg(Buffer.from(drawAt({ x: 0.72, y: 0.7 }, 960, 0)), 960, "-frames:v", "1", "-c:v", "libwebp", "-quality", "82", "src/site/data/night.webp");
 const firmware = JSON.parse(((o) => o.slice(o.indexOf("{")))(execFileSync("scripts/firmware.sh", ["samples/four-heads/night.gcode"], { encoding: "utf8", maxBuffer: 1e9 }))) as Record<string, unknown>;
-const swaps = [...sliced.matchAll(/^T([0-3])\b/gm)].map((t) => t[1]).filter((t, i, a) => t !== a[i - 1]).length - 1;
-const grams = /filament used \[g\] = ([\d., ]+)/.exec(sliced)?.[1], time = /estimated printing time \(normal mode\) = (.+)/.exec(sliced)?.[1];
-const saved = { command: "npm run four-heads", slicer: "Snapmaker Orca 2.4.3", file: "samples/four-heads/night.gcode", printTime: time, grams, headChangesWhilePrinting: swaps, polishMinutes: Math.ceil(job.plan.brushSeconds / 60), rulesPassed: `${check.findings.filter((f) => f.ok).length} of ${check.findings.length}`, topPrintedBy: [...new Set(who)].filter(Boolean).sort().map((h) => `head ${h}`), firmware };
+const cost = costOf(sliced), time = /estimated printing time \(normal mode\) = (.+)/.exec(sliced)?.[1];
+const saved = { command: "npm run four-heads", slicer: ORCA, file: "samples/four-heads/night.gcode", printTime: time, grams: cost.grams, primeTowerGrams: cost.towerGrams, headChangesWhilePrinting: cost.headChanges, polishMinutes: Math.ceil(job.plan.brushSeconds / 60), rulesPassed: `${check.findings.filter((f) => f.ok).length} of ${check.findings.length}`, topPrintedBy: [...new Set(who)].filter(Boolean).sort().map((h) => `head ${h}`), firmware };
 writeFileSync("docs/evidence/four-heads.json", `${JSON.stringify(saved, null, 1)}\n`);
 console.log(JSON.stringify(saved, null, 1).slice(0, 1800), print.warnings);

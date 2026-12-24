@@ -11,7 +11,11 @@ import { patchCentre, TEST_PLATE } from "./testplate";
 export const LAMP_TEST = { width: 80, depth: 40, thickness: 2, heart: 28, square: 9 } as const;
 
 type Point = [number, number];
-export type Part = { name: string; kind: "normal_part" | "modifier_part"; outline: Point[]; from: number; to: number; settings: Record<string, string> };
+export type Part = {
+  name: string; kind: "normal_part" | "modifier_part"; from: number; to: number; settings: Record<string, string>; outline: Point[];
+  /** More pieces of the same part, each with an outline of its own */
+  more?: Point[][];
+};
 
 const NO_PLASTIC = { ironing_type: "top", ironing_flow: "0%", ironing_speed: String(SHINE.speed), ironing_spacing: String(SHINE.pitch), ironing_angle_fixed: "1" };
 
@@ -44,10 +48,13 @@ const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const f = (n: number) => String(Number(n.toFixed(4)));
 
 function mesh(p: Part): string {
-  const n = p.outline.length, cut = triangulate(p.outline), tri = (a: number, b: number, c: number) => `<triangle v1="${a}" v2="${b}" v3="${c}"/>`;
-  const points = [p.from, p.to].flatMap((z) => p.outline.map(([x, y]) => `<vertex x="${f(x)}" y="${f(y)}" z="${f(z)}"/>`));
-  const faces = cut.flatMap(([a, b, c]) => [tri(a + n, b + n, c + n), tri(a, c, b)]);
-  p.outline.forEach((_, i) => { const j = (i + 1) % n; faces.push(tri(i, j, j + n), tri(i, j + n, i + n)); });
+  const tri = (a: number, b: number, c: number) => `<triangle v1="${a}" v2="${b}" v3="${c}"/>`, points: string[] = [], faces: string[] = [];
+  for (const o of [p.outline, ...(p.more ?? [])]) {
+    const s = points.length, n = o.length;
+    for (const z of [p.from, p.to]) for (const [x, y] of o) points.push(`<vertex x="${f(x)}" y="${f(y)}" z="${f(z)}"/>`);
+    for (const [a, b, c] of triangulate(o)) faces.push(tri(s + a + n, s + b + n, s + c + n), tri(s + a, s + c, s + b));
+    o.forEach((_, i) => { const j = (i + 1) % n; faces.push(tri(s + i, s + j, s + j + n), tri(s + i, s + j + n, s + i + n)); });
+  }
   return `<mesh><vertices>${points.join("")}</vertices><triangles>${faces.join("")}</triangles></mesh>`;
 }
 
