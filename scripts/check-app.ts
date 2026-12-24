@@ -224,6 +224,10 @@ await step("stamps become a print file the checker accepts", async () => {
   const r = checkFile(readFileSync((await d.path())!, "utf8"), plaque); expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok)));
   const [snap] = await Promise.all([page.waitForEvent("download"), page.click("#snap")]); expect(readFileSync((await snap.path())!).subarray(1, 4).toString() === "PNG", "no picture");
 });
+await step("a quick tap with a stamp is enough for a print file", async () => {
+  await page.goto(`${root}play`); await page.locator('#inks button[aria-pressed="true"]').waitFor(); await page.locator("#stamp-plate").click(); await page.click("#stamp-use");
+  await page.waitForURL(/burn\?from=play/); await ready(page); const [d] = await Promise.all([page.waitForEvent("download"), page.click("#download")]); expect(checkFile(readFileSync((await d.path())!, "utf8"), plaque).safe, "refused");
+});
 }
 
 /** Any PLA: shapes that shine, six names in one file, the shine test and the ready files. */

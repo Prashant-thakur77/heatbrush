@@ -111,9 +111,11 @@ const dose = (v: number) => (rate(300) * ((Math.PI / 4) * CONTACT)) / 0.4 / v;
     }
     board.paint();
   }
+  // A quick tap leaves a mark dark enough to burn, and a slow screen loses none of a long press.
+  const TAP = 0.4;
   const tick = (now: number) => { if (!down) return; press(Math.min(0.1, (now - last) / 1000)); last = now; requestAnimationFrame(tick); };
-  const begin = () => { if (down || !tone) return; down = true; back.push(board.dose.data.slice()); if (back.length > 12) back.shift(); press(0.22); clack(0.6, 0.6); hiss(0.9, 0.2); last = performance.now(); ghost.classList.add("down"); requestAnimationFrame(tick); };
-  const lift = () => { if (!down) return; down = false; hiss(0); ghost.classList.remove("down"); turn = Math.round(Math.random() * 24 - 12); place(); };
+  const begin = () => { if (down || !tone) return; down = true; back.push(board.dose.data.slice()); if (back.length > 12) back.shift(); press(TAP); clack(0.6, 0.6); hiss(0.9, 0.2); last = performance.now(); ghost.classList.add("down"); requestAnimationFrame(tick); };
+  const lift = () => { if (!down) return; down = false; press(Math.min(1, (performance.now() - last) / 1000)); hiss(0); ghost.classList.remove("down"); turn = Math.round(Math.random() * 24 - 12); place(); };
   const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); spot = { x: ((e.clientX - r.left) / r.width) * 70 - 35, y: 35 - ((e.clientY - r.top) / r.height) * 70 }; place(); };
   // On a touch screen the press waits a moment, so a swipe over the plate scrolls the page and leaves no mark.
   // A slow phone may hear of the swipe late: then the mark goes away again.

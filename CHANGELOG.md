@@ -12,6 +12,10 @@ No version has been printed on a real U1 yet.
 - A print record: what was added to your file, on which lines, how hot and how fast, with the file's checksum. Copy it from the tool, or run `heatbrush record`. Pasted next to a photo, it shows which file made the print.
 - The arrow keys move the lamp over a shiny plate.
 
+**Fixed**
+
+- A quick tap with a stamp left a pale mark that the print file button then ignored. A tap now burns dark enough to use.
+
 ## 0.12.0
 
 24 December 2026
