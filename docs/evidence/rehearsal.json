@@ -1,0 +1,100 @@
+{
+ "command": "npm run rehearsal",
+ "file": "samples/rehearsal/rehearsal.gcode",
+ "gapMm": 5,
+ "drawingSeconds": 23,
+ "firmware": {
+  "2.2.0": {
+   "file": "rehearsal.gcode",
+   "firmwareCommit": "ec74215d Release firmware version 2.2.0",
+   "accepted": true,
+   "reason": "",
+   "notChecked": [
+    "real temperatures",
+    "sensors",
+    "the dock catching a head",
+    "plastic, colour or damage"
+   ],
+   "simulatedSeconds": 518.545,
+   "filamentMotorSteps": {
+    "head 1": 1439928,
+    "head 2": 0,
+    "head 3": 0,
+    "head 4": 0
+   },
+   "dockVisits": [
+    "468.8 s: head 1",
+    "470.1 s: head 4",
+    "501.6 s: head 4",
+    "502.9 s: head 1",
+    "513.1 s: head 1"
+   ],
+   "brush": {
+    "heightsMm": [
+     8.05
+    ],
+    "contactMoves": 128,
+    "lengthMm": 934,
+    "largestPathErrorMm": 0.035,
+    "meanPathErrorMm": 0.0058,
+    "largestUnvisitedGapMm": 0.317,
+    "secondsInContact": 26,
+    "secondsWritten": 23.3,
+    "longestStaySeconds": 0.2,
+    "slowestSpeedMmPerS": 27.11,
+    "lowestHeightMm": 8.05,
+    "filamentPushedAfterPickup": false,
+    "brushHeadFilamentSteps": 0,
+    "strokes": 2,
+    "strokesMade": 2,
+    "inOrder": true
+   }
+  },
+  "2.1.0": {
+   "file": "rehearsal.gcode",
+   "firmwareCommit": "7ac453b5 Release firmware version 2.1.0",
+   "accepted": true,
+   "reason": "",
+   "notChecked": [
+    "real temperatures",
+    "sensors",
+    "the dock catching a head",
+    "plastic, colour or damage"
+   ],
+   "simulatedSeconds": 518.545,
+   "filamentMotorSteps": {
+    "head 1": 1439928,
+    "head 2": 0,
+    "head 3": 0,
+    "head 4": 0
+   },
+   "dockVisits": [
+    "468.8 s: head 1",
+    "470.1 s: head 4",
+    "501.6 s: head 4",
+    "502.9 s: head 1",
+    "513.1 s: head 1"
+   ],
+   "brush": {
+    "heightsMm": [
+     8.05
+    ],
+    "contactMoves": 128,
+    "lengthMm": 934,
+    "largestPathErrorMm": 0.035,
+    "meanPathErrorMm": 0.0058,
+    "largestUnvisitedGapMm": 0.317,
+    "secondsInContact": 26,
+    "secondsWritten": 23.3,
+    "longestStaySeconds": 0.2,
+    "slowestSpeedMmPerS": 27.11,
+    "lowestHeightMm": 8.05,
+    "filamentPushedAfterPickup": false,
+    "brushHeadFilamentSteps": 0,
+    "strokes": 2,
+    "strokesMade": 2,
+    "inOrder": true
+   }
+  }
+ }
+}

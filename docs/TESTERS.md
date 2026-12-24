@@ -13,6 +13,14 @@ Read [Before the first burn](GUIDE.md#before-the-first-burn) first. You do this 
 
 Both files use head 1 to print, head 4 as the brush, 0.4 mm nozzles and Snapmaker's stock settings.
 
+## Not ready to heat head 4? Start with the rehearsal
+
+[rehearsal.gcode](../samples/rehearsal/rehearsal.gcode) prints the small plate in any PLA with head 1. Then the U1 swaps to head 4, draws a heart 5 mm above the plate, and swaps back. Head 4 is never heated and never comes near the print, so there is nothing to empty, clean or calibrate.
+
+It takes about 9 minutes, and the heart itself 23 seconds. Film the end with your phone and send the video. It would show for the first time that a real U1 takes a HeatBrush file, swaps, follows the picture and swaps back. It does not test the heat or the touch.
+
+Snapmaker's firmware code accepts the file in a simulator, in both versions we try. Stay with the printer all the same.
+
 ## Before you press print
 
 There is a [card to print and keep next to the printer](../public/test-card.pdf). It has the checklist, both plates at their real size and a code that opens the form.

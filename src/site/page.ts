@@ -117,6 +117,7 @@ const turn = at<HTMLButtonElement>("turn");
 if (turn) {
   let quarters = 0;
   turn.addEventListener("click", () => { turn.style.setProperty("--turn", `${++quarters * 90}deg`); turn.classList.toggle("turned", quarters % 2 === 1); });
+  void import("../../samples/rehearsal/rehearsal.gcode?url").then((m) => { at<HTMLAnchorElement>("rehearsal-file")!.href = m.default; });
   void import("../../samples/any-printer/lamp-test.3mf?url").then((m) => { at<HTMLAnchorElement>("lamp-file")!.href = m.default; });
 }
 

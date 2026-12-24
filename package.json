@@ -20,6 +20,7 @@
     "slices": "tsx scripts/slices.ts",
     "uploads": "tsx scripts/uploads.ts",
     "woods": "tsx scripts/woods.ts",
+    "rehearsal": "tsx scripts/rehearsal.ts",
     "any-printer": "tsx scripts/any-printer.ts",
     "check:app": "tsx scripts/check-app.ts",
     "release": "tsx scripts/release.ts",
