@@ -11,5 +11,5 @@ if (wrong.length) throw new Error(wrong.join(" "));
 mkdirSync("samples/rehearsal", { recursive: true }); writeFileSync(at, text);
 const run = (version: string) => { const out = execFileSync("scripts/firmware.sh", [at, version], { encoding: "utf8", maxBuffer: 1e9 }); return JSON.parse(out.slice(out.indexOf("{"))) as Record<string, unknown>; };
 const firmware = Object.fromEntries(["2.2.0", "2.1.0"].map((v) => [v, run(v)]));
-writeFileSync("docs/evidence/rehearsal.json", `${JSON.stringify({ command: "npm run rehearsal", file: at, gapMm: AIR_GAP, drawingSeconds: Math.round(job.plan.brushSeconds), firmware }, null, 1)}\n`);
+writeFileSync("docs/evidence/rehearsal.json", `${JSON.stringify({ command: "npm run rehearsal", file: at, gapMm: AIR_GAP, drawingSeconds: Math.round(job.plan.brushSeconds), wholeFileMinutes: Math.round(Number(firmware["2.2.0"].simulatedSeconds) / 60), firmware }, null, 1)}\n`);
 console.log(JSON.stringify(firmware, null, 1));

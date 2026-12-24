@@ -2,7 +2,8 @@ import { mkdirSync, readFileSync } from "node:fs";
 import type { Page } from "playwright-core";
 import { deltaE, rgbToLab, type RGB } from "../src/core/colour";
 import { checkFile } from "../src/core/safety";
-import { strToU8, zipSync } from "fflate";
+import { strToU8, unzipSync, zipSync } from "fflate";
+import { checkRehearsal } from "../src/core/air";
 import { rampColour } from "../src/core/heat";
 import { launch, NAME, serve } from "./browser";
 
@@ -253,8 +254,15 @@ await step("the lamp on the home page swaps the two pictures", async () => {
   await page.locator("#lamp").focus(); await page.keyboard.press("PageUp"); await page.waitForTimeout(900); expect(/heart/.test((await says()) ?? ""), "the keys do not turn it");
 });
 await step("nine ready files download and pass", async () => {
-  await page.goto(`${root}testers`); const links = page.locator("#ready a[download]"), n = await links.count(); expect(n === 9, `${n} files`);
+  await page.goto(`${root}testers`); const links = page.locator("#ready .shelf a[download]"), n = await links.count(); expect(n === 9, `${n} files`);
   for (let i = 0; i < n; i++) { const r = await page.request.get(await links.nth(i).evaluate((a) => (a as HTMLAnchorElement).href)); const c = checkFile(await r.text()); expect(r.ok() && c.safe, `file ${i + 1}`); }
+});
+await step("the rehearsal and the two tests for any printer download, and the plate turns", async () => {
+  await page.goto(`${root}testers`); await page.waitForFunction(() => ["lamp-file", "brown-file", "rehearsal-file"].every((id) => (document.getElementById(id) as HTMLAnchorElement).href.startsWith(location.origin)));
+  const get = async (id: string) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(`#${id}`)]); return readFileSync((await d.path())!); };
+  expect(checkRehearsal((await get("rehearsal-file")).toString("utf8"), readFileSync("tests/fixtures/pla-test-plate.gcode", "utf8")).length === 0, "rehearsal");
+  for (const id of ["lamp-file", "brown-file"]) expect(Object.keys(unzipSync(await get(id))).includes("3D/3dmodel.model"), id);
+  await page.click("#turn"); expect(await page.locator("#turn").evaluate((e) => e.classList.contains("turned")), "turn");
 });
 }
 

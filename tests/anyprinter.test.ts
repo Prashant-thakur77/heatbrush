@@ -2,8 +2,9 @@ import { strFromU8, unzipSync } from "fflate";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { LAMP_TEST, lampParts, lampTest } from "../src/core/anyprinter";
+import { BROWN_TEST, brownParts, brownTest, LAMP_TEST, lampParts, lampTest } from "../src/core/anyprinter";
 import { SHINE } from "../src/core/shine";
+import { TEST_PLATE } from "../src/core/testplate";
 
 const saved = (f: string) => readFileSync(fileURLToPath(new URL(`../${f}`, import.meta.url)));
 
@@ -35,5 +36,20 @@ describe("the lamp test for any printer", () => {
     const { printers } = JSON.parse(saved("docs/evidence/any-printer.json").toString()) as { printers: { hearts: { plasticMm: number; angle: number; brushedMm: number }[]; square: { plasticMm: number } }[] };
     expect(printers).toHaveLength(5);
     for (const p of printers) { expect(p.hearts.map((h) => h.plasticMm)).toEqual([0, 0]); expect(Math.abs(p.hearts[0].angle - p.hearts[1].angle)).toBe(90); expect(p.square.plasticMm).toBeGreaterThan(0); }
+  });
+});
+
+describe("the brown test for any printer", () => {
+  it("is the file in the samples folder", () => { const names = (b: Uint8Array) => Object.entries(unzipSync(b)).map(([n, f]) => [n, strFromU8(f)]); expect(names(saved("samples/any-printer/brown-test.3mf"))).toEqual(names(brownTest())); });
+  it("has seven squares with no plastic, at the speeds of the U1 test plate", () => {
+    const squares = brownParts().slice(1);
+    expect(squares.map((s) => Number(s.settings.ironing_speed))).toEqual([...TEST_PLATE.speeds]);
+    for (const s of squares) { expect(s.settings).toMatchObject({ ironing_flow: "0%", ironing_type: "top", ironing_spacing: "0.1" }); expect(s.kind).toBe("modifier_part"); }
+    squares.slice(1).forEach((s, i) => expect(Math.min(...s.outline.map((p) => p[0]))).toBeGreaterThan(Math.max(...squares[i].outline.map((p) => p[0]))));
+  });
+  it("came out at the right speeds, with no plastic, for every printer tried", () => {
+    const { brown } = JSON.parse(saved("docs/evidence/any-printer.json").toString()) as { brown: { squares: { speed: number; plasticMm: number }[] }[] };
+    expect(brown).toHaveLength(5);
+    for (const p of brown) { expect(p.squares.map((s) => s.speed)).toEqual([...BROWN_TEST.speeds]); expect(p.squares.every((s) => s.plasticMm === 0)).toBe(true); }
   });
 });

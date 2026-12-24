@@ -118,7 +118,8 @@ if (turn) {
   let quarters = 0;
   turn.addEventListener("click", () => { turn.style.setProperty("--turn", `${++quarters * 90}deg`); turn.classList.toggle("turned", quarters % 2 === 1); });
   void import("../../samples/rehearsal/rehearsal.gcode?url").then((m) => { at<HTMLAnchorElement>("rehearsal-file")!.href = m.default; });
-  void import("../../samples/any-printer/lamp-test.3mf?url").then((m) => { at<HTMLAnchorElement>("lamp-file")!.href = m.default; });
+  void import("../../samples/any-printer/brown-test.3mf?url&no-inline").then((m) => { at<HTMLAnchorElement>("brown-file")!.href = m.default; });
+  void import("../../samples/any-printer/lamp-test.3mf?url&no-inline").then((m) => { at<HTMLAnchorElement>("lamp-file")!.href = m.default; });
 }
 
 // Not found: 404 in rows, and bare wood you can burn.

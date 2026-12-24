@@ -1,7 +1,11 @@
 {
  "command": "npm run any-printer",
  "slicer": "Snapmaker Orca 2.4.3",
- "file": "samples/any-printer/lamp-test.3mf",
+ "files": [
+  "samples/any-printer/lamp-test.3mf",
+  "samples/any-printer/brown-test.3mf"
+ ],
+ "brownTemp": 240,
  "printers": [
   {
    "printer": "Snapmaker U1 (0.4 nozzle)",
@@ -102,6 +106,213 @@
     "brushedMm": 397,
     "plasticMm": 0.645
    }
+  }
+ ],
+ "brown": [
+  {
+   "printer": "Snapmaker U1 (0.4 nozzle)",
+   "time": "38m 29s",
+   "squares": [
+    {
+     "speed": 1,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 1.5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 2,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 3,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 10,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 40,
+     "brushedMm": 624,
+     "plasticMm": 0
+    }
+   ]
+  },
+  {
+   "printer": "Bambu Lab A1 0.4 nozzle",
+   "time": "43m 30s",
+   "squares": [
+    {
+     "speed": 1,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 1.5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 2,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 3,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 10,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 40,
+     "brushedMm": 624,
+     "plasticMm": 0
+    }
+   ]
+  },
+  {
+   "printer": "Creality Ender-3 V3 SE 0.4 nozzle",
+   "time": "42m 33s",
+   "squares": [
+    {
+     "speed": 1,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 1.5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 2,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 3,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 10,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 40,
+     "brushedMm": 624,
+     "plasticMm": 0
+    }
+   ]
+  },
+  {
+   "printer": "Prusa MK4S 0.4 nozzle",
+   "time": "43m 45s",
+   "squares": [
+    {
+     "speed": 1,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 1.5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 2,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 3,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 10,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 40,
+     "brushedMm": 624,
+     "plasticMm": 0
+    }
+   ]
+  },
+  {
+   "printer": "Elegoo Neptune 4 (0.4 nozzle)",
+   "time": "39m 8s",
+   "squares": [
+    {
+     "speed": 1,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 1.5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 2,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 3,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 5,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 10,
+     "brushedMm": 624,
+     "plasticMm": 0
+    },
+    {
+     "speed": 40,
+     "brushedMm": 624,
+     "plasticMm": 0
+    }
+   ]
   }
  ]
 }

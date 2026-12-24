@@ -2,6 +2,26 @@
 
 No version has been printed on a real U1 yet.
 
+## 0.12.0
+
+24 December 2026
+
+**New**
+
+- Two small plates for almost any 3D printer, so the main idea can be tried without a U1. The lamp test asks if a pass with no plastic polishes PLA. The brown test asks if a slow pass with no plastic darkens wood PLA.
+- A rehearsal for the U1: the whole brush step with head 4 cold and 5 mm above the print. Nothing to empty, clean or calibrate.
+
+**Better**
+
+- The welcome picture shows its flat version again when a browser cannot draw in 3D.
+- Corrected: a colour picture made of layers does not need a head change on every layer, and particles from hot PLA have been measured in rooms.
+
+**Checked**
+
+- 100 made-up woods, with other physics than the planner uses, went through the whole first day: burn a picture, burn the test plate, read its photo, burn the picture again. The typical miss against the preview fell from 9.1 to 2.1 Delta E, and one plate helped on 99 of 100.
+- The heat model was held against things it was not made from: a heat-flow calculation and another lab's wood PLA. That wood came out paler than the preview.
+- Every page and the whole tool now run in Firefox and in the engine inside Safari on every push. The command line tool runs on Windows and macOS.
+
 ## 0.11.0
 
 24 December 2026

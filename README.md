@@ -2,7 +2,7 @@
 
 <h1 align="center">HeatBrush</h1>
 
-<p align="center">Turn an empty head on your Snapmaker U1 into a wood-burning pen for finished prints.<br>One spool, one head swap, no extra filament.</p>
+<p align="center">A new print mode for the Snapmaker U1: a head that adds heat instead of plastic.<br>Burn a photo into a finished wood PLA plate. One spool, one head swap, no extra filament.</p>
 
 <p align="center">
 <a href="https://github.com/Prashant-thakur77/heatbrush/actions/workflows/checks.yml"><img src="https://github.com/Prashant-thakur77/heatbrush/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
@@ -17,7 +17,13 @@ You have one spool of wood filament and want your dog on a coaster. A colour pic
 If you have no wood filament, the same empty head can polish shapes into any PLA at normal print heat, glossy against a matt plate.
 
 > [!IMPORTANT]
-> **Not printed yet.** I do not own a U1, so every picture on this page is a preview drawn from a finished print file. The brush step does run through Snapmaker's own firmware code in a simulator. If you have a U1, [the shine test](docs/TESTERS.md#any-pla-the-shine-test) needs any PLA and about 12 minutes, and would be the first real print.
+> **Not printed yet.** I do not own a U1, so every picture on this page is a preview drawn from a finished print file. The brush step does run through Snapmaker's own firmware code in a simulator. Three small plates could change that:
+>
+> | You have | Print this | What it would show |
+> |---|---|---|
+> | A U1, and no wish to heat head 4 yet | [The rehearsal](docs/TESTERS.md#not-ready-to-heat-head-4-start-with-the-rehearsal), about 9 minutes | A real U1 takes the file, swaps heads and follows the picture |
+> | A U1 and any PLA | [The shine test](docs/TESTERS.md#any-pla-the-shine-test), about 12 minutes | An empty hot head polishes plastic |
+> | Almost any other printer | [The lamp test or the brown test](docs/TESTERS.md#no-u1-use-the-printer-you-have) | An empty pass polishes PLA, and slow browns wood PLA |
 
 ## What you can make
 
@@ -47,6 +53,8 @@ Every feature has to pass three stages. **Computed** means it makes a file, and 
 | QR codes | yes, read back by a scanner program | yes | |
 | Sets of plates with one head swap | yes | yes | |
 | Test plates for wood and for shine | yes | yes | |
+| Rehearsal: head 4 cold, 5 mm above the print | yes | yes | |
+| Lamp test and brown test for any printer | yes, sliced for five printers | does not apply | |
 | Your own shades from a photo of the test plate | yes, on drawn photos | does not apply | |
 | Copy a file to the printer with `send` | yes | yes | |
 | As a script inside Snapmaker Orca | yes, called the way Orca calls it | not in Orca's window | |

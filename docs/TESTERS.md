@@ -53,17 +53,25 @@ Take the photo from straight above, in daylight, without flash.
 
 ## No U1? Use the printer you have
 
-An empty nozzle polishing PLA can be tried on almost any printer. This small plate has two hearts and a square on top. The slicer irons the hearts with no plastic at all, their rows a quarter turn apart. The square is ironed the normal way, to compare.
+The main idea can be tried on almost any printer: move a hot nozzle over a finished top with no plastic coming out. These two small plates do that. The slicer writes every move, at your printer's normal heat.
 
-1. Get [lamp-test.3mf](../samples/any-printer/lamp-test.3mf). It holds shapes and ironing settings only: no print file, and nothing chosen for your printer.
+| | Any PLA: the lamp test | Wood PLA: the brown test |
+|---|---|---|
+| File | [lamp-test.3mf](../samples/any-printer/lamp-test.3mf) | [brown-test.3mf](../samples/any-printer/brown-test.3mf) |
+| On the plate | Two hearts ironed with no plastic, their rows a quarter turn apart, and a square ironed the normal way | Seven squares ironed with no plastic, each at its own speed: 1 mm/s on the left, 40 mm/s on the right |
+| Question | Does an empty pass polish? Do the hearts take turns under a lamp? | Does slow come out darker? |
+| Nozzle heat | What you normally use | 240 °C, if your printer and the filament's label allow it |
+| Time | About 15 to 21 minutes | About 38 to 44 minutes |
+
+1. Get the file. It holds shapes and ironing settings only: no print file, and nothing chosen for your printer.
 2. Open it in Snapmaker Orca, which is free and has settings for most other printers too. Slicers from the same family can read it as well. If it asks, choose **Open as project**.
-3. Choose your printer, a 0.4 mm nozzle and a plain or silk PLA, then slice. In the preview, the two hearts must show ironing. If they do not, stop there and tell us.
-4. Print it. It takes about 15 to 21 minutes.
-5. Put it flat under one lamp and take a photo. Turn it a quarter and take another.
+3. Choose your printer, a 0.4 mm nozzle and your filament, then slice. In the preview, the hearts or squares must show ironing. If they do not, stop there and tell us.
+4. Print it, and stay with it. Wood filament can clog a nozzle that stays hot for long, so push some plain PLA through afterwards.
+5. Lamp test: put the plate flat under one lamp and take a photo, then turn it a quarter and take another. Brown test: take one photo from straight above, in daylight, without flash.
 
-One heart should shine in the first photo and the other in the second. If neither does, that is worth knowing too.
+If the idea works, one heart shines in the first photo and the other in the second, and the brown squares get lighter from left to right. If not, that is worth knowing too.
 
-It says nothing about the head swap, about 300 °C or about burning wood. Those need a U1. We sliced it for five printers from five makers and read back every move: no plastic in either heart. Nobody has printed it yet.
+Neither plate says anything about the head swap or about 300 °C. Those need a U1. We sliced both for five printers from five makers and read back every move: the right speeds, and no plastic in the hearts or the seven squares. Nobody has printed them yet.
 
 ## Tell us what happened
 

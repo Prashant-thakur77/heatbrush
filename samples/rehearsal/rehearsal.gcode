@@ -6533,7 +6533,7 @@ EXCLUDE_OBJECT_END NAME=part.stl_id_0_copy_0
 M106 S0
 M106 P2 S0
 ; HEATBRUSH BLOCK START
-; HeatBrush 0.11.0. A rehearsal: head 4 stays cold and 5 mm above the print. Stay with the printer.
+; HeatBrush 0.12.0. A rehearsal: head 4 stays cold and 5 mm above the print. Stay with the printer.
 G90
 G1 Z13.05 F600
 M104 S0 T0

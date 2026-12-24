@@ -127,9 +127,12 @@
 | Lamp test for any printer: shortest print, by the slicer | `15m 9s` | `any-printer.printers.0.time` |
 | Lamp test: longest print, by the slicer, about 21 minutes | `20m 45s` | `any-printer.printers.3.time` |
 | Lamp test: plastic in the first heart on the fifth printer, mm | `0` | `any-printer.printers.4.hearts.0.plasticMm` |
+| Brown test for any printer: shortest print, by the slicer, about 38 minutes | `38m 29s` | `any-printer.brown.0.time` |
+| Brown test: longest print, by the slicer, about 44 minutes | `43m 45s` | `any-printer.brown.3.time` |
+| Brown test: nozzle heat we suggest, °C (a setting, not a result) | `240` | `any-printer.brownTemp` |
 | Rehearsal: gap between the cold nozzle and the plate, mm | `5` | `rehearsal.gapMm` |
 | Rehearsal: seconds to draw the heart | `23` | `rehearsal.drawingSeconds` |
-| Rehearsal: whole file in the firmware simulator, seconds, about 9 minutes | `518.545` | `rehearsal.firmware.2~2~0.simulatedSeconds` |
+| Rehearsal: whole file in the firmware simulator, minutes | `9` | `rehearsal.wholeFileMinutes` |
 | Rehearsal: filament steps of head 4 | `0` | `rehearsal.firmware.2~2~0.brush.brushHeadFilamentSteps` |
 
 ## Settings and machine facts

@@ -1,6 +1,6 @@
-name: Lamp test result (any printer)
-description: You printed the two hearts on any printer. Good or bad, please share it.
-title: "Lamp test: "
+name: Lamp or brown test result (any printer)
+description: You printed the two hearts or the seven squares on any printer. Good or bad, please share it.
+title: "Any printer: "
 labels: [test-plate]
 body:
   - type: input
@@ -13,16 +13,17 @@ body:
     validations: { required: true }
   - type: textarea
     id: photo
-    attributes: { label: Two photos, description: "Flat under one lamp, then turned a quarter. Drag the pictures in here." }
+    attributes: { label: Photos, description: "Lamp test: flat under one lamp, then turned a quarter. Brown test: from straight above, in daylight. Drag the pictures in here." }
     validations: { required: true }
   - type: dropdown
     id: swap
-    attributes: { label: "Did the hearts take turns to shine?", options: ["Yes, clearly", "A little", "Both shine the same", "Neither shines", "Not sure"] }
-    validations: { required: true }
+    attributes: { label: "Lamp test: did the hearts take turns to shine?", options: ["Yes, clearly", "A little", "Both shine the same", "Neither shines", "Not sure"] }
   - type: dropdown
     id: square
-    attributes: { label: "Which looks smoother?", options: ["The hearts, polished with no plastic", "The square, ironed the normal way", "About the same"] }
-    validations: { required: true }
+    attributes: { label: "Lamp test: which looks smoother?", options: ["The hearts, polished with no plastic", "The square, ironed the normal way", "About the same"] }
+  - type: dropdown
+    id: brown
+    attributes: { label: "Brown test: how many of the seven squares can you tell apart?", options: ["0", "1", "2", "3", "4", "5", "6", "7"] }
   - type: checkboxes
     id: seen
     attributes:

@@ -3,6 +3,7 @@
  "file": "samples/rehearsal/rehearsal.gcode",
  "gapMm": 5,
  "drawingSeconds": 23,
+ "wholeFileMinutes": 9,
  "firmware": {
   "2.2.0": {
    "file": "rehearsal.gcode",
