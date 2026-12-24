@@ -2,6 +2,20 @@
 
 No version has been printed on a real U1 yet.
 
+## 0.14.0
+
+24 December 2026
+
+**New**
+
+- SVG drawings, the kind that laser and pen programs save. They are cut to the drawing, and lines too thin for the nozzle are widened until it can follow them.
+- What a picture costs: the same picture as coloured plastic and as a brush step, both sliced with the stock settings. For shapes, polishing is the shorter job. For photos, colours are faster and need four spools.
+
+**Fixed**
+
+- The plate for all four heads now carries the prime tower of the stock settings, like a file you slice yourself. A test keeps head 4 away from it.
+- The questions page said that a picture in colours needs a head change on most layers. It needs 3 to 9 in all.
+
 ## 0.13.0
 
 24 December 2026

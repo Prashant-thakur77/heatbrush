@@ -1,6 +1,6 @@
 {
   "name": "heatbrush",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Turn an empty Snapmaker U1 head into a wood-burning pen for finished prints.",
   "type": "module",
   "private": true,
@@ -23,6 +23,7 @@
     "rehearsal": "tsx scripts/rehearsal.ts",
     "any-printer": "tsx scripts/any-printer.ts",
     "four-heads": "tsx scripts/four-heads.ts",
+    "cost": "tsx scripts/cost.ts",
     "check:app": "tsx scripts/check-app.ts",
     "release": "tsx scripts/release.ts",
     "test-card": "tsx scripts/test-card.ts"
