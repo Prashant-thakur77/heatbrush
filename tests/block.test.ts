@@ -25,6 +25,18 @@ describe("what happens at the printer's screen", () => {
       expect(failed(out.replace(lines.join("\n"), l.join("\n")), sliced), bad).not.toEqual([]);
     }
   });
+  it("lets the hot empty nozzle drip and wipes it before the first stroke, away from the print", () => {
+    const at = lines.indexOf("G4 P20000");
+    expect(lines[at - 1]).toBe("M109 S300 T3 A0"); expect(lines[at - 2]).toBe("MOVE_TO_DISCARD_FILAMENT_POSITION"); expect(lines[at + 1]).toBe("ROUGHLY_CLEAN_NOZZLE");
+    expect(at).toBeLessThan(lines.indexOf("; brushing"));
+  });
+  it("refuses a wait over the print, or one of another length", () => {
+    const at = lines.indexOf("; brushing"), stroke = lines.findIndex((l, i) => i > at && /^G1 X\S+ Y\S+ F/.test(l)) + 3;
+    for (const [i, wait] of [[stroke, "G4 P20000"], [lines.indexOf("G4 P20000"), "G4 P900000"], [lines.indexOf("G4 P20000"), "G4 S20"]] as const) {
+      const l = [...lines]; l.splice(i, 1, wait, l[i]);
+      expect(failed(out.replace(lines.join("\n"), l.join("\n")), sliced), wait).not.toEqual([]);
+    }
+  });
   it("counts the minutes down to nothing", () => {
     const left = lines.filter((l) => l.startsWith("M73 ")).map((l) => Number(/R(\d+)$/.exec(l)![1]));
     expect(left).toEqual([...left].sort((a, b) => b - a));

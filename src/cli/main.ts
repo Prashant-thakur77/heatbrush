@@ -130,8 +130,9 @@ async function main(): Promise<number> {
   if (command === "send") {
     need(1, "Give a finished file.");
     if (!v.printer) throw new Error("Add --printer and the address on the U1's screen, for example --printer 192.168.1.20.");
-    const { path, bytes } = await send({ name: nameFor(rest[0]), text: readFileSync(rest[0], "utf8"), sliced: rest[1] ? readGcode(rest[1]) : undefined }, v.printer, { replace: v.replace, key: process.env.HEATBRUSH_KEY });
+    const { path, bytes, empty } = await send({ name: nameFor(rest[0]), text: readFileSync(rest[0], "utf8"), sliced: rest[1] ? readGcode(rest[1]) : undefined }, v.printer, { replace: v.replace, key: process.env.HEATBRUSH_KEY });
     console.log(`Safety check passed. Sent ${path} (${(bytes / 1e6).toFixed(1)} MB). Nothing is printing yet.`);
+    if (empty) console.log("The printer sees no filament in head 4.");
     console.log("At the printer: head 4 empty, clean and calibrated. Then choose the file on the screen and stay with it.");
     return 0;
   }

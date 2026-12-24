@@ -7,6 +7,8 @@ export const HOP = 0.8;
 /** Clear of the print while changing heads, mm */
 export const LIFT = 5;
 export const BRUSH_ACCEL = 1000;
+/** Time the hot head waits at the wipe station before it is wiped, s. What is left inside an empty nozzle drips there and not on the picture. */
+export const DRIP = 20;
 
 const mm = (v: number) => String(Math.round(v * 1000) / 1000);
 const feed = (mmPerS: number) => String(Math.round(mmPerS * 600) / 10);
@@ -46,6 +48,7 @@ export function brushBlock(print: SlicedPrint, plan: Plan, version: string): str
     "M106 S0",
     "MOVE_TO_DISCARD_FILAMENT_POSITION",
     `M109 S${b.temp} T${B} A0`,
+    `G4 P${DRIP * 1000}`,
     "ROUGHLY_CLEAN_NOZZLE",
     "MOVE_TO_XY_IDLE_POSITION_EXTRUDER",
     "G90",

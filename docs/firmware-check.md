@@ -37,6 +37,17 @@ Accepted means that the firmware reads the brush step and moves as written. It s
 | `lowestHeightMm` | Lowest nozzle height while brushing |
 | `brushHeadFilamentSteps` | Must be 0: the brush head never pushes filament |
 
+## The start of the file
+
+The stand-in replaces the start, so we read that part in the firmware's source instead. This is reading, not running.
+
+| Question | What the source says |
+|---|---|
+| Does the U1 try to load filament into head 4? | No. `SM_PRINT_AUTO_FEED` skips every head the print does not use, and the list of used heads comes from the slicer's filament weights. Head 4 has none (`lava/fluidd.cfg`, `print_task_config.py`) |
+| Does an empty head 4 raise the "filament has run out" alarm? | No. The alarm goes off once the head has pushed 0.2 mm of filament. The brush pushes none (`filament_motion_sensor.py`) |
+| Is head 4 picked up once before the print starts, as a test? | No. `SM_PRINT_CHECK_SWITCH_EXTRUDER` tries only the heads the print uses. The first pick-up is the real one, after the plate is done. If it fails, the U1 pauses, and you should [cancel](TROUBLESHOOTING.md#someone-touched-the-screen-or-the-power-went-out) |
+| What if 300 °C overshoots? | A reading over 310 °C stops the printer. 300 is `max_temp`, with 10 more allowed (`lava/printer.cfg`) |
+
 ## What it cannot tell you
 
 | Part of the real printer | In this check |

@@ -10,7 +10,7 @@ export interface SafetyReport { safe: boolean; findings: Finding[]; brushSeconds
  * firmware reads "E+5", "G1.0" or full-width digits differently from most readers, so close is not good enough.
  */
 const N = String.raw`\d{1,6}(?:\.\d{1,4})?`;
-const LINE = new RegExp(`^(?:|;[ -~]*|G90|M82|M83|M106 S0|T3 A0|T[0-2]|M10[49] S\\d{1,3} T(?:3 A0|[0-2])|M73 P\\d{1,3} R\\d{1,5}|SET_VELOCITY_LIMIT ACCEL=${N}|M220 S100|EXCLUDE_OBJECT_(?:START|END) NAME=\\S{1,200}|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE|G1(?= )(?: X-?${N})?(?: Y-?${N})?(?: Z${N})?(?: F${N})?)$`);
+const LINE = new RegExp(`^(?:|;[ -~]*|G90|M82|M83|M106 S0|G4 P20000|T3 A0|T[0-2]|M10[49] S\\d{1,3} T(?:3 A0|[0-2])|M73 P\\d{1,3} R\\d{1,5}|SET_VELOCITY_LIMIT ACCEL=${N}|M220 S100|EXCLUDE_OBJECT_(?:START|END) NAME=\\S{1,200}|MOVE_TO_DISCARD_FILAMENT_POSITION|MOVE_TO_XY_IDLE_POSITION_EXTRUDER|ROUGHLY_CLEAN_NOZZLE|G1(?= )(?: X-?${N})?(?: Y-?${N})?(?: Z${N})?(?: F${N})?)$`);
 /** The same with filament in it, only to give a clearer reason */
 const PUSHES = /^G\d[^;]*E/i;
 
@@ -185,7 +185,8 @@ export function checkFile(text: string, original?: string): SafetyReport {
       atWipe = true;
       // The wipe macro leaves the machine in relative mode.
       if (code.startsWith("ROUGHLY")) absolute = false;
-    } else if (code === "G90") absolute = true;
+    } else if (code.startsWith("G4")) { if (!atWipe) fail("still", "The head waits over the print instead of at the wipe station.", i); }
+    else if (code === "G90") absolute = true;
     else if (code === "M82" || code === "M83") relativeE = code === "M83";
     else if (code === "M220 S100") fullSpeed = true;
     else if (code.startsWith("EXCLUDE_OBJECT")) {

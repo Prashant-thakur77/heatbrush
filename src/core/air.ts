@@ -16,7 +16,7 @@ const lift = (line: string, by: number) => line.replace(/^(G1 .*?\bZ)([\d.]+)/, 
 export function rehearse(print: SlicedPrint, plan: Plan, version: string): string {
   const deepest = Math.min(0, plan.settings.trim, ...(plan.heights ?? [])), block = brushBlock(print, plan, version), back = block.indexOf("; brushing done");
   const quiet = block.flatMap((line, i): string[] => {
-    if (HEATS_BRUSH.test(line) || (line === "ROUGHLY_CLEAN_NOZZLE" && i < back)) return [];
+    if (HEATS_BRUSH.test(line) || line.startsWith("G4 ") || (line === "ROUGHLY_CLEAN_NOZZLE" && i < back)) return [];
     if (line.startsWith("; HeatBrush ")) return [`; HeatBrush ${version}. A rehearsal: head ${BRUSH_HEAD + 1} stays cold and ${AIR_GAP} mm above the print. Stay with the printer.`];
     if (i > 1 && line.startsWith("; ") && i < block.indexOf("G90")) return [];
     return [lift(line, AIR_GAP - deepest)];

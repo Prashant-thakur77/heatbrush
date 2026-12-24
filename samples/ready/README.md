@@ -2,7 +2,7 @@
 
 Nine files for the Snapmaker U1, sliced in Snapmaker Orca with stock settings, with the brush step already added. The pictures are previews drawn from the files. **None of them has been printed yet.**
 
-Start with the shine test. It needs no special filament and takes about 12 minutes.
+Start with the shine test. It needs no special filament and takes about 12 minutes, after the U1's own heating and levelling.
 
 | | File | Filament |
 |---|---|---|

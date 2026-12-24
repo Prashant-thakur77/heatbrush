@@ -44,7 +44,7 @@ You can follow this for a single spot. Point at the preview in [the tool](https:
 | 1 mm/s | 63.1 | 19.1 | 48.5 |
 | 1.5 mm/s | 41 | 10 | 28.8 |
 
-In the worst case a picture would still show, but pale: light and mid browns instead of dark ones. The test plate tells these cases apart, because it has single lines next to filled patches.
+In the worst case a picture would still show, but pale: light and mid browns instead of dark ones. **Worst case** under the preview in the tool draws it. The test plate tells these cases apart, because it has single lines next to filled patches.
 
 ### Tested against things it was not made from
 
@@ -100,7 +100,7 @@ Two bad files were sent as a control. The firmware stopped both: one asked for t
 
 The start sequence is replaced with a stand-in, and unloading the filament at the end is skipped. Both need real sensors.
 
-The other modes went through the same check on version 2.2.0: the shine test, six shiny tags, six wooden tags and four coasters. All were accepted. The coasters are the longest, with 37288 brush moves at most 0.034 mm from the plan.
+The other modes went through the same check on version 2.2.0: the shine test, six shiny tags, six wooden tags and four coasters. All were accepted. The coasters are the longest, with 37288 brush moves at most 0.031 mm from the plan.
 
 ### What if someone touches the screen?
 

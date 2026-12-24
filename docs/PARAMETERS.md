@@ -48,6 +48,7 @@ The heats, speeds and distances HeatBrush uses, where each one comes from and wh
 |---|---|---|---|
 | Lift for a head change | 5 mm | Clears the print | `block.LIFT` |
 | Lift between strokes | 0.8 mm | Low enough to be quick, high enough not to drag | `block.HOP` |
+| Wait at the wipe station, hot, before the wipe | 20 seconds | Our choice. What is left in an empty nozzle drips there and not on the picture | `block.DRIP` |
 | Acceleration | 1000 mm/s² | Gentle turns, so corners do not ring | `block.BRUSH_ACCEL` |
 | Blank stretch that is skipped with the nozzle up | 6 mm | Shorter gaps are crossed quickly on the surface | `plan.SKIP` |
 
@@ -57,7 +58,7 @@ The check reads the finished file by itself and does not know what the planner w
 
 | Value | Limit | Outside that | In the code |
 |---|---|---|---|
-| Heat of any head | 300 °C | Refused | `u1.U1.maxHeadTemp` |
+| Heat of any head | 300 °C | Refused. The firmware itself allows a reading 10 °C higher before it stops the printer | `u1.U1.maxHeadTemp` |
 | Bed travel, left to right | 0 to 271 mm | Refused | `u1.U1.travel.x` |
 | Bed travel, front to back | 0 to 335 mm | Refused | `u1.U1.travel.y` |
 | Slowest stroke | 1 mm/s | Refused | `safety.SLOWEST_ALLOWED` |

@@ -24,7 +24,7 @@ If you have no wood filament, the same empty head can polish shapes into any PLA
 > | You have | Print this | What it would show |
 > |---|---|---|
 > | A U1, and no wish to heat head 4 yet | [The rehearsal](docs/TESTERS.md#not-ready-to-heat-head-4-start-with-the-rehearsal), about 9 minutes | A real U1 takes the file, swaps heads and follows the picture |
-> | A U1 and any PLA | [The shine test](docs/TESTERS.md#any-pla-the-shine-test), about 12 minutes | An empty hot head polishes plastic |
+> | A U1 and any PLA | [The shine test](docs/TESTERS.md#any-pla-the-shine-test), about 12 minutes after start-up | An empty hot head polishes plastic |
 > | Almost any other printer | [The lamp test or the brown test](docs/TESTERS.md#no-u1-use-the-printer-you-have) | An empty pass polishes PLA, and slow browns wood PLA |
 
 ## What you can make
@@ -203,11 +203,12 @@ npm run dev      # then open the address it prints
 The same planner works from the command line:
 
 ```bash
-npm run heatbrush -- burn photo.jpg sliced.gcode -o ready.gcode
-npm run heatbrush -- send ready.gcode sliced.gcode --printer 192.168.1.20
+npm run heatbrush -- burn samples/dog.jpg tests/fixtures/plaque-70.gcode -o ready.gcode
+npm run heatbrush -- check ready.gcode tests/fixtures/plaque-70.gcode
+npm run heatbrush -- send ready.gcode --printer 192.168.1.20
 ```
 
-`send` runs the safety check, then copies the file to the printer's list over your own network. It never starts a print. It has been tried on Snapmaker's file service running in Docker, where 9 of 9 ready files arrived unchanged and 42 of 42 broken ones were held back, and never yet on a real U1.
+These lines work as they are, with a sample photo and a sliced plate from this folder. For the last one, use your own printer's address. `send` runs the safety check, asks the printer if head 4 still holds filament, then copies the file to the printer's list over your own network. It never starts a print. It has been tried on Snapmaker's file service running in Docker, where 9 of 9 ready files arrived unchanged and 42 of 42 broken ones were held back, and never yet on a real U1.
 
 Snapmaker Orca has a setting that runs a tool on every export. [Orca setup](docs/ORCA.md) has the line for each system, tested the way Orca calls it but not in its own window yet. The tool is also a single file, `heatbrush.js`, on the [release page](https://github.com/Prashant-thakur77/heatbrush/releases/latest).
 

@@ -24,10 +24,10 @@
    "the dock catching a head",
    "plastic, colour or damage"
   ],
-  "simulatedSeconds": 1087.238,
+  "simulatedSeconds": 1107.253,
   "filamentMotorSteps": {
    "head 1": 2102678,
-   "head 2": 235618,
+   "head 2": 235616,
    "head 3": 259356,
    "head 4": 0
   },
@@ -39,16 +39,16 @@
    "774.1 s: head 2",
    "775.0 s: head 3",
    "807.5 s: head 3",
-   "808.5 s: head 1",
+   "808.6 s: head 1",
    "926.3 s: head 1",
-   "927.3 s: head 3",
+   "927.4 s: head 3",
    "969.1 s: head 3",
    "970.0 s: head 2",
    "1014.9 s: head 2",
    "1015.9 s: head 4",
-   "1070.2 s: head 4",
-   "1071.2 s: head 2",
-   "1081.8 s: head 1"
+   "1072.3 s: head 4",
+   "1073.3 s: head 2",
+   "1083.9 s: head 1"
   ],
   "brush": {
    "heightsMm": [
@@ -56,13 +56,13 @@
    ],
    "contactMoves": 438,
    "lengthMm": 797,
-   "largestPathErrorMm": 0.032,
-   "meanPathErrorMm": 0.006,
-   "largestUnvisitedGapMm": 0.279,
+   "largestPathErrorMm": 0.033,
+   "meanPathErrorMm": 0.0062,
+   "largestUnvisitedGapMm": 0.268,
    "secondsInContact": 42.2,
    "secondsWritten": 39.8,
    "longestStaySeconds": 0.4,
-   "slowestSpeedMmPerS": 13.6,
+   "slowestSpeedMmPerS": 13.58,
    "lowestHeightMm": 2.45,
    "filamentPushedAfterPickup": false,
    "brushHeadFilamentSteps": 0,

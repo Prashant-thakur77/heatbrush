@@ -36,7 +36,7 @@ A burn says `brush` instead of `shine` and gives a range of speeds. Its last lin
 | Rise | `G90`, `G1 Z...` | 5 mm above the print before anything else |
 | Cool the print heads | `M104 S0 T0` | One line for each head that is hot. No plastic drips while the brush works |
 | Take the brush | `M104 S300 T3 A0`, `T3 A0` | Heats head 4, which the firmware calls `T3`, and picks it up. `A0` switches off the printer's own mapping of filaments to heads, so it really is head 4 |
-| Heat and wipe | `M106 S0`, `MOVE_TO_DISCARD_FILAMENT_POSITION`, `M109 S300 T3 A0`, `ROUGHLY_CLEAN_NOZZLE`, `MOVE_TO_XY_IDLE_POSITION_EXTRUDER` | The U1's own macros. The nozzle gets hot at the wipe station, away from the print |
+| Heat and wipe | `M106 S0`, `MOVE_TO_DISCARD_FILAMENT_POSITION`, `M109 S300 T3 A0`, `G4 P20000`, `ROUGHLY_CLEAN_NOZZLE`, `MOVE_TO_XY_IDLE_POSITION_EXTRUDER` | The U1's own macros. The nozzle gets hot at the wipe station, away from the print, waits there for 20 seconds so that leftovers drip, and is wiped |
 | Gentle turns | `SET_VELOCITY_LIMIT ACCEL=1000` | |
 | The strokes | Between `; brushing` and `; brushing done` | See below |
 | Give the brush back | `M104 S0 T3 A0` | Head 4 off |
