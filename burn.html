@@ -107,6 +107,11 @@
           </div>
         </details>
         <p class="note"><strong>Not printed yet.</strong> Our ready files ran through the U1's own firmware code in a simulator, but no real printer has made a plate so far. Your own file gets the safety checks above. Start with the <a href="#test">test plate</a> and stay with the printer. The <a href="./guide">guide</a> has every step.</p>
+        <details id="project"><summary>Save this for later, or open a project</summary>
+          <p class="note">One file with your picture, the plate, every setting and your own shades. It goes to your device, and nothing is uploaded. Anyone you give it to can see the picture.</p>
+          <p class="row"><button type="button" id="project-save" class="soft">Save the project</button> <label class="soft" for="project-file">Open a project</label><input class="hide" type="file" id="project-file"></p>
+          <p id="project-say" class="note" role="status"></p>
+        </details>
       </section>
       <div class="bar"><button type="button" class="mini" id="mini" hidden aria-label="Back to the plate"><canvas width="168" height="168"></canvas></button><dl class="facts"><div><dt>Brush time</dt><dd id="fact-time">–</dd></div><div><dt>Brush path</dt><dd id="fact-path">–</dd></div><div><dt>Brush heat</dt><dd id="fact-temp">–</dd></div><div><dt>Extra filament</dt><dd>0 g</dd></div></dl><div><p id="status" class="status" role="status"></p><button type="button" id="download" class="btn" disabled>Download the print file</button></div></div>
     </div>

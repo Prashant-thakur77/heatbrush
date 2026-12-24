@@ -70,8 +70,8 @@ describe("sliced 3MF files", () => {
   const text = fixture("plaque-70");
   it("reads the plate inside", () => expect(sliceText(pack({ "Metadata/plate_1.gcode": text, "3D/3dmodel.model": "<model/>" }), "plate.gcode.3mf")).toBe(text));
   it.each([
-    ["a project that was never sliced", pack({ "3D/3dmodel.model": "<model/>" }), "no sliced plate"],
+    ["a project that was never sliced", pack({ "3D/3dmodel.model": "<model/>" }), "not sliced yet.*Slice plate.*Export plate sliced file"],
     ["two plates", pack({ "Metadata/plate_1.gcode": text, "Metadata/plate_2.gcode": text }), "more than one plate"],
-    ["a damaged file", new Uint8Array([80, 75, 3, 4, 9, 9]), "sliced plate"],
-  ])("refuses %s with a reason", (_, bytes, why) => expect(() => sliceText(bytes, "plate.3mf")).toThrow(new RegExp(`${why}|damaged`)));
+    ["a damaged file", new Uint8Array([80, 75, 3, 4, 9, 9]), "damaged"],
+  ])("refuses %s with a reason", (_, bytes, why) => expect(() => sliceText(bytes, "plate.3mf")).toThrow(new RegExp(why)));
 });

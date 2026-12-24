@@ -1,10 +1,11 @@
 import { ask } from "./ask";
 import { Board, Playback } from "./board";
 import { $, calm, fileBox, minutes, readPictureFile, save, textPicture } from "./dom";
-import { bestShine, profile, sample } from "./state";
+import { bestShine, getSample, profile, sample } from "./state";
+import { brushOf, lookOf, readProject, shineOf, SLIDERS, SWITCHES, writeProject, type Settings } from "../core/project";
 import { sliceText } from "../core/threemf";
 import { plateStl, type Shape } from "../core/plate";
-import { QUICK } from "../core/job";
+import { QUICK, VERSION } from "../core/job";
 import { FILAMENTS } from "../core/gloss";
 import { handed } from "../site/hand-over";
 import type { Picture } from "../core/image";
@@ -38,6 +39,10 @@ let squares = 0;
 let about: Record<string, string> | undefined;
 let plate: PlateInfo | undefined;
 let plateName = "Sample plaque";
+/** The sliced file as text, so a saved project can carry it */
+let sliced = "";
+/** Count the pictures and plates asked for. One that arrives late, after something newer, is dropped. */
+let turn = 0, plateTurn = 0;
 let result: BurnResult | undefined;
 let board: Board | undefined;
 let play: Playback | undefined;
@@ -54,19 +59,21 @@ const say = (text: string, kind: "" | "busy" | "bad" = "") => { const s = $("sta
 /** Asks for a new plan soon; a burst of slider moves makes one plan. The old file is out of date from here on. */
 export function replan(wait = 180): void { if (pictures.length && plate) $<HTMLButtonElement>("download").disabled = true; clearTimeout(timer); timer = window.setTimeout(() => void run(), wait); }
 
+const settings = () => Object.fromEntries([...Object.keys(SLIDERS).map((id) => [id, num(id)]), ...SWITCHES.map((id) => [id, on(id)])]) as Settings;
+
 async function run(): Promise<void> {
   if (!pictures.length || !plate) return;
   const mine = ++asked;
   say("Planning the strokes…", "busy");
   $<HTMLButtonElement>("download").disabled = true;
-  const shiny = finish === "shine";
+  const shiny = finish === "shine", now = settings();
   try {
     const r = await ask("burn", {
       pictures,
-      shine: shiny ? { temp: num("shine-temp"), speed: num("shine-speed"), trim: num("shine-trim") } : undefined,
+      shine: shiny ? shineOf(now) : undefined,
       second: shiny && plate.plates === 1 ? second?.picture : undefined,
-      look: shiny ? { size: num("size"), cx: num("left"), cy: num("up"), brightness: num("brightness"), mode: "line", invert: on("invert") } : { size: num("size"), cx: num("left"), cy: num("up"), brightness: num("brightness"), contrast: num("contrast"), mode: on("line") ? "line" : "photo", localContrast: on("even"), sharpen: on("sharpen"), invert: on("invert"), oval: on("oval"), fade: on("fade") ? 4 : 0 },
-      brush: { temp: num("temp"), slowest: num("slowest"), pitch: num("pitch"), trim: num("trim") },
+      look: lookOf(now, shiny),
+      brush: brushOf(now),
       profile: profile.saved,
     });
     if (mine !== asked) return;
@@ -175,8 +182,8 @@ function facts(): void {
     return li;
   }));
   $("check-title").textContent = r ? `${r.safety.findings.filter((f) => f.ok).length} of ${r.safety.findings.length} safety checks passed` : "Safety checks";
-  $("source").textContent = finish === "shine" && second && p?.plates === 1 ? "A drawing, not a photo. Move the lamp in front of the plate for the first picture and to the side for the second. How clearly they take turns depends on your filament." : finish === "shine" ? "A drawing of matt and shiny plastic, not a photo. How strong the shine is depends on your filament and light. Move over the plate to move the lamp." : profile.saved ? `Shades come from your own test plate, “${profile.saved.name}”.` : "Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.";
-  $("forget").hidden = finish === "shine" || !profile.saved;
+  $("source").textContent = finish === "shine" && second && p?.plates === 1 ? "A drawing, not a photo. Move the lamp in front of the plate for the first picture and to the side for the second. How clearly they take turns depends on your filament." : finish === "shine" ? "A drawing of matt and shiny plastic, not a photo. How strong the shine is depends on your filament and light. Move over the plate to move the lamp." : profile.setAside ? (profile.saved ? `Shades come from the opened project, “${profile.saved.name}”.` : "The opened project uses the published lab data, not your own shades.") : profile.saved ? `Shades come from your own test plate, “${profile.saved.name}”.` : "Shades are predicted from published lab data for wood PLA. Print a test plate to match your own spool.";
+  $("forget").hidden = finish === "shine" || !(profile.saved || profile.setAside); $("forget").textContent = profile.setAside ? "Go back to the shades I had" : "Go back to the lab data";
   $("share").hidden = !about;
   const square = squares ? num("size") / squares : 0;
   $("qr-note").hidden = !squares;
@@ -191,7 +198,7 @@ function facts(): void {
 const SAMPLE = "Sample plaque", SET = "Six sample tags", samples = new Set([SAMPLE, SET]);
 let full = false;
 export function setPicture(given: Picture | Picture[], name: string, mode: "photo" | "line" | "drawing"): void {
-  const p = Array.isArray(given) ? given[0] : given;
+  const p = Array.isArray(given) ? given[0] : given; turn++;
   pictures = Array.isArray(given) ? given : [given]; about = undefined; squares = 0;
   if (mode === "drawing" && finish === "shine") setFinish("wood", false);
   pictureName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "picture";
@@ -217,8 +224,7 @@ export function setPicture(given: Picture | Picture[], name: string, mode: "phot
 async function useNames(text: string): Promise<void> {
   const names = (plate && plate.plates > 1 ? text.split(/[,;]/) : [text]).map((t) => t.trim().slice(0, 24)).filter(Boolean);
   if (!names.length) return;
-  setPicture(await Promise.all(names.map(textPicture)), names.join(", "), "line");
-  about = { name: names.join(",") }; facts();
+  await pick(() => Promise.all(names.map(textPicture)), names.join(", "), "line", { name: names.join(",") });
 }
 
 function useCode(text: string): void {
@@ -244,23 +250,61 @@ function link(): string {
   return `${location.origin}${location.pathname}#${q}`;
 }
 
-async function takePicture(b: Blob, name: string): Promise<void> {
-  try { setPicture(await readPictureFile(b), name, "photo"); } catch (e) { say((e as Error).message, "bad"); }
+/** Loads a picture and puts it on the plate, unless something newer was chosen in the meantime. */
+async function pick(load: () => Promise<Picture | Picture[]>, name: string, mode: "photo" | "line", tell?: Record<string, string>): Promise<void> {
+  const mine = ++turn;
+  try {
+    const p = await load(); if (mine !== turn) return;
+    setPicture(p, name, mode); if (tell) { about = tell; facts(); }
+  } catch (e) { if (mine === turn) say((e as Error).message, "bad"); }
 }
 
-async function takePlate(load: () => Promise<PlateInfo>, name: string): Promise<void> {
+const widest = (p: PlateInfo) => Math.max(20, Math.floor(Math.max(p.each.width, p.each.height)));
+
+/** Says whether this plate is the one on the bench afterwards. */
+async function takePlate(load: () => Promise<string>, name: string): Promise<boolean> {
+  const mine = ++plateTurn;
   say("Reading the sliced file…", "busy");
   try {
-    plate = await load();
-    plateName = name;
+    const text = await load(); if (mine !== plateTurn) return false;
+    const info = await ask("sliced", { text }); if (mine !== plateTurn) return false;
+    plate = info; sliced = text; plateName = name;
     const size = $<HTMLInputElement>("size");
     const { width, height } = plate.each;
-    size.max = String(Math.max(20, Math.floor(Math.max(width, height))));
+    size.max = String(widest(plate));
     size.value = String(plate.plates > 1 ? Math.round(width - 6) : Math.min(50, Math.round(Math.min(width, height) - 8)));
     set("shine-temp", Math.round(plate.shineTemp / 5) * 5);
     label(size);
     replan(0);
-  } catch (e) { say((e as Error).message, "bad"); }
+    return true;
+  } catch (e) { if (mine === plateTurn) say((e as Error).message, "bad"); return false; }
+}
+
+function saveProject(): void {
+  if (!plate || !pictures.length) return;
+  const pair = finish === "shine" ? second : undefined, file = `${pictureName}.heatbrush`;
+  save(writeProject({ finish, colour: paint, name: pictureName, pictures, second: pair, squares, drawing, about, settings: settings(), plate: { name: plateName, sliced }, profile: finish === "wood" ? profile.saved : undefined }), file, "application/octet-stream");
+  $("project-say").textContent = `Saved ${file} on your device.`;
+}
+
+/** Everything is read and checked first. Only then does the bench change, all at once. */
+async function openProject(f: File): Promise<void> {
+  const note = $("project-say"); note.textContent = "Opening the project…";
+  try {
+    const p = readProject(new Uint8Array(await f.arrayBuffer())), text = p.plate.sliced, info = await ask("sliced", { text, peek: true });
+    if (p.settings.size > widest(info) || p.pictures.length > info.plates) throw new Error("This project cannot be opened: its pictures do not fit its plate. Nothing was changed.");
+    turn++; plateTurn++; const mine = plateTurn; await ask("sliced", { text }); if (mine !== plateTurn) return;
+    profile.borrow(p.finish === "shine" ? profile.saved : p.profile); setFinish(p.finish, false); usePaint(p.colour);
+    plate = info; sliced = text; plateName = p.plate.name; full = false;
+    pictures = p.pictures; second = p.second; squares = p.squares; drawing = p.drawing; about = p.about; pictureName = p.name;
+    $<HTMLInputElement>("size").max = String(widest(info));
+    for (const id of Object.keys(SLIDERS) as (keyof typeof SLIDERS)[]) set(id, p.settings[id]);
+    for (const id of SWITCHES) $<HTMLInputElement>(id).checked = p.settings[id];
+    $<HTMLInputElement>("photo").checked = !p.settings.line;
+    for (const b of document.querySelectorAll(".samples button")) b.setAttribute("aria-pressed", String(!!second && (b as HTMLElement).dataset.shape === second.name));
+    facts(); replan(0);
+    note.textContent = `Opened ${f.name}.${p.version === VERSION ? "" : ` It was saved with version ${p.version}, and this is ${VERSION}. The print file may differ a little.`}`;
+  } catch (e) { note.textContent = (e as Error).message; }
 }
 
 const set = (id: string, value: number) => { const i = $<HTMLInputElement>(id); i.value = String(value); label(i); };
@@ -285,21 +329,26 @@ export function setFinish(to: "wood" | "shine", load = true): void {
   $<HTMLButtonElement>("download").disabled = true;
   const first = () => document.querySelector<HTMLButtonElement>(shiny ? "#shapes button" : "#samples button")!.click();
   // Swap the sample for one in the right filament. A visitor's own file stays.
-  if (samples.has(plateName)) void takePlate(() => sample(plateName === SET, shiny), plateName).then(first); else first();
+  if (samples.has(plateName)) void takePlate(() => sample(plateName === SET, shiny), plateName).then((there) => { if (there) first(); }); else first();
+}
+
+function usePaint(name: string): void {
+  paint = name; for (const o of $("paints").children) o.setAttribute("aria-pressed", String((o as HTMLElement).title === name));
+  if (board?.gloss) { board.gloss.base = FILAMENTS[name]; relight(); }
 }
 
 export function startBurn(): void {
   for (const title of SHAPE_NAMES) {
     const b = document.createElement("button"), url = shapeUrl(title);
     b.type = "button"; b.dataset.name = title; b.title = title; b.innerHTML = `<img src="${url}" alt="${title}" width="72" height="72">`;
-    b.addEventListener("click", async () => { try { setPicture(await readPictureFile(await (await fetch(url)).blob()), title, "line"); about = { picture: title.toLowerCase() }; facts(); } catch { say("The sample could not be loaded. Check your connection and try again.", "bad"); } });
+    b.addEventListener("click", () => void pick(async () => readPictureFile(await (await getSample(url)).blob()), title, "line", { picture: title.toLowerCase() }));
     $("shapes").append(b);
     const o = document.createElement("button"); o.type = "button"; o.dataset.shape = title; o.title = title; o.setAttribute("aria-pressed", "false"); o.innerHTML = `<img src="${url}" alt="${title}, second picture" width="72" height="72">`;
     o.addEventListener("click", () => void useSecond(title)); $("seconds").append(o);
   }
   for (const [name, rgb] of Object.entries(FILAMENTS)) {
     const b = document.createElement("button"); b.type = "button"; b.title = name; b.setAttribute("aria-label", name); b.setAttribute("aria-pressed", String(name === paint)); b.style.setProperty("--c", `rgb(${rgb.join()})`);
-    b.addEventListener("click", () => { paint = name; for (const o of $("paints").children) o.setAttribute("aria-pressed", String(o === b)); if (board?.gloss) { board.gloss.base = rgb; relight(); } });
+    b.addEventListener("click", () => usePaint(name));
     $("paints").append(b);
   }
   for (const r of document.querySelectorAll<HTMLInputElement>("input[name=finish]")) r.addEventListener("change", () => setFinish(r.value as "wood" | "shine"));
@@ -309,12 +358,10 @@ export function startBurn(): void {
     const b = document.createElement("button");
     b.type = "button"; b.dataset.name = title; b.title = title;
     b.innerHTML = `<img src="${THUMBS[`../../samples/thumbs/${key}.webp`]}" alt="${title}" width="72" height="72">`;
-    b.addEventListener("click", async () => {
-      try { await takePicture(await (await fetch(PICTURES[`../../samples/${key}.jpg`])).blob(), title); about = { picture: key }; facts(); } catch { say("The sample could not be loaded. Check your connection and try again.", "bad"); }
-    });
+    b.addEventListener("click", () => void pick(async () => readPictureFile(await (await getSample(PICTURES[`../../samples/${key}.jpg`])).blob()), title, "photo", { picture: key }));
     $("samples").append(b);
   }
-  fileBox($("picture-box"), $<HTMLInputElement>("picture-file"), (f) => void takePicture(f, f.name.replace(/\.\w+$/, "")));
+  fileBox($("picture-box"), $<HTMLInputElement>("picture-file"), (f) => void pick(() => readPictureFile(f), f.name.replace(/\.\w+$/, ""), "photo"));
   $("words-form").addEventListener("submit", (e) => {
     e.preventDefault();
     void useNames($<HTMLInputElement>("words").value);
@@ -325,7 +372,9 @@ export function startBurn(): void {
     const url = link(), b = $("share"), was = b.textContent;
     try { if (matchMedia("(pointer: coarse)").matches && navigator.share) await navigator.share({ title: "HeatBrush", url }); else { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; setTimeout(() => { b.textContent = was; }, 1800); } } catch (e) { if ((e as Error).name !== "AbortError") prompt("Copy this link", url); }
   });
-  fileBox($("plate-box"), $<HTMLInputElement>("plate-file"), (f) => void takePlate(async () => ask("sliced", { text: sliceText(new Uint8Array(await f.arrayBuffer()), f.name) }), f.name));
+  fileBox($("plate-box"), $<HTMLInputElement>("plate-file"), (f) => void takePlate(async () => sliceText(new Uint8Array(await f.arrayBuffer()), f.name), f.name));
+  fileBox($("project"), $<HTMLInputElement>("project-file"), (f) => void openProject(f));
+  $("project-save").addEventListener("click", saveProject);
   $("plate-sample").addEventListener("click", () => void takePlate(() => sample(false, finish === "shine"), SAMPLE));
   $("plate-set").addEventListener("click", () => void takePlate(() => sample(true, finish === "shine"), SET));
   $("stl").addEventListener("click", () => {
@@ -349,7 +398,7 @@ export function startBurn(): void {
     g.fillStyle = "#fff4e4"; g.textAlign = "center"; g.font = "650 30px Hanken, sans-serif"; g.fillText("Preview from a HeatBrush print file, heatbrush.prashantthakur.dev", S / 2, S + 24);
     c.toBlob(async (b) => { if (b) save(new Uint8Array(await b.arrayBuffer()), `${pictureName}-preview.png`, "image/png"); });
   });
-  $("forget").addEventListener("click", () => profile.set());
+  $("forget").addEventListener("click", () => { if (profile.setAside) profile.giveBack(); else profile.set(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; $("mini").hidden = e.isIntersecting; copy(); }, { threshold: 0.35 }).observe(canvas);
   $("mini").addEventListener("click", () => canvas.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }));
   $("quick").addEventListener("click", () => {
