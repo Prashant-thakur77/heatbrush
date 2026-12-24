@@ -242,6 +242,14 @@ await step("two pictures in one plate, then a share link that opens the same one
   const friend = await visitor(); await friend.goto(shared); await ready(friend); await friend.waitForTimeout(500); await ready(friend);
   const [d] = await Promise.all([friend.waitForEvent("download"), friend.click("#download")]); expect(readFileSync((await d.path())!, "utf8") === two, "the friend gets another file"); await friend.context().close(); await page.context().close();
 });
+await step("the old file is held back while a new picture loads, and comes back if that fails", async () => {
+  // No offline copy here, it would answer before the failure does.
+  const page = await (await browser.newContext({ serviceWorkers: "block" })).newPage(); await page.goto(`${url}?finish=shine&picture=heart`); await ready(page);
+  let release = () => {}; const held = new Promise<void>((ok) => { release = ok; });
+  await page.route((u) => /star.*\.png$/.test(u.pathname), async (r) => { await held; await r.abort(); });
+  await page.locator('#seconds button[data-shape="Star"]').click(); await page.waitForTimeout(200); expect(await page.locator("#download").isDisabled(), "a tap would get the old file");
+  release(); await ready(page); expect(/could not be loaded/.test(await text(page, "#status")), "no word about the failure"); await page.context().close();
+});
 await step("a QR code on wood", async () => {
   await page.goto(url); await ready(page); await page.fill("#qr", "https://heatbrush.prashantthakur.dev"); await page.locator("#qr-form button").click(); await page.waitForTimeout(500); await ready(page);
   expect(/enough/.test(await text(page, "#qr-note")), await text(page, "#qr-note")); const r = checkFile(await got("#download"), plaque); expect(r.safe, JSON.stringify(r.findings.filter((f) => !f.ok)));

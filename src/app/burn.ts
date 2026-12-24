@@ -56,8 +56,13 @@ const num = (id: string) => Number($<HTMLInputElement>(id).value);
 const on = (id: string) => $<HTMLInputElement>(id).checked;
 const say = (text: string, kind: "" | "busy" | "bad" = "") => { const s = $("status"); s.textContent = text; s.className = `status ${kind}`; document.documentElement.classList.toggle("working", kind === "busy"); };
 
+/** Whether the last plan still matches what is on the bench */
+let fresh = false;
+/** The file can be downloaded only while it is up to date and safe. It is held back while something new loads, so a quick tap never gets the old one. */
+const offer = (now = true) => { $<HTMLButtonElement>("download").disabled = !(now && fresh && result?.safety.safe); };
+
 /** Asks for a new plan soon; a burst of slider moves makes one plan. The old file is out of date from here on. */
-export function replan(wait = 180): void { if (pictures.length && plate) $<HTMLButtonElement>("download").disabled = true; clearTimeout(timer); timer = window.setTimeout(() => void run(), wait); }
+export function replan(wait = 180): void { if (pictures.length && plate) { fresh = false; offer(); } clearTimeout(timer); timer = window.setTimeout(() => void run(), wait); }
 
 const settings = () => Object.fromEntries([...Object.keys(SLIDERS).map((id) => [id, num(id)]), ...SWITCHES.map((id) => [id, on(id)])]) as Settings;
 
@@ -65,7 +70,7 @@ async function run(): Promise<void> {
   if (!pictures.length || !plate) return;
   const mine = ++asked;
   say("Planning the strokes…", "busy");
-  $<HTMLButtonElement>("download").disabled = true;
+  fresh = false; offer();
   const shiny = finish === "shine", now = settings();
   try {
     const r = await ask("burn", {
@@ -115,7 +120,7 @@ function show(r: BurnResult): void {
   play = new Playback(board, r.strokes, finish === "shine" && !!second && plate!.plates === 1);
   facts();
   const ok = r.safety.safe;
-  $<HTMLButtonElement>("download").disabled = !ok;
+  fresh = true; offer();
   say(ok ? "Ready. The print file passed every safety check." : "This file failed a safety check, so it cannot be downloaded.", ok ? "" : "bad");
   if (view !== "burned" || calm()) { seek.value = "1000"; draw(); } else animate();
   wake();
@@ -236,7 +241,8 @@ function useCode(text: string): void {
 
 /** Puts a second shape or word on the plate, or takes it off again. */
 async function useSecond(title: string): Promise<void> {
-  try { second = second?.name === title ? undefined : { name: title, picture: shapeUrl(title) ? await readPictureFile(await (await fetch(shapeUrl(title))).blob()) : await textPicture(title) }; } catch { say("The shape could not be loaded. Check your connection and try again.", "bad"); return; }
+  offer(false);
+  try { second = second?.name === title ? undefined : { name: title, picture: shapeUrl(title) ? await readPictureFile(await (await fetch(shapeUrl(title))).blob()) : await textPicture(title) }; } catch { say("The shape could not be loaded. Check your connection and try again.", "bad"); offer(); return; }
   for (const b of $("seconds").children) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.shape === second?.name));
   replan(0);
 }
@@ -252,18 +258,18 @@ function link(): string {
 
 /** Loads a picture and puts it on the plate, unless something newer was chosen in the meantime. */
 async function pick(load: () => Promise<Picture | Picture[]>, name: string, mode: "photo" | "line", tell?: Record<string, string>): Promise<void> {
-  const mine = ++turn;
+  const mine = ++turn; offer(false);
   try {
     const p = await load(); if (mine !== turn) return;
     setPicture(p, name, mode); if (tell) { about = tell; facts(); }
-  } catch (e) { if (mine === turn) say((e as Error).message, "bad"); }
+  } catch (e) { if (mine === turn) { say((e as Error).message, "bad"); offer(); } }
 }
 
 const widest = (p: PlateInfo) => Math.max(20, Math.floor(Math.max(p.each.width, p.each.height)));
 
 /** Says whether this plate is the one on the bench afterwards. */
 async function takePlate(load: () => Promise<string>, name: string): Promise<boolean> {
-  const mine = ++plateTurn;
+  const mine = ++plateTurn; offer(false);
   say("Reading the sliced file…", "busy");
   try {
     const text = await load(); if (mine !== plateTurn) return false;
@@ -277,7 +283,7 @@ async function takePlate(load: () => Promise<string>, name: string): Promise<boo
     label(size);
     replan(0);
     return true;
-  } catch (e) { if (mine === plateTurn) say((e as Error).message, "bad"); return false; }
+  } catch (e) { if (mine === plateTurn) { say((e as Error).message, "bad"); offer(); } return false; }
 }
 
 function saveProject(): void {
@@ -326,7 +332,7 @@ export function setFinish(to: "wood" | "shine", load = true): void {
   if (view !== "burned") { view = "burned"; document.querySelector<HTMLInputElement>("input[name=view][value=burned]")!.checked = true; }
   const b = bestShine.get(); if (b) { set("shine-speed", b.speed); set("shine-trim", b.trim); }
   if (!load) return;
-  $<HTMLButtonElement>("download").disabled = true;
+  fresh = false; offer();
   const first = () => document.querySelector<HTMLButtonElement>(shiny ? "#shapes button" : "#samples button")!.click();
   // Swap the sample for one in the right filament. A visitor's own file stays.
   if (samples.has(plateName)) void takePlate(() => sample(plateName === SET, shiny), plateName).then((there) => { if (there) first(); }); else first();
