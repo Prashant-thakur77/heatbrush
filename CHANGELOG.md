@@ -2,6 +2,10 @@
 
 No version has been printed on a real U1 yet.
 
+## Unreleased
+
+- The heat model is tested against a third lab's wood PLA. Slow came out darker than fast in 24 of 24 comparisons. How much colour is lost at 300 °C still depends on the wood: their four mixes disagree.
+
 ## 0.15.0
 
 24 December 2026

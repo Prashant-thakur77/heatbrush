@@ -90,5 +90,43 @@
    "planner": 6.6,
    "otherLab": 4.2
   }
+ },
+ "thirdLab": {
+  "pairs": 24,
+  "slowIsDarker": 24,
+  "energyKJPerMol": {
+   "best": 52,
+   "lowest": 33,
+   "highest": 78,
+   "miss": 0.93
+  },
+  "missOfPlanner": 0.95,
+  "spread": 2.08,
+  "eachMix": {
+   "wood5": {
+    "best": 144,
+    "lowest": 81,
+    "highest": 300,
+    "miss": 0.53
+   },
+   "wood10": {
+    "best": 25,
+    "lowest": 9,
+    "highest": 44,
+    "miss": 0.41
+   },
+   "wood15": {
+    "best": 26,
+    "lowest": 5,
+    "highest": 68,
+    "miss": 0.93
+   },
+   "wood20": {
+    "best": 60,
+    "lowest": 24,
+    "highest": 134,
+    "miss": 1.14
+   }
+  }
  }
 }

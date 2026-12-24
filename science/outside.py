@@ -6,6 +6,8 @@
    The curve for wood is one HeatBrush uses. The one for cork is not used anywhere.
 2. Another lab's wood PLA. How much does ITS darkening depend on temperature? Same method as fit.py.
 3. What a U1 would do to wood if that second answer were the right one.
+4. A third lab's wood PLA, printed at six temperatures and two speeds. Is slow always darker than fast? And which
+   dependence on temperature puts all of its points on one curve per mix?
 
 Python 3 with numpy. About ten seconds.
 """
@@ -85,6 +87,32 @@ rng = np.random.default_rng(1)
 draws = [energy(rng.normal(hot[1], hot[2] / 3**0.5), rng.normal(fast[1], fast[2] / 5**0.5)) for _ in range(20000)]
 other = round(float(energy(hot[1], fast[1])), 1)
 
+# A third lab: every mix gets its own curve, lightness against heat, and all of them share one dependence on temperature.
+olive = OUT["oliveWood"]; warm = np.array(olive["temperaturesC"]) + KELVIN
+mixes = [(m["olivePercent"], np.array(m["at20"]), np.array(m["at200"])) for m in olive["mixes"]]
+tried = np.arange(5, 301)
+
+
+def off(e, some):
+    """How far the points lie from their curves, all squared and added up."""
+    total = 0.0
+    for _, slow, fast in some:
+        heat = np.concatenate([-np.log(v) - e * 1000 / GAS * (1 / warm - 1 / warm.mean()) for v in olive["mmPerS"]]); heat -= heat.mean()
+        light = np.concatenate([slow, fast]); total += float(np.sum((light - np.polyval(np.polyfit(heat, light, 2), heat)) ** 2))
+    return total
+
+
+def best_energy(some):
+    r, points = np.array([off(e, some) for e in tried]), 12 * len(some)
+    near = tried[r < r.min() * (1 + 4 / (points - 3 * len(some) - 1))]                                    # about 95%
+    return {"best": int(tried[r.argmin()]), "lowest": int(near.min()), "highest": int(near.max()), "miss": round((float(r.min()) / points) ** 0.5, 2)}
+
+
+every = np.concatenate([np.concatenate([s, f]) - np.mean([s, f]) for _, s, f in mixes])
+third = {"pairs": sum(len(s) for _, s, _ in mixes), "slowIsDarker": int(sum(np.sum(s < f) for _, s, f in mixes)), "energyKJPerMol": best_energy(mixes),
+         "missOfPlanner": round((off(ENERGY, mixes) / 48) ** 0.5, 2), "spread": round(float(np.sqrt(np.mean(every ** 2))), 2),
+         "eachMix": {f"wood{n}": best_energy([m]) for n, m in ((m[0], m) for m in mixes)}}
+
 (a1, b1), (a2, b2) = LAB["terms"]; curve = lambda v: a1 * np.exp(-b1 * v) + a2 * np.exp(-b2 * v)
 rate = lambda e: float(np.exp(-e * 1000 / GAS * (1 / (BRUSH + KELVIN) - 1 / (HOT + KELVIN))))
 gain = np.pi / 4 * WIDTH / ROWS
@@ -97,6 +125,7 @@ out = {
     "energyKJPerMol": {"planner": ENERGY, "otherLab": other, "lowest": round(float(np.percentile(draws, 2.5))), "highest": round(float(np.percentile(draws, 97.5)))},
     "rateAt300": {"planner": round(rate(ENERGY), 2), "otherLab": round(rate(other), 2)},
     "deltaE": {f"{v} mm/s": {"planner": burn(ENERGY, v), "otherLab": burn(other, v)} for v in (1, 1.5, 5)},
+    "thirdLab": third,
 }
 (HERE.parent / "docs/evidence/outside.json").write_text(json.dumps(out, indent=1) + "\n")
 print(json.dumps(out, indent=1))

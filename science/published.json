@@ -4,7 +4,8 @@
     "colourByTemperature, colourBySpeed, rangeCheck": { "title": "3D printed pyrography: Using wood filament and dynamic control of nozzle temperature for embedding shades of color in objects", "authors": "Moon, Yi, Savage, Bianchi", "where": "Additive Manufacturing 83 (2024) 104064", "doi": "https://doi.org/10.1016/j.addma.2024.104064" },
     "reheating": { "title": "Speed-Modulated Ironing: High-Resolution Shade and Texture Gradients in Single-Material 3D Printing", "authors": "Ozdemir, AlAlawi, Dogan, Martinez Castro, Mueller, Doubrovski", "where": "UIST 2024", "doi": "https://doi.org/10.1145/3654777.3676456" },
     "check.woodByTemperature": { "title": "Effect of Extrusion Temperature on the Physico-Mechanical Properties of Unidirectional Wood Fiber-Reinforced Polylactic Acid Composite (WFRPC) Components Using Fused Deposition Modeling", "authors": "Teng-Chun Yang", "where": "Polymers 10 (9), 976, 2018", "doi": "https://doi.org/10.3390/polym10090976", "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", "taken": "average lightness and its spread at four temperatures, unchanged" },
-    "check.woodBySpeed": { "title": "Morphology and Mechanical Properties of 3D Printed Wood Fiber/Polylactic Acid Composite Parts Using Fused Deposition Modeling (FDM): The Effects of Printing Speed", "authors": "Teng-Chun Yang, Chin-Hao Yeh", "where": "Polymers 12 (6), 1334, 2020", "doi": "https://doi.org/10.3390/polym12061334", "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", "taken": "average lightness and its spread at three speeds, unchanged" }
+    "check.woodBySpeed": { "title": "Morphology and Mechanical Properties of 3D Printed Wood Fiber/Polylactic Acid Composite Parts Using Fused Deposition Modeling (FDM): The Effects of Printing Speed", "authors": "Teng-Chun Yang, Chin-Hao Yeh", "where": "Polymers 12 (6), 1334, 2020", "doi": "https://doi.org/10.3390/polym12061334", "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", "taken": "average lightness and its spread at three speeds, unchanged" },
+    "check.oliveWood": { "title": "3D pyrography as a process tunable feature in polylactic acid/olive wood composite material extrusion", "authors": "Francisco Comino, Jose A. Martínez-Sánchez, Roberto Spina", "where": "Rapid Prototyping Journal 32 (11), 163-180, 2026", "doi": "https://doi.org/10.1108/RPJ-01-2026-0065", "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", "taken": "lightness of four mixes at six temperatures and two speeds, read off figure 12" }
   },
   "colourByTemperature": {
     "speedMmPerMin": 100,
@@ -34,6 +35,11 @@
     "cork": { "temperatureC": 340, "terms": [[0.191, 0.076], [1.347, 0.482]], "maxDeltaE": 55.33, "from": "reheating" },
     "plastic": { "conductivityWPerMK": 0.2, "densityKgPerM3": 1250, "heatCapacityJPerKgK": 1800 },
     "woodByTemperature": { "mmPerS": 30, "plates": 3, "rows": [[200, 57.3, 0.6], [210, 56.1, 1.0], [220, 54.0, 0.8], [230, 52.9, 0.2]] },
-    "woodBySpeed": { "temperatureC": 210, "plates": 5, "rows": [[30, 54.2, 0.7], [50, 55.7, 0.6], [70, 57.1, 0.7]] }
+    "woodBySpeed": { "temperatureC": 210, "plates": 5, "rows": [[30, 54.2, 0.7], [50, 55.7, 0.6], [70, 57.1, 0.7]] },
+    "oliveWood": { "mmPerS": [20, 200], "temperaturesC": [180, 200, 220, 240, 260, 280], "readFrom": "chart, within about 0.2",
+      "mixes": [{ "olivePercent": 5, "at20": [32.4, 32.2, 32.2, 30.2, 30.7, 28.5], "at200": [34.1, 34.3, 32.5, 31.5, 31.0, 30.7] },
+        { "olivePercent": 10, "at20": [29.3, 29.8, 28.8, 28.5, 28.0, 26.4], "at200": [31.3, 30.7, 30.5, 30.9, 31.4, 31.2] },
+        { "olivePercent": 15, "at20": [29.4, 29.1, 29.8, 29.0, 28.8, 24.3], "at200": [31.2, 31.9, 31.1, 31.9, 32.2, 32.0] },
+        { "olivePercent": 20, "at20": [31.8, 32.8, 31.9, 31.8, 29.5, 24.0], "at200": [34.0, 33.8, 34.0, 35.0, 33.9, 33.4] }] }
   }
 }

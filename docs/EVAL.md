@@ -69,6 +69,12 @@ The same calculation says that rows 0.4 mm apart add 2.31 to 2.5 times the heat 
 
 A picture would still show, in mid browns. The burn test measures this for your spool, and the tool then slows the brush to match.
 
+**Is slow always darker?** In a third lab's wood, yes: in 24 of 24 comparisons. They printed four mixes of PLA and olive wood at [six temperatures and two speeds](https://doi.org/10.1108/RPJ-01-2026-0065) (Comino, Martínez-Sánchez and Spina, 2026, CC BY 4.0, [full credit](../README.md#licence)). At each temperature, the plate printed at 20 mm/s was darker than the one at 200 mm/s.
+
+The same plates test the step from 340 to 300 °C again. One dependence on temperature should put all 48 of them on one smooth curve per mix. The best fit is 52 kJ/mol, and anything from 33 to 78 is about as good. The planner's 69.3 is inside that range and misses by 0.95 on the lightness scale, against 0.93 for the best fit. The plates themselves spread by 2.08.
+
+It is not a clean win. That range comes from fitting all four mixes together. Taken one at a time they disagree, and only the mix with the most wood allows 69.3. The one with the least wood asks for at least 81, which would mean paler pictures than planned. The two in the middle ask for at most 44 and 68, which would mean darker ones. The values were read off a chart. And these plates were printed slowly, not brushed a second time. So this supports the direction, and the size of the step still needs your own burn test.
+
 **Limits.**
 - The width of the hot tip comes from the study. It has not been measured on a U1 nozzle.
 - Slow, very hot passes over PLA can roughen the surface or leave small holes. The model predicts colour only.

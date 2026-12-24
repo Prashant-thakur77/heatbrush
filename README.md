@@ -235,3 +235,9 @@ Seven measurements of wood PLA in [science/published.json](science/published.jso
 - Teng-Chun Yang and Chin-Hao Yeh, [Morphology and Mechanical Properties of 3D Printed Wood Fiber/Polylactic Acid Composite Parts Using Fused Deposition Modeling (FDM): The Effects of Printing Speed](https://doi.org/10.3390/polym12061334), Polymers 12 (6), 1334, 2020.
 
 The average lightness and its spread were copied from their tables without changes, for four temperatures and three speeds. They are used only to test the heat model. The authors have not checked or endorsed HeatBrush.
+
+Forty-eight lightness values in the same file come from a third paper, also under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+- Francisco Comino, Jose A. Martínez-Sánchez and Roberto Spina, [3D pyrography as a process tunable feature in polylactic acid/olive wood composite material extrusion](https://doi.org/10.1108/RPJ-01-2026-0065), Rapid Prototyping Journal 32 (11), 163-180, 2026.
+
+They were read off its figure 12 and rounded to one decimal, for four mixes, six temperatures and two speeds. They too only test the heat model, and these authors have not checked or endorsed HeatBrush either.

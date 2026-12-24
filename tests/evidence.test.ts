@@ -49,5 +49,6 @@ describe("links between the pages of the repository", () => {
 it("the version in print files, the package and the newest entry of the changes agree", () => {
   const { version } = JSON.parse(read("package.json"));
   expect(VERSION).toBe(version);
-  expect(/^## (\S+)$/m.exec(read("CHANGELOG.md"))?.[1]).toBe(version);
+  // A section named Unreleased may sit above it.
+  expect(/^## (\d\S*)$/m.exec(read("CHANGELOG.md"))?.[1]).toBe(version);
 });
